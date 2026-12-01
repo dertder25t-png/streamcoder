@@ -46,7 +46,7 @@ or llama.cpp splits layers across both GPUs.
 Everything runs in the systemd user slice `streamcoder.slice` (setup/streamcoder.slice): 16G hard cap,
 no swap. Inside it: coder server `sc-gen` 6G, embed server `sc-embed` 2G, each eval/tool job 8G.
 Python entry points (src.eval, tools/*.py) re-run themselves inside the fence (src/guard.py) and refuse
-to run uncapped. tsc/vitest: at most 3 at once, 2 vitest workers each, node heap 1.5G (src/eval.py, evalkit/vitest.config.ts).
+to run uncapped. tsc/vitest: at most 3 at once, 4 vitest workers each, node heap 1.5G (src/eval.py, evalkit/vitest.config.ts).
 ```bash
 setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio (no mmap)
 setup/gen_server.sh qwen2.5-coder-14b-instruct-q4_k_m.gguf
@@ -56,6 +56,23 @@ systemctl --user stop streamcoder.slice               # kill switch: stops every
 ```
 Measured 2026-12-01: 7B server ~90 MB real + ~4.5 GB reclaimable file cache; `--reference` run peaked
 at 4.9 GB for the whole fence. A job that passes its cap is killed alone (tested).
+
+**Fence cost (2026-12-01).** llama-bench 7B, same build `0ac39e4`, `-r 3`, run inside the fence:
+| Load mode | pp512 (tok/s) | tg128 (tok/s) |
+|---|---:|---:|
+| auto (mmap) | 1066.3 ± 1.2 | 63.3 ± 1.4 |
+| dio (gen_server.sh) | 1068.4 ± 2.4 | 63.2 ± 0.6 |
+`-lm dio` costs nothing. Both are faster than the 2026-11-26 table above on the same build, so that
+jump is not from dio (cause not measured). Re-bench before quoting speed numbers.
+
+`--tdd --tdd-fast` timing, 5 tasks (ts-04, ts-10, react-02, react-08, node-02), diagnostic only:
+| Setting | sec/task | llm | tsc | vitest |
+|---|---:|---:|---:|---:|
+| old (no job limit, 15 vitest workers) | 19.3 | 16.9 | 1.1 | 1.3 |
+| 3 jobs × 2 workers | 22.0 | 17.9 | 1.1 | 2.9 |
+| 3 jobs × 4 workers (default) | 19.9 | 17.0 | 1.1 | 1.8 |
+The eval job peaked at 0.5 GB of its 8 GB cap with 4 workers. Pass counts across these arms (1–3 of 5)
+differ from run to run even with seeds: llama-server's parallel slots are not bit-deterministic.
 Flag names change between llama.cpp versions. Check `llama-server --help` if one fails.
 
 ## Training reality check

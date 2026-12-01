@@ -81,7 +81,7 @@ def _tail(s: str, n=3) -> str:
     return " | ".join(lines[-n:])[:300]
 
 
-NODE_JOBS = 3          # concurrent tsc/vitest processes (each vitest is capped at 2 workers in vitest.config.ts)
+NODE_JOBS = int(os.environ.get("SC_NODE_JOBS", 3))  # override only for timing diagnostics; concurrent tsc/vitest processes (each vitest is capped at 4 workers in vitest.config.ts)
 NODE_HEAP_MB = 1536    # V8 heap cap per node process
 _NODE_SLOTS = threading.BoundedSemaphore(NODE_JOBS)
 _NODE_ENV = {**os.environ, "NODE_OPTIONS": f"--max-old-space-size={NODE_HEAP_MB}"}

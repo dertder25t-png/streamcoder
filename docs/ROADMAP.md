@@ -125,4 +125,12 @@ Frozen oracle 29/100 (TS 13, React 7, Node 9). Capture = picked passes / oracle 
 | zero-LLM filter only | 22% | 76% | 12/13 | 6/7 | 4/9 | 84% |
 | filter + self-test | **25%** | **86%** | 12/13 | 7/7 | 6/9 | 65% |
 MBR is weak because every probe errors for every candidate on 24 tasks (mostly React). The filters never
-dropped a hidden-passing candidate. Next: 8-candidate freeze (data/frozen8) for best-of-4 vs best-of-8.
+dropped a hidden-passing candidate.
+
+### Best-of-4 vs best-of-8 (data/frozen8, offline, diagnostic; 2026-12-01)
+| | Oracle | cand0 | Best picker | Capture |
+|---|---|---|---|---|
+| k=4 | 31% | 19% | 26% (filter + self-test B/D) | 84% |
+| k=8 | 40% | 19% | 28% (MBR, no filter) | 70% |
+k=8 raises the ceiling 9 pts but the picker only turns that into +2, for ~2x generation time (over
+the 21 s budget). Every k=8 loss is a tie-break. Stay at k=4; better tie-breaking is the lever.

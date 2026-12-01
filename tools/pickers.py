@@ -31,8 +31,7 @@ from src import tdd  # noqa: E402
 from src.eval import KIT, _run, _write_tsconfig, ext, load_tasks, missing_exports  # noqa: E402
 
 FROZEN = ROOT / "data" / "frozen"
-SCRATCH = Path("/tmp/claude-1000/-home-caleb-Documents-claude-code-projects-streamcoder/"
-               "93da0ffe-0d7b-4d55-a613-68ce44c7d130/scratchpad")
+SCRATCH = ROOT / "data" / "cache"   # git-ignored; survives reboots (/tmp did not)
 CACHE = SCRATCH / "picker_cache"
 LIVE_ORACLE = 0.38
 

@@ -14,3 +14,4 @@ data/library/*/docs/
 evalkit/node_modules/
 evalkit/.runs/
 *.gguf
+data/cache/
