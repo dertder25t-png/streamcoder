@@ -1,0 +1,42 @@
+{
+ "id": "react-34-async-action-status-wrapper",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  124,
+  125,
+  131,
+  166,
+  118,
+  160,
+  116,
+  124
+ ],
+ "gen_seconds": 30.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

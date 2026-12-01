@@ -1,0 +1,42 @@
+{
+ "id": "node-23-fix-stream-error-cleanup-bug-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(21,7): error TS2304: Cannot fi",
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(21,9): error TS18046: 'error' ",
+  "test failed: does not clobber an existing destPath when the source is missing; rejects on an already",
+  "test failed: does not clobber an existing destPath when the source is missing; rejects on an already",
+  "test failed:  \u276f ChildProcess.onUnexpectedExit node_modules/tinypool/dist/index.js:118:30 |  \u276f ChildP",
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(106,5): error TS2454: Variable",
+  "test failed: rejects when the source is missing and leaves no file at destPath; does not clobber an ",
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(29,7): error TS2304: Cannot fi"
+ ],
+ "cand_tokens": [
+  232,
+  340,
+  240,
+  283,
+  330,
+  619,
+  243,
+  314
+ ],
+ "gen_seconds": 61.2,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

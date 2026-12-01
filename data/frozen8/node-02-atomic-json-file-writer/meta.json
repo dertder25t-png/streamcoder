@@ -1,0 +1,42 @@
+{
+ "id": "node-02-atomic-json-file-writer",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-02-atomic-json-file-writer/solution.ts(16,22): error TS2339: Property 'exists",
+  "type error: .runs/node-02-atomic-json-file-writer/solution.ts(6,27): error TS2552: Cannot find name ",
+  "test failed: writes pretty-printed JSON with trailing newline and leaves no temp files; replaces the",
+  "type error: .runs/node-02-atomic-json-file-writer/solution.ts(14,18): error TS2339: Property 'exists",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  178,
+  149,
+  215,
+  182,
+  207,
+  235,
+  218,
+  253
+ ],
+ "gen_seconds": 38.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

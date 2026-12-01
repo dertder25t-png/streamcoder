@@ -1,0 +1,42 @@
+{
+ "id": "node-26-in-process-job-queue-with-retries",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.ts(65,37): error TS7006: Parame",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.test.ts(2,10): error TS2305: Mo",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.ts(70,29): error TS7006: Parame",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.ts(41,23): error TS7006: Parame",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.ts(41,28): error TS7006: Parame",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.test.ts(2,10): error TS2305: Mo",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.test.ts(2,10): error TS2305: Mo",
+  "type error: .runs/node-26-in-process-job-queue-with-retries/solution.test.ts(2,10): error TS2305: Mo"
+ ],
+ "cand_tokens": [
+  459,
+  556,
+  487,
+  452,
+  479,
+  544,
+  475,
+  514
+ ],
+ "gen_seconds": 55.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

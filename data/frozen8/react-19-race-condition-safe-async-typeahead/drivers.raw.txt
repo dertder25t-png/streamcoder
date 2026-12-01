@@ -1,0 +1,44 @@
+```ts
+probe("basic functionality", async () => {
+  const { result } = renderHook(() => AsyncAutocomplete({ fetchSuggestions: vi.fn(), onSelect: vi.fn() }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "test" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("test", expect.any(AbortSignal)));
+  return snap();
+});
+
+probe("keyboard navigation", async () => {
+  const { result } = renderHook(() => AsyncAutocomplete({ fetchSuggestions: vi.fn(), onSelect: vi.fn() }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "test" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("test", expect.any(AbortSignal)));
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowUp" });
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  return snap();
+});
+
+probe("escape closes listbox", async () => {
+  const { result } = renderHook(() => AsyncAutocomplete({ fetchSuggestions: vi.fn(), onSelect: vi.fn() }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "test" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("test", expect.any(AbortSignal)));
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+  return snap();
+});
+
+probe("abort previous request", async () => {
+  const { result } = renderHook(() => AsyncAutocomplete({ fetchSuggestions: vi.fn(), onSelect: vi.fn() }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "test" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("test", expect.any(AbortSignal)));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "new" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("new", expect.any(AbortSignal)));
+  return snap();
+});
+
+probe("no active option initially", async () => {
+  const { result } = renderHook(() => AsyncAutocomplete({ fetchSuggestions: vi.fn(), onSelect: vi.fn() }));
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "test" } });
+  await waitFor(() => expect(result.current.fetchSuggestions).toHaveBeenCalledWith("test", expect.any(AbortSignal)));
+  return snap();
+});
+```

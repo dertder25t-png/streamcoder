@@ -1,0 +1,42 @@
+- Clamps step indices between 0 and `totalSteps - 1`.
+
+```tsx
+import { renderHook, screen, act } from '@testing-library/react-hooks';
+import { useWizard } from './useWizard';
+
+test("initial step is 0", () => {
+  const { result } = renderHook(() => useWizard(3));
+  expect(result.current.step).toBe(0);
+});
+
+test("next() increments step", () => {
+  const { result } = renderHook(() => useWizard(3));
+  act(() => result.current.next());
+  expect(result.current.step).toBe(1);
+});
+
+test("prev() decrements step", () => {
+  const { result } = renderHook(() => useWizard(3));
+  act(() => result.current.next());
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(0);
+});
+
+test("goTo() sets step to specified index", () => {
+  const { result } = renderHook(() => useWizard(3));
+  act(() => result.current.goTo(2));
+  expect(result.current.step).toBe(2);
+});
+
+test("goTo() clamps step to 0", () => {
+  const { result } = renderHook(() => useWizard(3));
+  act(() => result.current.goTo(-1));
+  expect(result.current.step).toBe(0);
+});
+
+test("goTo() clamps step to totalSteps - 1", () => {
+  const { result } = renderHook(() => useWizard(3));
+  act(() => result.current.goTo(3));
+  expect(result.current.step).toBe(2);
+});
+```

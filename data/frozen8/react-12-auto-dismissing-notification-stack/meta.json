@@ -1,0 +1,42 @@
+{
+ "id": "react-12-auto-dismissing-notification-stack",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: auto-dismisses after the default duration, or the toast's own duration; uses 4000 ms wh",
+  "test failed: auto-dismisses after the default duration, or the toast's own duration; hovering pauses",
+  "type error: .runs/react-12-auto-dismissing-notification-stack/solution.tsx(61,30): error TS2339: Pro",
+  "type error: .runs/react-12-auto-dismissing-notification-stack/solution.test.tsx(4,10): error TS2614:",
+  "type error: .runs/react-12-auto-dismissing-notification-stack/solution.tsx(58,18): error TS2552: Can",
+  "",
+  "type error:     Argument of type 'number | null' is not assignable to parameter of type 'number | un",
+  "test failed: hovering pauses the countdown and leaving resumes it"
+ ],
+ "cand_tokens": [
+  823,
+  520,
+  695,
+  655,
+  713,
+  506,
+  532,
+  487
+ ],
+ "gen_seconds": 74.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

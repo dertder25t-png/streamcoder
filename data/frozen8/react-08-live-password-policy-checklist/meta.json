@@ -1,0 +1,42 @@
+{
+ "id": "react-08-live-password-policy-checklist",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: renders four rules, all failing for an empty password; updates each rule immediately",
+  "test failed: updates each rule immediately; does not count whitespace as a symbol",
+  "test failed: renders four rules, all failing for an empty password; updates each rule immediately",
+  "",
+  "type error: .runs/react-08-live-password-policy-checklist/solution.tsx(32,35): error TS7006: Paramet",
+  "test failed: calls onValidChange only when validity transitions",
+  "type error: .runs/react-08-live-password-policy-checklist/solution.tsx(26,35): error TS7006: Paramet",
+  ""
+ ],
+ "cand_tokens": [
+  407,
+  489,
+  524,
+  507,
+  471,
+  511,
+  451,
+  474
+ ],
+ "gen_seconds": 61.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

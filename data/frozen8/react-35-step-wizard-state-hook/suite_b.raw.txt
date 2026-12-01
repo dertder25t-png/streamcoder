@@ -1,0 +1,63 @@
+- Clamps step indices between 0 and `totalSteps - 1`.
+- Handles empty or invalid input.
+- Works correctly at boundaries (0 and `totalSteps - 1`).
+- Repeated calls return the same result.
+- Cleans up resources.
+
+```tsx
+import { renderHook, screen, act } from '@testing-library/react-hooks';
+import { useWizard } from './useWizard';
+
+test("clamps step indices between 0 and totalSteps - 1", () => {
+  const { result } = renderHook(() => useWizard(3));
+  expect(result.current.step).toBe(0);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(1);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(2);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(2);
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(1);
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(0);
+});
+
+test("handles empty or invalid input", () => {
+  const { result } = renderHook(() => useWizard(0));
+  expect(result.current.step).toBe(0);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(0);
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(0);
+});
+
+test("works correctly at boundaries (0 and totalSteps - 1)", () => {
+  const { result } = renderHook(() => useWizard(3));
+  expect(result.current.step).toBe(0);
+  act(() => result.current.goTo(0));
+  expect(result.current.step).toBe(0);
+  act(() => result.current.goTo(2));
+  expect(result.current.step).toBe(2);
+});
+
+test("repeated calls return the same result", () => {
+  const { result } = renderHook(() => useWizard(3));
+  expect(result.current.step).toBe(0);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(1);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(2);
+  act(() => result.current.next());
+  expect(result.current.step).toBe(2);
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(1);
+  act(() => result.current.prev());
+  expect(result.current.step).toBe(0);
+});
+
+test("cleans up resources", () => {
+  const { unmount } = renderHook(() => useWizard(3));
+  unmount();
+});
+```

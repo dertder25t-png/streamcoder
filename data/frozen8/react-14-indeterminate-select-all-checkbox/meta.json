@@ -1,0 +1,42 @@
+{
+ "id": "react-14-indeterminate-select-all-checkbox",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(50,11): error TS2322: Type",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(47,11): error TS2322: Type",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(47,9): error TS2322: Type ",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(27,21): error TS2322: Type",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(56,11): error TS2322: Type",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(44,11): error TS2322: Type",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(45,9): error TS2322: Type ",
+  "type error: .runs/react-14-indeterminate-select-all-checkbox/solution.tsx(47,11): error TS2322: Type"
+ ],
+ "cand_tokens": [
+  454,
+  428,
+  454,
+  391,
+  483,
+  395,
+  434,
+  439
+ ],
+ "gen_seconds": 84.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

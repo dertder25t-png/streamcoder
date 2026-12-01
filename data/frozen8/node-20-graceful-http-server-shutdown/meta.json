@@ -1,0 +1,42 @@
+{
+ "id": "node-20-graceful-http-server-shutdown",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: force-closes stalled sockets after drainTimeoutMs; returns the same promise for concurr",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(51,7): error TS2322: Type 'null'",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(16,24): error TS2339: Property '",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(42,19): error TS2794: Expected 1",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.test.ts(131,9): error TS2349: This ",
+  "test failed: force-closes stalled sockets after drainTimeoutMs; returns the same promise for concurr",
+  "type error:     Type 'void | null | undefined' is not assignable to type 'void'. |       Type 'null'",
+  "test failed: lets in-flight requests finish with their full response, and refuses new connections; c"
+ ],
+ "cand_tokens": [
+  268,
+  311,
+  194,
+  332,
+  327,
+  217,
+  295,
+  281
+ ],
+ "gen_seconds": 57.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

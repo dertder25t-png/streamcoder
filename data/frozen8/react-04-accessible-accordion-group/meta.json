@@ -1,0 +1,42 @@
+{
+ "id": "react-04-accessible-accordion-group",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  true,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "test failed: single mode: opening one closes the other; clicking the open one closes it",
+  "",
+  "type error:   Type 'HTMLDivElement' is missing the following properties from type 'HTMLButtonElement",
+  "test failed: starts collapsed; single mode: opening one closes the other; clicking the open one clos",
+  "test failed: single mode: opening one closes the other; clicking the open one closes it",
+  ""
+ ],
+ "cand_tokens": [
+  320,
+  477,
+  331,
+  314,
+  356,
+  362,
+  314,
+  330
+ ],
+ "gen_seconds": 80.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

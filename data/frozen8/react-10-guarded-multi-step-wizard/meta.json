@@ -1,0 +1,42 @@
+{
+ "id": "react-10-guarded-multi-step-wizard",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: shows Finish on the last step and calls onComplete once",
+  "test failed: Next is disabled when the current step is invalid and enabled otherwise; shows Finish o",
+  "type error:     Types of property 'id' are incompatible. |       Type 'string' is not assignable to ",
+  "test failed: Back is disabled on the first step; Next is disabled when the current step is invalid a",
+  "test failed: Back is disabled on the first step; Next is disabled when the current step is invalid a",
+  "test failed: shows Finish on the last step and calls onComplete once; a single step shows Finish wit",
+  "test failed: shows Finish on the last step and calls onComplete once; a single step shows Finish wit",
+  "test failed: shows Finish on the last step and calls onComplete once"
+ ],
+ "cand_tokens": [
+  382,
+  369,
+  418,
+  395,
+  412,
+  386,
+  370,
+  374
+ ],
+ "gen_seconds": 55.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

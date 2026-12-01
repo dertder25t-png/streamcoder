@@ -1,0 +1,64 @@
+- Moving an item up or down moves both the item label and its local draft comment together.
+- Move Up is disabled on the first row and Move Down is disabled on the last row.
+- Deleting a row removes its draft comment without shifting comments onto neighboring rows.
+
+```tsx
+import React from "react";
+import { render, screen, fireEvent, cleanup, act } from "@testing-library/react";
+import { PriorityQueueList } from "./PriorityQueueList";
+
+afterEach(cleanup);
+
+test("Moving an item up or down moves both the item label and its local draft comment together", () => {
+  const items = [
+    { id: "1", label: "Item 1" },
+    { id: "2", label: "Item 2" },
+    { id: "3", label: "Item 3" },
+  ];
+  render(<PriorityQueueList items={items} />);
+
+  const input1 = screen.getByRole("textbox", { name: "Draft comment" });
+  fireEvent.change(input1, { target: { value: "Draft 1" } });
+
+  const input2 = screen.getByRole("textbox", { name: "Draft comment" });
+  fireEvent.change(input2, { target: { value: "Draft 2" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "Move Down" }));
+  expect(screen.getByRole("textbox", { name: "Draft comment" })).toHaveValue("Draft 2");
+
+  fireEvent.click(screen.getByRole("button", { name: "Move Up" }));
+  expect(screen.getByRole("textbox", { name: "Draft comment" })).toHaveValue("Draft 1");
+});
+
+test("Move Up is disabled on the first row and Move Down is disabled on the last row", () => {
+  const items = [
+    { id: "1", label: "Item 1" },
+    { id: "2", label: "Item 2" },
+    { id: "3", label: "Item 3" },
+  ];
+  render(<PriorityQueueList items={items} />);
+
+  expect(screen.getByRole("button", { name: "Move Up" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Move Down" })).not.toBeDisabled();
+
+  fireEvent.click(screen.getByRole("button", { name: "Move Down" }));
+
+  expect(screen.getByRole("button", { name: "Move Up" })).not.toBeDisabled();
+  expect(screen.getByRole("button", { name: "Move Down" })).toBeDisabled();
+});
+
+test("Deleting a row removes its draft comment without shifting comments onto neighboring rows", () => {
+  const items = [
+    { id: "1", label: "Item 1" },
+    { id: "2", label: "Item 2" },
+    { id: "3", label: "Item 3" },
+  ];
+  render(<PriorityQueueList items={items} />);
+
+  const input2 = screen.getByRole("textbox", { name: "Draft comment" });
+  fireEvent.change(input2, { target: { value: "Draft 2" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  expect(screen.queryByRole("textbox", { name: "Draft comment" })).toBeNull();
+});
+```

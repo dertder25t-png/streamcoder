@@ -1,0 +1,42 @@
+{
+ "id": "ts-08-discriminated-result-partitioner",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/ts-08-discriminated-result-partitioner/solution.ts(1,26): error TS2307: Cannot fin",
+  "",
+  "",
+  "",
+  "type error:   Type 'string' is not assignable to type '\"Expected: string, Actual: unknown\"'. | .runs",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  122,
+  131,
+  120,
+  120,
+  122,
+  140,
+  120,
+  120
+ ],
+ "gen_seconds": 31.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

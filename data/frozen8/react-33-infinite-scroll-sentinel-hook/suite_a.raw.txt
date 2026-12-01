@@ -1,0 +1,42 @@
+- Attaches an `IntersectionObserver` to the returned callback ref element.
+- Triggers `onIntersect` when the sentinel enters the viewport intersection.
+- Disconnects the observer cleanly on unmount or ref change.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react-hooks';
+import { useInfiniteScroll } from './useInfiniteScroll';
+
+test('attaches an IntersectionObserver to the returned callback ref element', () => {
+  const onIntersect = vi.fn();
+  renderHook(() => useInfiniteScroll(onIntersect));
+
+  expect(screen.getByRole('sentinel')).toBeInTheDocument();
+});
+
+test('triggers onIntersect when the sentinel enters the viewport intersection', async () => {
+  const onIntersect = vi.fn();
+  renderHook(() => useInfiniteScroll(onIntersect));
+
+  const sentinel = screen.getByRole('sentinel');
+  act(() => {
+    sentinel.getBoundingClientRect = () => ({ top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 });
+  });
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+});
+
+test('disconnects the observer cleanly on unmount', () => {
+  const onIntersect = vi.fn();
+  const { unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  unmount();
+  expect(onIntersect).not.toHaveBeenCalled();
+});
+
+test('disconnects the observer cleanly on ref change', () => {
+  const onIntersect = vi.fn();
+  const { rerender } = renderHook(({ ref }) => useInfiniteScroll(onIntersect, { root: null }), { initialProps: { ref: null } });
+
+  rerender({ ref: null });
+  expect(onIntersect).not.toHaveBeenCalled();
+});
+```

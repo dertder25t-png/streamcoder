@@ -1,0 +1,42 @@
+{
+ "id": "react-32-click-outside-detector-hook",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  134,
+  144,
+  154,
+  134,
+  132,
+  152,
+  132,
+  145
+ ],
+ "gen_seconds": 35.0,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

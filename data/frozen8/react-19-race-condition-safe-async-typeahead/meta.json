@@ -1,0 +1,42 @@
+{
+ "id": "react-19-race-condition-safe-async-typeahead",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error:         Types of parameters 'event' and 'evt' are incompatible. |           Type 'Event'",
+  "type error: .runs/react-19-race-condition-safe-async-typeahead/solution.tsx(34,65): error TS18047: '",
+  "type error: .runs/react-19-race-condition-safe-async-typeahead/solution.tsx(35,15): error TS18046: '",
+  "type error: .runs/react-19-race-condition-safe-async-typeahead/solution.tsx(18,16): error TS2551: Pr",
+  "type error: .runs/react-19-race-condition-safe-async-typeahead/solution.tsx(38,15): error TS18046: '",
+  "test failed: discards a stale slow response that resolves after a newer one; passes an AbortSignal a",
+  "type error: .runs/react-19-race-condition-safe-async-typeahead/solution.tsx(61,32): error TS2538: Ty",
+  "test failed: Escape closes the listbox"
+ ],
+ "cand_tokens": [
+  799,
+  690,
+  801,
+  739,
+  720,
+  783,
+  730,
+  826
+ ],
+ "gen_seconds": 102.3,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

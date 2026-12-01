@@ -1,0 +1,45 @@
+```ts
+probe("basic usage", async () => {
+  const onIntersect = vi.fn();
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+  const sentinelRef = result.current;
+  fireEvent.scroll(window, { deltaY: 1000 });
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+  unmount();
+  return snap();
+});
+
+probe("disconnection on unmount", async () => {
+  const onIntersect = vi.fn();
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+  const sentinelRef = result.current;
+  fireEvent.scroll(window, { deltaY: 1000 });
+  unmount();
+  fireEvent.scroll(window, { deltaY: 1000 });
+  await waitFor(() => expect(onIntersect).not.toHaveBeenCalled());
+  return snap();
+});
+
+probe("disconnection on ref change", async () => {
+  const onIntersect = vi.fn();
+  const { result, rerender, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+  const sentinelRef = result.current;
+  fireEvent.scroll(window, { deltaY: 1000 });
+  rerender(() => useInfiniteScroll(onIntersect));
+  fireEvent.scroll(window, { deltaY: 1000 });
+  await waitFor(() => expect(onIntersect).not.toHaveBeenCalled());
+  unmount();
+  return snap();
+});
+
+probe("options", async () => {
+  const onIntersect = vi.fn();
+  const options: IntersectionObserverInit = { threshold: 0.5 };
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect, options));
+  const sentinelRef = result.current;
+  fireEvent.scroll(window, { deltaY: 1000 });
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+  unmount();
+  return snap();
+});
+```

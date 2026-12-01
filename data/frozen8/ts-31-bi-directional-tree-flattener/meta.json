@@ -1,0 +1,42 @@
+{
+ "id": "ts-31-bi-directional-tree-flattener",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(57,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.test.ts(2,10): error TS2459: Module '",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(52,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(47,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(57,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.test.ts(2,10): error TS2459: Module '",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(50,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(57,36): error TS1205: Re-exporting"
+ ],
+ "cand_tokens": [
+  385,
+  701,
+  328,
+  322,
+  352,
+  587,
+  332,
+  370
+ ],
+ "gen_seconds": 61.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

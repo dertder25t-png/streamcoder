@@ -1,0 +1,40 @@
+```ts
+probe("Add tag with Enter", async () => {
+  const { getByRole, getByText, getByLabelText } = render(<TagChipsInput value={[]} onChange={vi.fn()} />);
+  const input = getByLabelText("Tag input") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "  test  " } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  return snap();
+});
+
+probe("Add tag with comma", async () => {
+  const { getByRole, getByText, getByLabelText } = render(<TagChipsInput value={[]} onChange={vi.fn()} />);
+  const input = getByLabelText("Tag input") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "  test,  " } });
+  fireEvent.keyDown(input, { key: "Comma" });
+  return snap();
+});
+
+probe("Remove tag with Backspace", async () => {
+  const { getByRole, getByText, getByLabelText } = render(<TagChipsInput value={["test"]} onChange={vi.fn()} />);
+  const input = getByLabelText("Tag input") as HTMLInputElement;
+  fireEvent.keyDown(input, { key: "Backspace" });
+  return snap();
+});
+
+probe("Ignore empty tag", async () => {
+  const { getByRole, getByText, getByLabelText } = render(<TagChipsInput value={[]} onChange={vi.fn()} />);
+  const input = getByLabelText("Tag input") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "  " } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  return snap();
+});
+
+probe("Ignore duplicate tag", async () => {
+  const { getByRole, getByText, getByLabelText } = render(<TagChipsInput value={["test"]} onChange={vi.fn()} />);
+  const input = getByLabelText("Tag input") as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "  test  " } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  return snap();
+});
+```

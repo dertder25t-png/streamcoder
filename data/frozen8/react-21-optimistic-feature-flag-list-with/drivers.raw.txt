@@ -1,0 +1,33 @@
+```ts
+probe("Toggle flag synchronously", async () => {
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "1", label: "Feature 1", enabled: false }], onToggle: vi.fn() }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 1" }));
+  return snap();
+});
+
+probe("Revert flag on toggle failure", async () => {
+  const onToggle = vi.fn().mockRejectedValue(new Error("Failed to update"));
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "1", label: "Feature 1", enabled: false }], onToggle }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 1" }));
+  await waitFor(() => expect(screen.getByRole("alert", { name: "Failed to update" })).toBeInTheDocument());
+  return snap();
+});
+
+probe("Prevent overlapping requests", async () => {
+  const onToggle = vi.fn().mockResolvedValue(undefined);
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "1", label: "Feature 1", enabled: false }], onToggle }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 1" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 1" }));
+  await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(1));
+  return snap();
+});
+
+probe("Independent flags can toggle concurrently", async () => {
+  const onToggle = vi.fn().mockResolvedValue(undefined);
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "1", label: "Feature 1", enabled: false }, { id: "2", label: "Feature 2", enabled: false }], onToggle }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 1" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Feature 2" }));
+  await waitFor(() => expect(onToggle).toHaveBeenCalledTimes(2));
+  return snap();
+});
+```

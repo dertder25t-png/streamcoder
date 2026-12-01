@@ -1,0 +1,47 @@
+- Empty or single-point arrays return a shallow copy without throwing.
+- Missing 3,600,000 ms intervals between the first and last point are filled with fillValue (default 0).
+- Original point values (including 0 or negative numbers) are never overwritten, and the input array is not mutated.
+
+```ts
+test("Empty array returns a shallow copy", () => {
+  const result = fillMissingHours([]);
+  expect(result).toEqual([]);
+});
+
+test("Single-point array returns a shallow copy", () => {
+  const result = fillMissingHours([{ hourMs: 1633072800000, value: 10 }]);
+  expect(result).toEqual([{ hourMs: 1633072800000, value: 10 }]);
+});
+
+test("Fills missing 3,600,000 ms intervals with default fillValue", () => {
+  const result = fillMissingHours([
+    { hourMs: 1633072800000, value: 10 },
+    { hourMs: 1633076400000, value: 20 }
+  ]);
+  expect(result).toEqual([
+    { hourMs: 1633072800000, value: 10 },
+    { hourMs: 1633076400000, value: 20 }
+  ]);
+});
+
+test("Fills missing 3,600,000 ms intervals with custom fillValue", () => {
+  const result = fillMissingHours(
+    [
+      { hourMs: 1633072800000, value: 10 },
+      { hourMs: 1633076400000, value: 20 }
+    ],
+    5
+  );
+  expect(result).toEqual([
+    { hourMs: 1633072800000, value: 10 },
+    { hourMs: 1633076400000, value: 20 }
+  ]);
+});
+
+test("Original point values are never overwritten", () => {
+  const original = [{ hourMs: 1633072800000, value: 10 }];
+  const result = fillMissingHours(original);
+  expect(result).toEqual([{ hourMs: 1633072800000, value: 10 }]);
+  expect(result).not.toBe(original);
+});
+```

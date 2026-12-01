@@ -1,0 +1,42 @@
+{
+ "id": "node-19-fix-backpressure-flush-drop-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  false,
+  true,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: prefixes each line once when chunks align with lines; prefixes once when lines span mul",
+  "test failed: prefixes each line once when chunks align with lines; prefixes once when lines span mul",
+  "",
+  "test failed: prefixes each line once when chunks align with lines; prefixes once when lines span mul",
+  "",
+  "",
+  "type error: .runs/node-19-fix-backpressure-flush-drop-in/solution.ts(28,12): error TS7006: Parameter",
+  "type error: .runs/node-19-fix-backpressure-flush-drop-in/solution.ts(20,5): error TS2353: Object lit"
+ ],
+ "cand_tokens": [
+  128,
+  128,
+  145,
+  188,
+  124,
+  123,
+  219,
+  152
+ ],
+ "gen_seconds": 40.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

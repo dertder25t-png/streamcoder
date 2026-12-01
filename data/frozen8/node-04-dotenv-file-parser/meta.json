@@ -1,0 +1,42 @@
+{
+ "id": "node-04-dotenv-file-parser",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-04-dotenv-file-parser/solution.ts(24,7): error TS2588: Cannot assign to 'trim",
+  "type error: .runs/node-04-dotenv-file-parser/solution.ts(14,11): error TS2488: Type 'DotEnvPair' mus",
+  "type error: .runs/node-04-dotenv-file-parser/solution.ts(13,20): error TS2451: Cannot redeclare bloc",
+  "test failed: strips inline comments only outside quotes; expands escapes in double quotes but not in",
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; strips inline comments o",
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; handles CRLF and keeps =",
+  "test failed: handles CRLF and keeps = inside values; strips inline comments only outside quotes",
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; handles CRLF and keeps ="
+ ],
+ "cand_tokens": [
+  351,
+  231,
+  192,
+  235,
+  223,
+  335,
+  325,
+  281
+ ],
+ "gen_seconds": 57.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,52 @@
+- Formats boundaries accurately (59s → "just now", 60s → "1m ago", 3600s → "1h ago").
+- Advances its displayed text automatically when fake timers advance without requiring prop changes.
+- Clears its interval timer cleanly when unmounted.
+
+```tsx
+import React from 'react';
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor, within } from '@testing-library/react';
+import { test, expect, vi, afterEach, beforeEach, describe } from 'vitest';
+import TimeAgoLabel from './TimeAgoLabel';
+
+describe('TimeAgoLabel', () => {
+  afterEach(() => {
+    cleanup();
+    vi.useRealTimers();
+  });
+
+  test('formats boundaries accurately', async () => {
+    const { rerender } = render(<TimeAgoLabel timestampMs={59000} />);
+    expect(screen.getByRole('time').textContent).toBe('just now');
+
+    rerender(<TimeAgoLabel timestampMs={60000} />);
+    expect(screen.getByRole('time').textContent).toBe('1m ago');
+
+    rerender(<TimeAgoLabel timestampMs={3600000} />);
+    expect(screen.getByRole('time').textContent).toBe('1h ago');
+  });
+
+  test('advances its displayed text automatically', async () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<TimeAgoLabel timestampMs={59000} />);
+    expect(screen.getByRole('time').textContent).toBe('just now');
+
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    rerender(<TimeAgoLabel timestampMs={59000} />);
+    expect(screen.getByRole('time').textContent).toBe('1m ago');
+  });
+
+  test('clears its interval timer cleanly when unmounted', async () => {
+    vi.useFakeTimers();
+    const { unmount } = render(<TimeAgoLabel timestampMs={59000} />);
+    expect(screen.getByRole('time').textContent).toBe('just now');
+
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(60000);
+    });
+    expect(screen.queryByRole('time')).toBeNull();
+  });
+});
+```

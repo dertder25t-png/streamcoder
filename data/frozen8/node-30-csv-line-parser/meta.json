@@ -1,0 +1,42 @@
+{
+ "id": "node-30-csv-line-parser",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  true,
+  false,
+  false,
+  true,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: splits simple unquoted fields; keeps commas inside double-quoted fields and strips the ",
+  "",
+  "test failed: handles empty fields",
+  "test failed: handles empty fields",
+  "",
+  "type error: .runs/node-30-csv-line-parser/solution.ts(38,12): error TS2554: Expected 2-3 arguments, ",
+  "test failed: handles empty fields",
+  ""
+ ],
+ "cand_tokens": [
+  221,
+  188,
+  184,
+  294,
+  187,
+  335,
+  216,
+  173
+ ],
+ "gen_seconds": 52.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,42 @@
+{
+ "id": "react-30-debounced-callback-hook",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error:     Argument of type '() => void' is not assignable to parameter of type 'T'. |       '(",
+  "type error: .runs/react-30-debounced-callback-hook/solution.tsx(11,33): error TS2352: Conversion of ",
+  "type error: .runs/react-30-debounced-callback-hook/solution.tsx(12,5): error TS2304: Cannot find nam",
+  "type error: .runs/react-30-debounced-callback-hook/solution.tsx(11,37): error TS2352: Conversion of ",
+  "test failed: fires once, with the last arguments, after the delay",
+  "type error: .runs/react-30-debounced-callback-hook/solution.tsx(25,11): error TS2304: Cannot find na",
+  "type error:     Argument of type '() => T' is not assignable to parameter of type 'T'. |       '() =",
+  "type error:     Argument of type '(...args: Parameters<T>) => void' is not assignable to parameter o"
+ ],
+ "cand_tokens": [
+  177,
+  176,
+  142,
+  170,
+  184,
+  187,
+  195,
+  185
+ ],
+ "gen_seconds": 30.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 1,
+  "b": 1
+ },
+ "errors": []
+}

@@ -1,0 +1,42 @@
+{
+ "id": "node-29-stream-buffer-collector",
+ "topic": "node",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  109,
+  75,
+  109,
+  109,
+  115,
+  75,
+  107,
+  107
+ ],
+ "gen_seconds": 33.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

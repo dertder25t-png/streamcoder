@@ -1,0 +1,42 @@
+{
+ "id": "node-07-streaming-sha-256-file-checksum",
+ "topic": "node",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "type error: .runs/node-07-streaming-sha-256-file-checksum/solution.ts(16,39): error TS7006: Paramete",
+  "type error: .runs/node-07-streaming-sha-256-file-checksum/solution.ts(5,31): error TS2339: Property ",
+  ""
+ ],
+ "cand_tokens": [
+  127,
+  109,
+  115,
+  109,
+  127,
+  157,
+  98,
+  122
+ ],
+ "gen_seconds": 40.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

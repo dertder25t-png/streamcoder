@@ -1,0 +1,42 @@
+{
+ "id": "ts-18-type-safe-immutable-deep-path",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(41,21): error TS1205: Re-exporting",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(33,21): error TS1205: Re-exporting",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(29,7): error TS2322: Type 'null' i",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(29,21): error TS1205: Re-exporting",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h"
+ ],
+ "cand_tokens": [
+  303,
+  350,
+  582,
+  278,
+  286,
+  363,
+  344,
+  505
+ ],
+ "gen_seconds": 47.3,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

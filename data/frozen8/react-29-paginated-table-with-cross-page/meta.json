@@ -1,0 +1,42 @@
+{
+ "id": "react-29-paginated-table-with-cross-page",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: header checkbox only affects the visible page",
+  "test failed: keeps selections across pages and reports all selected ids; header checkbox only affect",
+  "test failed: keeps selections across pages and reports all selected ids; header checkbox only affect",
+  "test failed: header checkbox only affects the visible page",
+  "test failed: keeps selections across pages and reports all selected ids; header checkbox only affect",
+  "test failed: keeps selections across pages and reports all selected ids; header checkbox only affect",
+  "type error:   Type '(prev: Set<string>) => boolean' is not assignable to type '(prevState: Set<strin",
+  "timeout"
+ ],
+ "cand_tokens": [
+  636,
+  715,
+  720,
+  703,
+  813,
+  739,
+  664,
+  683
+ ],
+ "gen_seconds": 114.2,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

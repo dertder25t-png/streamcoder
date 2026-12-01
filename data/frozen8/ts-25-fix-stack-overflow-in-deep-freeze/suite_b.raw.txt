@@ -1,0 +1,46 @@
+- Recursively freezes nested plain objects, arrays, and symbol-keyed nested objects.
+- Handles self-referential and mutually cyclic graphs using a WeakSet without throwing or infinite recursion.
+- Primitives and null return unchanged without throwing.
+
+```ts
+import { deepFreezeSafe } from './deepFreezeSafe';
+
+afterEach(() => {
+  jest.clearAllMocks();
+});
+
+test("freezes nested plain objects", () => {
+  const obj = { a: { b: 1 } };
+  const frozen = deepFreezeSafe(obj);
+  expect(frozen).toBe(obj);
+  expect(frozen.a).toBe(obj.a);
+  expect(frozen.a.b).toBe(1);
+  expect(() => frozen.a.b = 2).toThrow(TypeError);
+});
+
+test("handles self-referential graphs", () => {
+  const obj: { a?: any } = {};
+  obj.a = obj;
+  const frozen = deepFreezeSafe(obj);
+  expect(frozen).toBe(obj);
+  expect(frozen.a).toBe(obj);
+  expect(() => frozen.a.a = 2).toThrow(TypeError);
+});
+
+test("handles mutually cyclic graphs", () => {
+  const obj1: { a?: any } = {};
+  const obj2: { b?: any } = {};
+  obj1.a = obj2;
+  obj2.b = obj1;
+  const frozen = deepFreezeSafe(obj1);
+  expect(frozen).toBe(obj1);
+  expect(frozen.a).toBe(obj2);
+  expect(frozen.a.b).toBe(obj1);
+  expect(() => frozen.a.b.a = 2).toThrow(TypeError);
+});
+
+test("returns unchanged for primitives and null", () => {
+  expect(deepFreezeSafe(42)).toBe(42);
+  expect(deepFreezeSafe(null)).toBe(null);
+});
+```

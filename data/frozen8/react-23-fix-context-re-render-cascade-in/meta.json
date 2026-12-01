@@ -1,0 +1,42 @@
+{
+ "id": "react-23-fix-context-re-render-cascade-in",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: incrementing the unread count re-renders only the count consumer; changing the user nam",
+  "type error: .runs/react-23-fix-context-re-render-cascade-in/solution.test.tsx(40,21): error TS2554: ",
+  "test failed: incrementing the unread count re-renders only the count consumer; changing the user nam",
+  "type error: .runs/react-23-fix-context-re-render-cascade-in/solution.test.tsx(40,21): error TS2554: ",
+  "test failed: incrementing the unread count re-renders only the count consumer; changing the user nam",
+  "type error: .runs/react-23-fix-context-re-render-cascade-in/solution.tsx(79,5): error TS2304: Cannot",
+  "type error: .runs/react-23-fix-context-re-render-cascade-in/solution.tsx(19,56): error TS2339: Prope",
+  "test failed: incrementing the unread count re-renders only the count consumer; changing the user nam"
+ ],
+ "cand_tokens": [
+  520,
+  337,
+  365,
+  334,
+  354,
+  607,
+  474,
+  351
+ ],
+ "gen_seconds": 66.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

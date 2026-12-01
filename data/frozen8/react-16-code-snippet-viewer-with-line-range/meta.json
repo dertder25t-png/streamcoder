@@ -1,0 +1,42 @@
+{
+ "id": "react-16-code-snippet-viewer-with-line-range",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  263,
+  221,
+  271,
+  248,
+  334,
+  295,
+  275,
+  206
+ ],
+ "gen_seconds": 42.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,42 @@
+{
+ "id": "ts-11-fix-broken-type-predicate-in",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  false,
+  true,
+  false,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/ts-11-fix-broken-type-predicate-in/solution.ts(1,31): error TS2307: Cannot find mo",
+  "",
+  "test failed: rejects wrong type, bad id and bad amounts",
+  "",
+  "type error: .runs/ts-11-fix-broken-type-predicate-in/solution.ts(1,31): error TS2307: Cannot find mo",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  139,
+  144,
+  140,
+  131,
+  140,
+  144,
+  139,
+  139
+ ],
+ "gen_seconds": 34.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

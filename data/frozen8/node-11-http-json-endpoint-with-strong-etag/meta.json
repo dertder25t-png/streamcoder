@@ -1,0 +1,42 @@
+{
+ "id": "node-11-http-json-endpoint-with-strong-etag",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: returns 304 with empty body and the ETag when If-None-Match matches; matches ETags in a",
+  "test failed: returns 200 with JSON body, content type and a quoted ETag",
+  "test failed: returns 200 with JSON body, content type and a quoted ETag; returns 304 with empty body",
+  "test failed: returns 304 with empty body and the ETag when If-None-Match matches; matches ETags in a",
+  "",
+  "test failed: returns 200 with JSON body, content type and a quoted ETag; returns 304 with empty body",
+  "type error: .runs/node-11-http-json-endpoint-with-strong-etag/solution.ts(21,9): error TS2322: Type ",
+  "type error: .runs/node-11-http-json-endpoint-with-strong-etag/solution.test.ts(18,45): error TS2345:"
+ ],
+ "cand_tokens": [
+  181,
+  238,
+  255,
+  222,
+  219,
+  376,
+  357,
+  251
+ ],
+ "gen_seconds": 49.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

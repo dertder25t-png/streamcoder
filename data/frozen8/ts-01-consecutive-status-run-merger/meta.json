@@ -1,0 +1,42 @@
+{
+ "id": "ts-01-consecutive-status-run-merger",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "test failed: merges consecutive identical statuses",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  217,
+  246,
+  186,
+  231,
+  237,
+  291,
+  228,
+  211
+ ],
+ "gen_seconds": 49.8,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

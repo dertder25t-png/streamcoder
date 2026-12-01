@@ -1,0 +1,42 @@
+{
+ "id": "node-03-safe-path-containment-resolver",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  true,
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: rejects sibling directories sharing the root name prefix",
+  "test failed: rejects sibling directories sharing the root name prefix",
+  "",
+  "",
+  "test failed: rejects sibling directories sharing the root name prefix",
+  "test failed: rejects sibling directories sharing the root name prefix",
+  "test failed: rejects sibling directories sharing the root name prefix",
+  ""
+ ],
+ "cand_tokens": [
+  120,
+  93,
+  105,
+  154,
+  131,
+  123,
+  123,
+  192
+ ],
+ "gen_seconds": 28.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

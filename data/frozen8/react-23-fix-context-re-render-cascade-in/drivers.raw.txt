@@ -1,0 +1,43 @@
+```ts
+probe("increment unread count", async () => {
+  const { result } = renderHook(() => useUnreadCount());
+  fireEvent.click(screen.getByRole("button", { name: "Increment Unread" }));
+  await waitFor(() => expect(result.current).toBe(1));
+  return snap();
+});
+
+probe("update user name", async () => {
+  const { result } = renderHook(() => useUserName());
+  fireEvent.change(screen.getByRole("textbox", { name: "User Name" }), { target: { value: "New Name" } });
+  await waitFor(() => expect(result.current).toBe("New Name"));
+  return snap();
+});
+
+probe("increment unread count does not re-render user name", async () => {
+  const { result } = renderHook(() => useUserName());
+  fireEvent.click(screen.getByRole("button", { name: "Increment Unread" }));
+  await waitFor(() => expect(result.current).toBe("John Doe"));
+  return snap();
+});
+
+probe("update user name does not re-render unread count", async () => {
+  const { result } = renderHook(() => useUnreadCount());
+  fireEvent.change(screen.getByRole("textbox", { name: "User Name" }), { target: { value: "New Name" } });
+  await waitFor(() => expect(result.current).toBe(0));
+  return snap();
+});
+
+probe("useStoreActions does not re-render on unread count change", async () => {
+  const { result } = renderHook(() => useStoreActions());
+  fireEvent.click(screen.getByRole("button", { name: "Increment Unread" }));
+  await waitFor(() => expect(result.current.incrementUnread).toBeCalledTimes(1));
+  return snap();
+});
+
+probe("useStoreActions does not re-render on user name change", async () => {
+  const { result } = renderHook(() => useStoreActions());
+  fireEvent.change(screen.getByRole("textbox", { name: "User Name" }), { target: { value: "New Name" } });
+  await waitFor(() => expect(result.current.setUserName).toBeCalledTimes(1));
+  return snap();
+});
+```

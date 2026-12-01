@@ -1,0 +1,42 @@
+{
+ "id": "react-06-synchronized-temperature-converter",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-06-synchronized-temperature-converter/solution.test.tsx(41,11): error TS2739",
+  "type error: .runs/react-06-synchronized-temperature-converter/solution.tsx(33,62): error TS1005: ';'",
+  "type error: .runs/react-06-synchronized-temperature-converter/solution.test.tsx(41,11): error TS2739",
+  "test failed: converts Celsius to Fahrenheit and back; rounds to at most 2 decimals",
+  "test failed: converts Celsius to Fahrenheit and back; rounds to at most 2 decimals",
+  "type error: .runs/react-06-synchronized-temperature-converter/solution.test.tsx(41,11): error TS2739",
+  "type error: .runs/react-06-synchronized-temperature-converter/solution.test.tsx(41,11): error TS2739",
+  "timeout"
+ ],
+ "cand_tokens": [
+  517,
+  369,
+  608,
+  469,
+  422,
+  396,
+  589,
+  553
+ ],
+ "gen_seconds": 57.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

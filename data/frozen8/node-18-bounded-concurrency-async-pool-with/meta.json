@@ -1,0 +1,42 @@
+{
+ "id": "node-18-bounded-concurrency-async-pool-with",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-18-bounded-concurrency-async-pool-with/solution.ts(1,27): error TS2305: Modul",
+  "test failed: never exceeds the concurrency limit and keeps input order; throws RangeError synchronou",
+  "type error: .runs/node-18-bounded-concurrency-async-pool-with/solution.ts(1,10): error TS2305: Modul",
+  "type error: .runs/node-18-bounded-concurrency-async-pool-with/solution.ts(48,50): error TS2552: Cann",
+  "type error:   Type 'void' is not assignable to type 'R'. |     'R' could be instantiated with an arb",
+  "type error: .runs/node-18-bounded-concurrency-async-pool-with/solution.ts(28,7): error TS2322: Type ",
+  "type error: .runs/node-18-bounded-concurrency-async-pool-with/solution.ts(1,15): error TS2305: Modul",
+  "type error:   Type 'void' is not assignable to type 'R'. |     'R' could be instantiated with an arb"
+ ],
+ "cand_tokens": [
+  343,
+  358,
+  357,
+  577,
+  339,
+  409,
+  333,
+  424
+ ],
+ "gen_seconds": 51.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

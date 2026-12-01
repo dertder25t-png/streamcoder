@@ -1,0 +1,34 @@
+- Reads initial value from `localStorage` or falls back to `initialValue`.
+- Updates `localStorage` when state setter is invoked.
+- Listens to window `storage` events and updates state if another tab modifies the same key.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react-hooks';
+import { useLocalStorageState } from './useLocalStorageState';
+
+test("reads initial value from localStorage or falls back to initialValue", () => {
+  localStorage.removeItem('testKey');
+  const { result } = renderHook(() => useLocalStorageState('testKey', 'initialValue'));
+  expect(result.current[0]).toBe('initialValue');
+});
+
+test("updates localStorage when state setter is invoked", () => {
+  const { result } = renderHook(() => useLocalStorageState('testKey', 'initialValue'));
+  act(() => result.current[1]('newValue'));
+  expect(localStorage.getItem('testKey')).toBe(JSON.stringify('newValue'));
+});
+
+test("listens to window storage events and updates state if another tab modifies the same key", async () => {
+  localStorage.setItem('testKey', JSON.stringify('initialValue'));
+  const { result } = renderHook(() => useLocalStorageState('testKey', 'initialValue'));
+
+  const event = new StorageEvent('storage', {
+    key: 'testKey',
+    newValue: JSON.stringify('newValueFromAnotherTab'),
+  });
+
+  window.dispatchEvent(event);
+
+  await waitFor(() => expect(result.current[0]).toBe('newValueFromAnotherTab'));
+});
+```

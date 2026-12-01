@@ -1,0 +1,42 @@
+{
+ "id": "ts-14-template-variable-interpolator",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: strict mode throws an Error naming the missing variable; does not treat inherited objec",
+  "",
+  "",
+  "test failed: strict mode throws an Error naming the missing variable; does not treat inherited objec",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  148,
+  155,
+  138,
+  158,
+  148,
+  149,
+  143,
+  137
+ ],
+ "gen_seconds": 30.3,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

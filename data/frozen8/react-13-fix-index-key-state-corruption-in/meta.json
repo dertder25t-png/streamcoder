@@ -1,0 +1,42 @@
+{
+ "id": "react-13-fix-index-key-state-corruption-in",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error:   Target signature provides too few arguments. Expected 1 or more, but got 0. | .runs/re",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:"
+ ],
+ "cand_tokens": [
+  429,
+  445,
+  408,
+  429,
+  465,
+  460,
+  448,
+  440
+ ],
+ "gen_seconds": 57.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,42 @@
+{
+ "id": "node-13-fix-cross-platform-archive-path",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed:      27| assert.throws(() => normalizeArchivePaths(['C:/a/b/c']), Error); |  \u276f .runs/no",
+  "test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; does not t",
+  "test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; does not t",
+  "test failed:  \u276f .runs/node-13-fix-cross-platform-archive-path/solution.ts:31:26 |  \u276f .runs/node-13-f",
+  "test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; does not t",
+  "test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; does not t",
+  "test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; does not t",
+  "test failed:  \u276f .runs/node-13-fix-cross-platform-archive-path/solution.ts:46:1 |  \u276f .runs/node-13-fi"
+ ],
+ "cand_tokens": [
+  222,
+  119,
+  200,
+  267,
+  178,
+  166,
+  105,
+  358
+ ],
+ "gen_seconds": 33.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

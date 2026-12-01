@@ -1,0 +1,42 @@
+{
+ "id": "node-12-directory-snapshot-diff-utility",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: returns sorted forward-slash relative paths across nested subdirectories",
+  "type error: .runs/node-12-directory-snapshot-diff-utility/solution.ts(34,39): error TS2345: Argument",
+  "test failed: returns empty lists for identical directories, including two empty ones; returns sorted",
+  "type error: .runs/node-12-directory-snapshot-diff-utility/solution.ts(14,13): error TS18046: 'error'",
+  "type error: .runs/node-12-directory-snapshot-diff-utility/solution.ts(14,9): error TS18046: 'error' ",
+  "type error: .runs/node-12-directory-snapshot-diff-utility/solution.ts(7,36): error TS2339: Property ",
+  "type error: .runs/node-12-directory-snapshot-diff-utility/solution.ts(32,29): error TS2550: Property",
+  "test failed: reports added, removed and modified files; returns empty lists for identical directorie"
+ ],
+ "cand_tokens": [
+  344,
+  353,
+  405,
+  576,
+  506,
+  418,
+  422,
+  427
+ ],
+ "gen_seconds": 59.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

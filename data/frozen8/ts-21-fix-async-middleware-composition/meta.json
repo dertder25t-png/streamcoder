@@ -1,0 +1,42 @@
+{
+ "id": "ts-21-fix-async-middleware-composition",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par",
+  "test failed: calling next() twice in one middleware rejects with an Error and runs downstream once",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.ts(25,39): error TS2345: Argument ",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par",
+  "type error: .runs/ts-21-fix-async-middleware-composition/solution.test.ts(142,15): error TS7006: Par"
+ ],
+ "cand_tokens": [
+  202,
+  195,
+  222,
+  197,
+  219,
+  203,
+  210,
+  235
+ ],
+ "gen_seconds": 39.8,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

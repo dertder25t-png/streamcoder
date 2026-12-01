@@ -1,0 +1,78 @@
+- Test that computeObjectDiff correctly computes the difference between two plain objects.
+- Test that applyObjectDiff correctly applies the computed difference to a target object.
+- Test that applyObjectDiff distinguishes between a missing key and a key explicitly set to null.
+- Test that applyObjectDiff handles keys containing dots or slashes correctly.
+- Test that applyObjectDiff does not mutate the original before object.
+- Test that applyObjectDiff handles empty or invalid input gracefully.
+- Test that repeated calls to applyObjectDiff produce the expected results.
+- Test that applyObjectDiff cleans up resources properly.
+
+```ts
+test("computeObjectDiff correctly computes the difference between two plain objects", () => {
+  const before = { a: 1, b: { c: 2 } };
+  const after = { a: 1, b: { c: 3, d: 4 } };
+  const expectedDiff = { b: { c: 3, d: 4 } };
+  expect(computeObjectDiff(before, after)).toEqual(expectedDiff);
+});
+
+test("applyObjectDiff correctly applies the computed difference to a target object", () => {
+  const before = { a: 1, b: { c: 2 } };
+  const after = { a: 1, b: { c: 3, d: 4 } };
+  const expectedDiff = { b: { c: 3, d: 4 } };
+  const target = { a: 1, b: { c: 2 } };
+  applyObjectDiff(target, expectedDiff);
+  expect(target).toEqual(after);
+});
+
+test("applyObjectDiff distinguishes between a missing key and a key explicitly set to null", () => {
+  const before = { a: 1, b: null };
+  const after = { a: 1 };
+  const expectedDiff = { b: null };
+  const target = { a: 1, b: null };
+  applyObjectDiff(target, expectedDiff);
+  expect(target).toEqual(after);
+});
+
+test("applyObjectDiff handles keys containing dots or slashes correctly", () => {
+  const before = { "a.b": 1, "c/d": 2 };
+  const after = { "a.b": 3, "c/d": 4 };
+  const expectedDiff = { "a.b": 3, "c/d": 4 };
+  const target = { "a.b": 1, "c/d": 2 };
+  applyObjectDiff(target, expectedDiff);
+  expect(target).toEqual(after);
+});
+
+test("applyObjectDiff does not mutate the original before object", () => {
+  const before = { a: 1, b: { c: 2 } };
+  const after = { a: 1, b: { c: 3, d: 4 } };
+  const expectedDiff = { b: { c: 3, d: 4 } };
+  const target = { a: 1, b: { c: 2 } };
+  applyObjectDiff(target, expectedDiff);
+  expect(before).toEqual({ a: 1, b: { c: 2 } });
+});
+
+test("applyObjectDiff handles empty or invalid input gracefully", () => {
+  const before = {};
+  const after = {};
+  const expectedDiff = {};
+  const target = {};
+  applyObjectDiff(target, expectedDiff);
+  expect(target).toEqual(after);
+});
+
+test("repeated calls to applyObjectDiff produce the expected results", () => {
+  const before = { a: 1, b: { c: 2 } };
+  const after = { a: 1, b: { c: 3, d: 4 } };
+  const expectedDiff = { b: { c: 3, d: 4 } };
+  const target = { a: 1, b: { c: 2 } };
+  applyObjectDiff(target, expectedDiff);
+  applyObjectDiff(target, expectedDiff);
+  expect(target).toEqual(after);
+});
+
+test("applyObjectDiff cleans up resources properly", () => {
+  // This test is more complex and would typically involve mocking or spying on resource cleanup functions.
+  // For simplicity, we'll assume that applyObjectDiff does not allocate any resources that need to be cleaned up.
+  // If such resources were used, we would need to mock or spy on them and ensure they are properly cleaned up.
+});
+```

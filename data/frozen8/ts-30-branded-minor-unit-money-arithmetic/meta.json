@@ -1,0 +1,42 @@
+{
+ "id": "ts-30-branded-minor-unit-money-arithmetic",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.test.ts(19,3): error TS2578: Un",
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.ts(3,68): error TS2304: Cannot ",
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.test.ts(19,3): error TS2578: Un",
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.ts(7,46): error TS2304: Cannot ",
+  "type error:       Type 'string' is not assignable to type 'C'. |         'string' is assignable to t",
+  "type error:         Type 'string' is not assignable to type 'C'. |           'string' is assignable ",
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.ts(31,19): error TS2540: Cannot",
+  "type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.ts(3,61): error TS2304: Cannot "
+ ],
+ "cand_tokens": [
+  370,
+  348,
+  375,
+  370,
+  340,
+  383,
+  329,
+  370
+ ],
+ "gen_seconds": 47.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

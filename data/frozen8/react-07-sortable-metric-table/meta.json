@@ -1,0 +1,42 @@
+{
+ "id": "react-07-sortable-metric-table",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: cycles ascending -> descending -> original order and updates aria-sort",
+  "type error:       Type '\"asc\" | \"desc\" | \"none\"' is not assignable to type '\"none\" | \"ascending\" | \"",
+  "type error:     Type '\"ascending\" | \"descending\" | \"none\"' is not assignable to type '\"ascending\" | ",
+  "test failed: renders header labels and rows in original order; cycles ascending -> descending -> ori",
+  "type error:       Type 'HTMLElement | null' is not assignable to type 'HTMLTableHeaderCellElement | ",
+  "type error: .runs/react-07-sortable-metric-table/solution.tsx(35,19): error TS2339: Property 'numeri",
+  "type error:     Type 'HTMLTableHeaderCellElement | null' is not assignable to type 'void | (() => Vo",
+  "type error: .runs/react-07-sortable-metric-table/solution.tsx(52,51): error TS7015: Element implicit"
+ ],
+ "cand_tokens": [
+  526,
+  584,
+  532,
+  507,
+  583,
+  477,
+  606,
+  566
+ ],
+ "gen_seconds": 82.3,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

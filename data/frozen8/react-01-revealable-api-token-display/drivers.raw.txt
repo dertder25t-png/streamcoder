@@ -1,0 +1,26 @@
+```ts
+probe("renders 'No token provided' with no buttons", async () => {
+  render(<RevealableToken token="" />);
+  return snap();
+});
+
+probe("renders masked token with Show and Copy buttons", async () => {
+  render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  return snap();
+});
+
+probe("clicking 'Copy' copies token and shows 'Copied'", async () => {
+  render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+  await waitFor(() => expect(screen.getByText("Copied")).toBeInTheDocument());
+  return snap();
+});
+
+probe("changing token re-masks it", async () => {
+  render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "67890" } });
+  return snap();
+});
+```

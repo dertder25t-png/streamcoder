@@ -1,0 +1,42 @@
+{
+ "id": "react-02-character-limited-bio-editor-with",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: sets data-state to warning at or below warnAt and error below zero",
+  "test failed: sets data-state to warning at or below warnAt and error below zero",
+  "",
+  "test failed: sets data-state to warning at or below warnAt and error below zero",
+  "type error: .runs/react-02-character-limited-bio-editor-with/solution.tsx(7,5): error TS2503: Cannot",
+  "test failed: sets data-state to warning at or below warnAt and error below zero",
+  "",
+  "test failed: sets data-state to warning at or below warnAt and error below zero"
+ ],
+ "cand_tokens": [
+  254,
+  330,
+  278,
+  300,
+  280,
+  331,
+  298,
+  277
+ ],
+ "gen_seconds": 55.8,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,57 @@
+```ts
+probe("basic read", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "Hello, world!", "utf8");
+  const cache = createFileCache({ maxBytes: 1024 });
+  const result = await cache.read(filePath);
+  return { result };
+});
+
+probe("concurrent reads", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "Hello, world!", "utf8");
+  const cache = createFileCache({ maxBytes: 1024 });
+  const [result1, result2] = await Promise.all([
+    cache.read(filePath),
+    cache.read(filePath),
+  ]);
+  return { result1, result2 };
+});
+
+probe("reload on mtimeMs change", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "Hello, world!", "utf8");
+  const cache = createFileCache({ maxBytes: 1024 });
+  const result1 = await cache.read(filePath);
+  await fs.promises.utimes(filePath, new Date(), new Date(Date.now() + 1000));
+  const result2 = await cache.read(filePath);
+  return { result1, result2 };
+});
+
+probe("reload on size change", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "Hello, world!", "utf8");
+  const cache = createFileCache({ maxBytes: 1024 });
+  const result1 = await cache.read(filePath);
+  await fs.promises.writeFile(filePath, "Hello, world! Hello, world!", "utf8");
+  const result2 = await cache.read(filePath);
+  return { result1, result2 };
+});
+
+probe("evict least-recently-used entries", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const filePath1 = path.join(dir, "test1.txt");
+  const filePath2 = path.join(dir, "test2.txt");
+  await fs.promises.writeFile(filePath1, "Hello, world!", "utf8");
+  await fs.promises.writeFile(filePath2, "Hello, world!", "utf8");
+  const cache = createFileCache({ maxBytes: 10 });
+  const result1 = await cache.read(filePath1);
+  const result2 = await cache.read(filePath2);
+  const result3 = await cache.read(filePath1);
+  return { result1, result2, result3 };
+});
+```

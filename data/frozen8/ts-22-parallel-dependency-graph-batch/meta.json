@@ -1,0 +1,42 @@
+{
+ "id": "ts-22-parallel-dependency-graph-batch",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(32,48): error TS7006: Parameter ",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(41,38): error TS2345: Argument o",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.test.ts(2,10): error TS2459: Module",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(65,21): error TS2345: Argument o",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(45,11): error TS7034: Variable '",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(48,75): error TS7031: Binding el",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(1,10): error TS2305: Module '\"no",
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(1,21): error TS2307: Cannot find"
+ ],
+ "cand_tokens": [
+  408,
+  447,
+  557,
+  493,
+  488,
+  492,
+  443,
+  439
+ ],
+ "gen_seconds": 59.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

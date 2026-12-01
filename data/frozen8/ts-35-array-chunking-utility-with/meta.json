@@ -1,0 +1,42 @@
+{
+ "id": "ts-35-array-chunking-utility-with",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  97,
+  93,
+  97,
+  97,
+  97,
+  93,
+  97,
+  97
+ ],
+ "gen_seconds": 24.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,42 @@
+{
+ "id": "ts-26-type-safe-finite-state-machine",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(2,36): error TS2306: File '/",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Propert",
+  "type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(66,9): error TS2345: Argumen"
+ ],
+ "cand_tokens": [
+  246,
+  193,
+  209,
+  274,
+  491,
+  185,
+  211,
+  215
+ ],
+ "gen_seconds": 54.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

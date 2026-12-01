@@ -1,0 +1,42 @@
+{
+ "id": "ts-32-fix-cache-stampede-rejected-promise",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(1,10): error TS2305: Module ",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(34,22): error TS2345: Argume",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(1,10): error TS2305: Module ",
+  "test failed: concurrent calls for the same key share one pending promise and one fn call; different ",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(1,10): error TS2305: Module ",
+  "type error:   Type 'void' is not assignable to type 'V'. |     'V' could be instantiated with an arb",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(1,10): error TS2305: Module ",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(50,58): error TS2454: Variab"
+ ],
+ "cand_tokens": [
+  242,
+  293,
+  243,
+  337,
+  326,
+  324,
+  306,
+  430
+ ],
+ "gen_seconds": 66.3,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

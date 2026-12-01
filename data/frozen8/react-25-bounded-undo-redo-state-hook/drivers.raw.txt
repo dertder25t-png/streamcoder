@@ -1,0 +1,42 @@
+```ts
+probe("initial state", async () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  return result.current.state;
+});
+
+probe("set value", async () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  result.current.set(1);
+  return result.current.state;
+});
+
+probe("undo", async () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  result.current.set(1);
+  result.current.undo();
+  return result.current.state;
+});
+
+probe("redo", async () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  result.current.set(1);
+  result.current.undo();
+  result.current.redo();
+  return result.current.state;
+});
+
+probe("max history", async () => {
+  const { result } = renderHook(() => useUndoableState(0, 2));
+  for (let i = 0; i < 5; i++) {
+    result.current.set(i);
+  }
+  return result.current.state;
+});
+
+probe("reset", async () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  result.current.set(1);
+  result.current.reset();
+  return result.current.state;
+});
+```

@@ -1,0 +1,37 @@
+```ts
+probe("typing 0 in Celsius updates Fahrenheit to 32", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Celsius" }), { target: { value: "0" } });
+  return snap();
+});
+
+probe("typing 212 in Fahrenheit updates Celsius to 100", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Fahrenheit" }), { target: { value: "212" } });
+  return snap();
+});
+
+probe("typing an incomplete negative sign in Celsius preserves the active field", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Celsius" }), { target: { value: "-" } });
+  return snap();
+});
+
+probe("clearing a Celsius field updates Fahrenheit to empty", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Celsius" }), { target: { value: "" } });
+  return snap();
+});
+
+probe("typing an incomplete negative sign in Fahrenheit preserves the active field", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Fahrenheit" }), { target: { value: "-" } });
+  return snap();
+});
+
+probe("clearing a Fahrenheit field updates Celsius to empty", async () => {
+  render(<TemperaturePair />);
+  fireEvent.change(screen.getByRole("textbox", { name: "Fahrenheit" }), { target: { value: "" } });
+  return snap();
+});
+```

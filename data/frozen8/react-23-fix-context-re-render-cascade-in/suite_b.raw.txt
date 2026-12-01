@@ -1,0 +1,70 @@
+- Incrementing unreadCount re-renders only components subscribed to unreadCount, leaving useUserName and useStoreActions consumers with zero additional renders.
+- Updating userName similarly does not re-render useUnreadCount consumers.
+- All hooks throw a clear Error when invoked outside SplitStoreProvider.
+
+```tsx
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { SplitStoreProvider, useUserName, useUnreadCount, useStoreActions } from './SplitStoreProvider';
+
+afterEach(cleanup);
+
+test("useUserName does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUserName(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John">{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("John")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John">{children}</SplitStoreProvider>
+  });
+
+  fireEvent.click(screen.getByText("Increment Unread"));
+
+  await waitFor(() => expect(screen.getByText("John")).toBeInTheDocument());
+});
+
+test("useUnreadCount re-renders when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUnreadCount(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John" initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("0")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John" initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  fireEvent.click(screen.getByText("Increment Unread"));
+
+  await waitFor(() => expect(screen.getByText("1")).toBeInTheDocument());
+});
+
+test("useStoreActions does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useStoreActions(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John" initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("Increment Unread")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John" initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  fireEvent.click(screen.getByText("Increment Unread"));
+
+  await waitFor(() => expect(screen.getByText("Increment Unread")).toBeInTheDocument());
+});
+
+test("useUserName throws an error when invoked outside SplitStoreProvider", () => {
+  expect(() => renderHook(() => useUserName())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+});
+
+test("useUnreadCount throws an error when invoked outside SplitStoreProvider", () => {
+  expect(() => renderHook(() => useUnreadCount())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+});
+
+test("useStoreActions throws an error when invoked outside SplitStoreProvider", () => {
+  expect(() => renderHook(() => useStoreActions())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+});
+```

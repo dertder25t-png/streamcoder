@@ -1,0 +1,109 @@
+```ts
+probe("basic rate limiting", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+  const handler = vi.fn();
+  const req = { headers: {} };
+  const res = { setHeader: vi.fn(), statusCode: 0, end: vi.fn() };
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledOnce();
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(2);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "0");
+  expect(res.statusCode).toBe(200);
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(2);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "0");
+  expect(res.statusCode).toBe(429);
+  expect(res.setHeader).toHaveBeenCalledWith("Retry-After", "1");
+
+  await vi.advanceTimersByTimeAsync(1000);
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(3);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  return { size: size() };
+});
+
+probe("different client keys", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => req.headers["x-client-key"] || "default", now: () => Date.now() });
+  const handler = vi.fn();
+  const req1 = { headers: { "x-client-key": "client1" } };
+  const req2 = { headers: { "x-client-key": "client2" } };
+  const res = { setHeader: vi.fn(), statusCode: 0, end: vi.fn() };
+
+  wrap(handler)(req1, res);
+  expect(handler).toHaveBeenCalledOnce();
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  wrap(handler)(req2, res);
+  expect(handler).toHaveBeenCalledOnce();
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  return { size: size() };
+});
+
+probe("zero maxRequests", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 0, keyFn: (req) => "client1", now: () => Date.now() });
+  const handler = vi.fn();
+  const req = { headers: {} };
+  const res = { setHeader: vi.fn(), statusCode: 0, end: vi.fn() };
+
+  wrap(handler)(req, res);
+  expect(handler).not.toHaveBeenCalled();
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "0");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "0");
+  expect(res.statusCode).toBe(429);
+  expect(res.setHeader).toHaveBeenCalledWith("Retry-After", "1");
+
+  return { size: size() };
+});
+
+probe("negative windowMs", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: -1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+  const handler = vi.fn();
+  const req = { headers: {} };
+  const res = { setHeader: vi.fn(), statusCode: 0, end: vi.fn() };
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledOnce();
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(2);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "0");
+  expect(res.statusCode).toBe(200);
+
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(2);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "0");
+  expect(res.statusCode).toBe(429);
+  expect(res.setHeader).toHaveBeenCalledWith("Retry-After", "1");
+
+  await vi.advanceTimersByTimeAsync(1000);
+  wrap(handler)(req, res);
+  expect(handler).toHaveBeenCalledTimes(3);
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Limit", "2");
+  expect(res.setHeader).toHaveBeenCalledWith("X-RateLimit-Remaining", "1");
+  expect(res.statusCode).toBe(200);
+
+  return { size: size() };
+});
+```

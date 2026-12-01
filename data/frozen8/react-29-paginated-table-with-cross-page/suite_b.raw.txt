@@ -1,0 +1,79 @@
+- Test that the table renders with the correct number of rows based on `pageSize`.
+- Test that the header checkbox toggles the selection of all visible rows on the current page.
+- Test that selections made on page 1 persist when navigating to page 2 and back.
+- Test that the "Clear all (N)" button clears all selections and updates the count.
+- Test that the table handles an empty `rows` array gracefully.
+- Test that the table handles a `rows` array with invalid data gracefully.
+- Test that the table clamps the active page to the last valid page when the current page exceeds the new total page count.
+- Test that the table updates the selection count correctly after each change.
+- Test that the table cleans up any resources (e.g., timers, listeners) when unmounted.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import PaginatedSelectorTable from './PaginatedSelectorTable';
+
+afterEach(cleanup);
+
+test("renders with the correct number of rows based on pageSize", () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={() => {}} />);
+  expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+});
+
+test("header checkbox toggles the selection of all visible rows on the current page", async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={() => {}} />);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+  await waitFor(() => expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(3));
+});
+
+test("selections made on page 1 persist when navigating to page 2 and back", async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  const onSelectionChange = vi.fn();
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={onSelectionChange} />);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Row 1' }));
+  fireEvent.click(screen.getByRole('button', { name: /next/i }));
+  fireEvent.click(screen.getByRole('button', { name: /prev/i }));
+  await waitFor(() => expect(onSelectionChange).toHaveBeenCalledWith(['row0']));
+});
+
+test("Clear all (N) button clears all selections and updates the count", async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  const onSelectionChange = vi.fn();
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={onSelectionChange} />);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Row 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear all (1)' }));
+  await waitFor(() => expect(onSelectionChange).toHaveBeenCalledWith([]));
+});
+
+test("handles an empty rows array gracefully", () => {
+  render(<PaginatedSelectorTable rows={[]} pageSize={3} onSelectionChange={() => {}} />);
+  expect(screen.getAllByRole('checkbox')).toHaveLength(0);
+});
+
+test("handles a rows array with invalid data gracefully", () => {
+  const rows = [{ id: 'row1', name: 'Row 1' }, { id: 'row2', name: 'Row 2' }, { id: 'row3', name: 'Row 3' }];
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={() => {}} />);
+  expect(screen.getAllByRole('checkbox')).toHaveLength(3);
+});
+
+test("clamps the active page to the last valid page when the current page exceeds the new total page count", async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={() => {}} />);
+  fireEvent.click(screen.getByRole('button', { name: /next/i }));
+  fireEvent.click(screen.getByRole('button', { name: /next/i }));
+  fireEvent.click(screen.getByRole('button', { name: /next/i }));
+  await waitFor(() => expect(screen.getByRole('button', { name: /prev/i })).toBeEnabled());
+});
+
+test("updates the selection count correctly after each change", async () => {
+  const rows = Array.from({ length: 10 }, (_, i) => ({ id: `row${i}`, name: `Row ${i}` }));
+  const onSelectionChange = vi.fn();
+  render(<PaginatedSelectorTable rows={rows} pageSize={3} onSelectionChange={onSelectionChange} />);
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Row 1' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Clear all (1)' })).toBeInTheDocument());
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Select Row 2' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Clear all (2)' })).toBeInTheDocument());
+});
+```

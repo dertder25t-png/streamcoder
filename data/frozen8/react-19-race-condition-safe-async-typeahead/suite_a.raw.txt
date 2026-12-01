@@ -1,0 +1,102 @@
+- When an earlier slow request resolves after a newer fast request, the stale results are discarded rather than overwriting newer suggestions.
+- Passes an AbortSignal to fetchSuggestions(query, signal) and aborts the previous request when the query changes or the component unmounts.
+- Arrow keys move the active option (wrapping cleanly), Enter selects it via onSelect, and Escape closes the listbox.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
+import AsyncAutocomplete from './AsyncAutocomplete';
+
+describe('AsyncAutocomplete', () => {
+  afterEach(cleanup);
+
+  test('discards stale results when a newer request resolves', async () => {
+    const fetchSuggestions = vi.fn().mockImplementation((query, signal) => {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          if (!signal.aborted) {
+            resolve([query]);
+          }
+        }, 1000);
+      });
+    });
+
+    const onSelect = vi.fn();
+
+    render(<AsyncAutocomplete fetchSuggestions={fetchSuggestions} onSelect={onSelect} />);
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'a' } });
+    await waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('a', expect.any(AbortSignal)));
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'b' } });
+    await waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('b', expect.any(AbortSignal)));
+
+    // Simulate the slow request resolving after the fast request
+    await waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('a', expect.any(AbortSignal)));
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  test('aborts previous request when the query changes', async () => {
+    const fetchSuggestions = vi.fn().mockImplementation((query, signal) => {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          if (!signal.aborted) {
+            resolve([query]);
+          }
+        }, 1000);
+      });
+    });
+
+    const onSelect = vi.fn();
+
+    render(<AsyncAutocomplete fetchSuggestions={fetchSuggestions} onSelect={onSelect} />);
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'a' } });
+    await waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('a', expect.any(AbortSignal)));
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'b' } });
+    await waitFor(() => expect(fetchSuggestions).toHaveBeenCalledWith('b', expect.any(AbortSignal)));
+
+    expect(fetchSuggestions).toHaveBeenCalledWith('b', expect.any(AbortSignal));
+  });
+
+  test('moves active option with arrow keys and selects with Enter', async () => {
+    const fetchSuggestions = vi.fn().mockResolvedValue(['a', 'b', 'c']);
+
+    const onSelect = vi.fn();
+
+    render(<AsyncAutocomplete fetchSuggestions={fetchSuggestions} onSelect={onSelect} />);
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'a' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: 'b' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
+    expect(screen.getByRole('option', { name: 'c' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowUp' });
+    expect(screen.getByRole('option', { name: 'b' })).toHaveAttribute('aria-selected', 'true');
+
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith('b');
+  });
+
+  test('closes the listbox with Escape', async () => {
+    const fetchSuggestions = vi.fn().mockResolvedValue(['a', 'b', 'c']);
+
+    const onSelect = vi.fn();
+
+    render(<AsyncAutocomplete fetchSuggestions={fetchSuggestions} onSelect={onSelect} />);
+
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'a' } });
+    await waitFor(() => expect(screen.getByRole('listbox')).toBeInTheDocument());
+
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' });
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+});
+```

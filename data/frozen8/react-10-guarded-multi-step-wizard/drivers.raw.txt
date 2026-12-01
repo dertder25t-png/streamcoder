@@ -1,0 +1,31 @@
+```ts
+probe("Step 1 is active and Next is enabled", async () => {
+  const { getByRole } = render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }]} onComplete={() => {}} />);
+  await waitFor(() => expect(getByRole("button", { name: "Next" })).toBeEnabled());
+  return snap();
+});
+
+probe("Back is disabled on step 1", async () => {
+  const { getByRole } = render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }]} onComplete={() => {}} />);
+  await waitFor(() => expect(getByRole("button", { name: "Back" })).toBeDisabled());
+  return snap();
+});
+
+probe("Next is disabled when current step is invalid", async () => {
+  const { getByRole } = render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1", isValid: false }]} onComplete={() => {}} />);
+  await waitFor(() => expect(getByRole("button", { name: "Next" })).toBeDisabled());
+  return snap();
+});
+
+probe("Finish button is enabled on last step when valid", async () => {
+  const { getByRole } = render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1", isValid: true }]} onComplete={() => {}} />);
+  await waitFor(() => expect(getByRole("button", { name: "Finish" })).toBeEnabled());
+  return snap();
+});
+
+probe("Finish button is disabled on last step when invalid", async () => {
+  const { getByRole } = render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1", isValid: false }]} onComplete={() => {}} />);
+  await waitFor(() => expect(getByRole("button", { name: "Finish" })).toBeDisabled());
+  return snap();
+});
+```

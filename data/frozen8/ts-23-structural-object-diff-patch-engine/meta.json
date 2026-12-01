@@ -1,0 +1,42 @@
+{
+ "id": "ts-23-structural-object-diff-patch-engine",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(33,37): error TS7053: Elemen",
+  "test failed: round-trips adds, replaces and removes at the top level; round-trips nested objects",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(1,25): error TS2307: Cannot ",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(52,23): error TS7053: Elemen",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(1,36): error TS2307: Cannot ",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(57,7): error TS2364: The lef",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.test.ts(2,52): error TS2306: Fi",
+  "type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(1,36): error TS2307: Cannot "
+ ],
+ "cand_tokens": [
+  775,
+  617,
+  493,
+  422,
+  541,
+  470,
+  590,
+  571
+ ],
+ "gen_seconds": 81.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

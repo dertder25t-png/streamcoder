@@ -1,0 +1,67 @@
+- `send(event) transitions only when the event is valid for the current state and its guard (if present) returns true; otherwise state stays unchanged and send returns false.`
+- `can(event) evaluates both transition existence and guard condition without mutating machine state or invoking side-effect hooks.`
+- Passing an undeclared state name in a transition target or an undeclared event to send fails TypeScript compilation.
+
+```ts
+test("send(event) transitions only when the event is valid for the current state and its guard (if present) returns true; otherwise state stays unchanged and send returns false.", () => {
+  const machine = createStateMachine({
+    initial: "A",
+    transitions: {
+      A: {
+        "event1": { target: "B" },
+        "event2": { target: "A", guard: () => false }
+      },
+      B: {
+        "event1": { target: "A" }
+      }
+    }
+  });
+
+  expect(machine.getState()).toBe("A");
+  expect(machine.send("event1")).toBe(true);
+  expect(machine.getState()).toBe("B");
+  expect(machine.send("event2")).toBe(false);
+  expect(machine.getState()).toBe("B");
+  expect(machine.send("event1")).toBe(true);
+  expect(machine.getState()).toBe("A");
+});
+
+test("can(event) evaluates both transition existence and guard condition without mutating machine state or invoking side-effect hooks.", () => {
+  const machine = createStateMachine({
+    initial: "A",
+    transitions: {
+      A: {
+        "event1": { target: "B" },
+        "event2": { target: "A", guard: () => false }
+      },
+      B: {
+        "event1": { target: "A" }
+      }
+    }
+  });
+
+  expect(machine.can("event1")).toBe(true);
+  expect(machine.can("event2")).toBe(false);
+  expect(machine.getState()).toBe("A");
+});
+
+test("Passing an undeclared state name in a transition target or an undeclared event to send fails TypeScript compilation.", () => {
+  // This test is a compile-time check, so we use a type check function
+  const checkTypeErrors = () => {
+    const machine = createStateMachine({
+      initial: "A",
+      transitions: {
+        A: {
+          "event1": { target: "C" }, // C is not declared
+          "event2": { target: "A", guard: () => false }
+        },
+        B: {
+          "event1": { target: "A" }
+        }
+      }
+    });
+  };
+
+  expect(checkTypeErrors).toThrowError("Type 'C' is not assignable to type 'keyof { A: { event1: { target: string; }; event2: { target: string; guard: () => boolean; }; }; B: { event1: { target: string; }; }; }'.");
+});
+```

@@ -1,0 +1,42 @@
+{
+ "id": "react-33-infinite-scroll-sentinel-hook",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  true,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: observes the element it is attached to; calls onIntersect only when the sentinel is int",
+  "test failed: disconnects when the ref element is removed",
+  "test failed: observes the element it is attached to; disconnects when the ref element is removed",
+  "test failed: observes the element it is attached to; calls onIntersect only when the sentinel is int",
+  "type error:   Type 'null' is not assignable to type 'void | (() => VoidOrUndefinedOnly)'. | .runs/re",
+  "",
+  "type error:   Type 'null' is not assignable to type 'void | (() => VoidOrUndefinedOnly)'. | .runs/re",
+  ""
+ ],
+ "cand_tokens": [
+  184,
+  210,
+  149,
+  177,
+  283,
+  247,
+  193,
+  174
+ ],
+ "gen_seconds": 45.0,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

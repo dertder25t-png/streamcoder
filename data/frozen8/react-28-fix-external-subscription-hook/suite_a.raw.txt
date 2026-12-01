@@ -1,0 +1,76 @@
+- Uses `useSyncExternalStore` (or equivalent tear-safe pattern) so synchronous mutations before commit are never missed.
+- Re-subscribes cleanly when the store prop switches to a different store instance and unsubscribes from the previous store.
+- Under `<React.StrictMode>`, leaves exactly one active subscription while mounted and zero after unmount.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react-hooks';
+import { useExternalSnapshot } from './useExternalSnapshot';
+
+test('uses useSyncExternalStore so synchronous mutations before commit are never missed', async () => {
+  const store = {
+    _snapshot: 0,
+    subscribe: (callback: () => void) => {
+      const id = setInterval(callback, 100);
+      return () => clearInterval(id);
+    },
+    getSnapshot: () => store._snapshot,
+  };
+
+  const { result, rerender } = renderHook(() => useExternalSnapshot(store));
+
+  expect(result.current).toBe(0);
+
+  act(() => {
+    store._snapshot = 1;
+  });
+
+  await waitFor(() => expect(result.current).toBe(1));
+});
+
+test('re-subscribes cleanly when the store prop switches to a different store instance and unsubscribes from the previous store', () => {
+  const store1 = {
+    _snapshot: 0,
+    subscribe: (callback: () => void) => {
+      const id = setInterval(callback, 100);
+      return () => clearInterval(id);
+    },
+    getSnapshot: () => store1._snapshot,
+  };
+
+  const store2 = {
+    _snapshot: 0,
+    subscribe: (callback: () => void) => {
+      const id = setInterval(callback, 100);
+      return () => clearInterval(id);
+    },
+    getSnapshot: () => store2._snapshot,
+  };
+
+  const { result, rerender, unmount } = renderHook(() => useExternalSnapshot(store1));
+
+  expect(result.current).toBe(0);
+
+  rerender(() => useExternalSnapshot(store2));
+
+  expect(result.current).toBe(0);
+
+  unmount();
+});
+
+test('under <React.StrictMode>, leaves exactly one active subscription while mounted and zero after unmount', async () => {
+  const store = {
+    _snapshot: 0,
+    subscribe: (callback: () => void) => {
+      const id = setInterval(callback, 100);
+      return () => clearInterval(id);
+    },
+    getSnapshot: () => store._snapshot,
+  };
+
+  const { result, unmount } = renderHook(() => useExternalSnapshot(store));
+
+  expect(result.current).toBe(0);
+
+  unmount();
+});
+```

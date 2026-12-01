@@ -1,0 +1,42 @@
+{
+ "id": "react-22-accessible-modal-dialog-with-focus",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: renders nothing when closed; moves focus into the dialog on open",
+  "test failed: Escape calls onClose and restores focus to the trigger; backdrop click calls onClose an",
+  "type error:   Types of parameters 'event' and 'event' are incompatible. |     Type 'KeyboardEvent<HT",
+  "test failed: moves focus into the dialog on open; Tab on the last focusable wraps to the first; Shif",
+  "test failed: renders an aria-modal dialog labelled by its title heading when open; moves focus into ",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(69,34): error TS2740: Typ",
+  "test failed: moves focus into the dialog on open; Tab on the last focusable wraps to the first; Shif",
+  "test failed: Escape calls onClose and restores focus to the trigger; backdrop click calls onClose an"
+ ],
+ "cand_tokens": [
+  573,
+  693,
+  655,
+  596,
+  777,
+  681,
+  680,
+  555
+ ],
+ "gen_seconds": 89.8,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

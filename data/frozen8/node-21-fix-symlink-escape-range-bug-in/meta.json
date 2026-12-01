@@ -1,0 +1,42 @@
+{
+ "id": "node-21-fix-symlink-escape-range-bug-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: answers HEAD with the same headers as GET and no body",
+  "test failed: returns 404 for missing files and directories and keeps serving afterwards",
+  "test failed: returns 403 for symlinks that point outside the root",
+  "test failed: answers HEAD with the same headers as GET and no body; returns 404 for missing files an",
+  "test failed: returns 404 for missing files and directories and keeps serving afterwards",
+  "test failed: answers HEAD with the same headers as GET and no body; returns 404 for missing files an",
+  "test failed: returns 404 for missing files and directories and keeps serving afterwards",
+  "test failed: serves files inside the root with an accurate Content-Length; answers HEAD with the sam"
+ ],
+ "cand_tokens": [
+  284,
+  317,
+  270,
+  300,
+  301,
+  280,
+  269,
+  244
+ ],
+ "gen_seconds": 57.6,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

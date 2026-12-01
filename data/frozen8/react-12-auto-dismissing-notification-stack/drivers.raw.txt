@@ -1,0 +1,50 @@
+```ts
+probe("basic toast dismissal", async () => {
+  const { unmount } = render(<ToastList toasts={[{ id: "1", message: "Hello" }]} onDismiss={vi.fn()} />);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Close" })).toBeNull());
+  unmount();
+  return snap();
+});
+
+probe("toast auto-dismiss", async () => {
+  vi.useFakeTimers();
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: "1", message: "Hello" }]} onDismiss={onDismiss} />);
+  vi.advanceTimersByTime(4000);
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith("1"));
+  vi.useRealTimers();
+  return snap();
+});
+
+probe("toast manual dismissal", async () => {
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: "1", message: "Hello" }]} onDismiss={onDismiss} />);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith("1"));
+  return snap();
+});
+
+probe("toast pause on hover", async () => {
+  vi.useFakeTimers();
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: "1", message: "Hello" }]} onDismiss={onDismiss} />);
+  fireEvent.mouseEnter(screen.getByRole("button", { name: "Close" }));
+  vi.advanceTimersByTime(2000);
+  fireEvent.mouseLeave(screen.getByRole("button", { name: "Close" }));
+  vi.advanceTimersByTime(2000);
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith("1"));
+  vi.useRealTimers();
+  return snap();
+});
+
+probe("toast with no auto-dismiss", async () => {
+  vi.useFakeTimers();
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: "1", message: "Hello", durationMs: 0 }]} onDismiss={onDismiss} />);
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith("1"));
+  vi.useRealTimers();
+  return snap();
+});
+```

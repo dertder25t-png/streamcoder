@@ -1,0 +1,42 @@
+{
+ "id": "react-24-compound-tabs-with-roving-tabindex",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(103,26): error TS2554: Ex",
+  "type error:   Not all constituents of type '((instance: HTMLButtonElement | null) => void) | RefObje",
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(139,1): error TS1128: Dec",
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(89,12): error TS2304: Can",
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(98,27): error TS2304: Can",
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(61,11): error TS2304: Can",
+  "type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(73,43): error TS18046: 'c",
+  "type error:   The last overload gave the following error. |     Object literal may only specify know"
+ ],
+ "cand_tokens": [
+  796,
+  811,
+  902,
+  799,
+  762,
+  805,
+  790,
+  947
+ ],
+ "gen_seconds": 102.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

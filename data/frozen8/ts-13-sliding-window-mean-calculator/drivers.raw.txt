@@ -1,0 +1,33 @@
+```ts
+probe("empty array", async () => {
+  return movingWindowMean([], 3);
+});
+
+probe("window size larger than array", async () => {
+  return movingWindowMean([1, 2, 3], 4);
+});
+
+probe("window size zero", async () => {
+  try {
+    return movingWindowMean([1, 2, 3], 0);
+  } catch (error) {
+    return error;
+  }
+});
+
+probe("window size negative", async () => {
+  try {
+    return movingWindowMean([1, 2, 3], -1);
+  } catch (error) {
+    return error;
+  }
+});
+
+probe("single element array", async () => {
+  return movingWindowMean([1], 1);
+});
+
+probe("array with identical numbers", async () => {
+  return movingWindowMean([10, 10, 10, 10], 2);
+});
+```

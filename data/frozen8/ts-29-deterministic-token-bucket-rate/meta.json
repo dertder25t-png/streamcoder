@@ -1,0 +1,42 @@
+{
+ "id": "ts-29-deterministic-token-bucket-rate",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(71,21): error TS2339: Prope",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(71,21): error TS2339: Prope",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.ts(1,10): error TS2305: Module '\"no",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.ts(1,22): error TS2307: Cannot find",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(77,21): error TS2339: Prope",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(2,35): error TS2306: File '",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(71,21): error TS2339: Prope",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(71,21): error TS2339: Prope"
+ ],
+ "cand_tokens": [
+  234,
+  249,
+  292,
+  280,
+  261,
+  413,
+  260,
+  231
+ ],
+ "gen_seconds": 59.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

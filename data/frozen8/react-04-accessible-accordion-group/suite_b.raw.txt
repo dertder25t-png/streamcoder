@@ -1,0 +1,100 @@
+- Test that clicking on a header expands the panel when allowMultiple is false and no other panel is open.
+- Test that clicking on a header collapses the panel when allowMultiple is false and the panel is already open.
+- Test that clicking on a header expands the panel when allowMultiple is true and no other panel is open.
+- Test that clicking on a header does not collapse the panel when allowMultiple is true and the panel is already open.
+- Test that clicking on a header sets the correct aria-expanded attribute on the button.
+- Test that clicking on a header sets the correct aria-controls attribute on the button.
+- Test that clicking on a header links to the correct panel.
+- Test that clicking on a header does not cause any memory leaks or resource leaks.
+- Test that passing an empty array to items results in no panels being rendered.
+- Test that passing an array with invalid items results in no panels being rendered.
+- Test that repeated calls to AccordionGroup with the same items do not cause any memory leaks or resource leaks.
+- Test that the component cleans up any timers, listeners, files or other resources when unmounted.
+
+```ts
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import AccordionGroup from './AccordionGroup';
+
+afterEach(cleanup);
+
+test("clicking on a header expands the panel when allowMultiple is false and no other panel is open", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+});
+
+test("clicking on a header collapses the panel when allowMultiple is false and the panel is already open", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).not.toBeVisible());
+});
+
+test("clicking on a header expands the panel when allowMultiple is true and no other panel is open", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} allowMultiple />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+});
+
+test("clicking on a header does not collapse the panel when allowMultiple is true and the panel is already open", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} allowMultiple />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+});
+
+test("clicking on a header sets the correct aria-expanded attribute on the button", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Header 1' })).toHaveAttribute('aria-expanded', 'true'));
+});
+
+test("clicking on a header sets the correct aria-controls attribute on the button", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Header 1' })).toHaveAttribute('aria-controls', 'Content 1'));
+});
+
+test("clicking on a header links to the correct panel", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1', content: 'Content 1' }]} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+});
+
+test("clicking on a header does not cause any memory leaks or resource leaks", async () => {
+  const items = [{ id: '1', title: 'Header 1', content: 'Content 1' }];
+  render(<AccordionGroup items={items} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+  render(<AccordionGroup items={[]} />);
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Content 1' })).toBeNull());
+});
+
+test("passing an empty array to items results in no panels being rendered", async () => {
+  render(<AccordionGroup items={[]} />);
+  await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+});
+
+test("passing an array with invalid items results in no panels being rendered", async () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Header 1' }]} />);
+  await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+});
+
+test("repeated calls to AccordionGroup with the same items do not cause any memory leaks or resource leaks", async () => {
+  const items = [{ id: '1', title: 'Header 1', content: 'Content 1' }];
+  render(<AccordionGroup items={items} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+  render(<AccordionGroup items={items} />);
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+});
+
+test("the component cleans up any timers, listeners, files or other resources when unmounted", async () => {
+  const items = [{ id: '1', title: 'Header 1', content: 'Content 1' }];
+  const { unmount } = render(<AccordionGroup items={items} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Header 1' }));
+  await waitFor(() => expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible());
+  unmount();
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Content 1' })).toBeNull());
+});
+```

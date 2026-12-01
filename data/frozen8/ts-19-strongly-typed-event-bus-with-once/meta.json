@@ -1,0 +1,42 @@
+{
+ "id": "ts-19-strongly-typed-event-bus-with-once",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(167,5): error TS2578: Un",
+  "type error:             Type 'string' is not assignable to type 'Event'. |               'string' is",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(48,26): error TS2345: Argumen",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(167,5): error TS2578: Un",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(24,9): error TS2322: Type '<K",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(37,7): error TS2536: Type 'Ev",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(167,5): error TS2578: Un",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(167,5): error TS2578: Un"
+ ],
+ "cand_tokens": [
+  459,
+  310,
+  349,
+  554,
+  470,
+  306,
+  429,
+  393
+ ],
+ "gen_seconds": 57.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

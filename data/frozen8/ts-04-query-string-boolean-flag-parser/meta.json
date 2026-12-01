@@ -1,0 +1,42 @@
+{
+ "id": "ts-04-query-string-boolean-flag-parser",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  true,
+  true,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "test failed: parses true values, false values and bare flags; leading ? is optional and values are c",
+  "",
+  "",
+  "",
+  "",
+  "type error: .runs/ts-04-query-string-boolean-flag-parser/solution.ts(11,54): error TS2345: Argument ",
+  "test failed: parses true values, false values and bare flags; leading ? is optional and values are c"
+ ],
+ "cand_tokens": [
+  146,
+  200,
+  171,
+  175,
+  160,
+  235,
+  158,
+  168
+ ],
+ "gen_seconds": 32.0,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

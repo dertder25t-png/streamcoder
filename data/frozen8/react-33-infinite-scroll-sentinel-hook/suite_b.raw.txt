@@ -1,0 +1,60 @@
+- Test that `useInfiniteScroll` returns a ref callback.
+- Test that `onIntersect` is called when the sentinel enters the viewport.
+- Test that the observer is disconnected on unmount.
+- Test that the observer is disconnected when the ref changes.
+- Test that the observer is not called if the sentinel is not in the viewport.
+- Test that the observer is not called if `onIntersect` is not a function.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react';
+import { useInfiniteScroll } from './useInfiniteScroll';
+
+test('returns a ref callback', () => {
+  const { result } = renderHook(() => useInfiniteScroll(() => {}));
+  expect(typeof result.current).toBe('function');
+});
+
+test('calls onIntersect when the sentinel enters the viewport', async () => {
+  const onIntersect = vi.fn();
+  renderHook(() => useInfiniteScroll(onIntersect, { rootMargin: '0px' }));
+  const sentinel = screen.getByRole('sentinel');
+  act(() => {
+    sentinel.getBoundingClientRect = () => ({ top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 });
+  });
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+});
+
+test('disconnects the observer on unmount', () => {
+  const onIntersect = vi.fn();
+  const { unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+  unmount();
+  expect(onIntersect).not.toHaveBeenCalled();
+});
+
+test('disconnects the observer when the ref changes', () => {
+  const onIntersect = vi.fn();
+  const { rerender } = renderHook(({ ref }) => useInfiniteScroll(onIntersect, { rootMargin: '0px' }), { initialProps: { ref: null } });
+  rerender({ ref: null });
+  expect(onIntersect).not.toHaveBeenCalled();
+});
+
+test('does not call onIntersect if the sentinel is not in the viewport', async () => {
+  const onIntersect = vi.fn();
+  renderHook(() => useInfiniteScroll(onIntersect, { rootMargin: '0px' }));
+  const sentinel = screen.getByRole('sentinel');
+  act(() => {
+    sentinel.getBoundingClientRect = () => ({ top: 100, right: 100, bottom: 100, left: 100, width: 100, height: 100 });
+  });
+  await waitFor(() => expect(onIntersect).not.toHaveBeenCalled());
+});
+
+test('does not call onIntersect if onIntersect is not a function', async () => {
+  const onIntersect = 'not a function';
+  renderHook(() => useInfiniteScroll(onIntersect as any, { rootMargin: '0px' }));
+  const sentinel = screen.getByRole('sentinel');
+  act(() => {
+    sentinel.getBoundingClientRect = () => ({ top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 });
+  });
+  await waitFor(() => expect(onIntersect).not.toHaveBeenCalled());
+});
+```

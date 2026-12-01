@@ -1,0 +1,42 @@
+{
+ "id": "ts-34-safe-json-parse-type-guard",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  true,
+  false,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "type error: .runs/ts-34-safe-json-parse-type-guard/solution.ts(1,10): error TS2305: Module '\"node:ut",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  72,
+  64,
+  81,
+  105,
+  81,
+  67,
+  72,
+  69
+ ],
+ "gen_seconds": 22.0,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

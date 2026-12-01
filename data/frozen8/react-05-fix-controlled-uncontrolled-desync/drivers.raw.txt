@@ -1,0 +1,39 @@
+```ts
+probe("uncontrolled mode", async () => {
+  const { getByRole, fireEvent, waitFor } = render(<SwitchControl defaultChecked={true} onChange={vi.fn()} />);
+  fireEvent.click(getByRole("switch"));
+  await waitFor(() => expect(getByRole("switch").textContent).toBe("Off"));
+  fireEvent.click(getByRole("switch"));
+  await waitFor(() => expect(getByRole("switch").textContent).toBe("On"));
+  return snap();
+});
+
+probe("controlled mode", async () => {
+  const { getByRole, fireEvent, waitFor } = render(<SwitchControl checked={false} onChange={vi.fn()} />);
+  fireEvent.click(getByRole("switch"));
+  await waitFor(() => expect(getByRole("switch").textContent).toBe("On"));
+  fireEvent.click(getByRole("switch"));
+  await waitFor(() => expect(getByRole("switch").textContent).toBe("Off"));
+  return snap();
+});
+
+probe("controlled mode with initial checked", async () => {
+  const { getByRole } = render(<SwitchControl checked={true} onChange={vi.fn()} />);
+  expect(getByRole("switch").textContent).toBe("On");
+  return snap();
+});
+
+probe("controlled mode with initial unchecked", async () => {
+  const { getByRole } = render(<SwitchControl checked={false} onChange={vi.fn()} />);
+  expect(getByRole("switch").textContent).toBe("Off");
+  return snap();
+});
+
+probe("controlled mode with onChange", async () => {
+  const onChange = vi.fn();
+  const { getByRole } = render(<SwitchControl checked={false} onChange={onChange} />);
+  fireEvent.click(getByRole("switch"));
+  expect(onChange).toHaveBeenCalledWith(true);
+  return snap();
+});
+```

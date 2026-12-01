@@ -1,0 +1,42 @@
+{
+ "id": "ts-25-fix-stack-overflow-in-deep-freeze",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  true,
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(26,35): error TS7053: Element ",
+  "",
+  "",
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(4,48): error TS2304: Cannot fi",
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(1,41): error TS2307: Cannot fi",
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(14,22): error TS2345: Argument",
+  ""
+ ],
+ "cand_tokens": [
+  114,
+  192,
+  139,
+  115,
+  184,
+  119,
+  164,
+  151
+ ],
+ "gen_seconds": 28.4,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

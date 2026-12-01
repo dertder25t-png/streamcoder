@@ -1,0 +1,42 @@
+{
+ "id": "ts-03-case-insensitive-header-lookup-map",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  true,
+  true,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-03-case-insensitive-header-lookup-map/solution.ts(28,34): error TS1434: Unexpec",
+  "type error: .runs/ts-03-case-insensitive-header-lookup-map/solution.ts(29,34): error TS1434: Unexpec",
+  "",
+  "",
+  "",
+  "",
+  "type error: .runs/ts-03-case-insensitive-header-lookup-map/solution.test.ts(2,10): error TS2305: Mod",
+  "test failed: looks headers up case-insensitively; works when created empty and via set"
+ ],
+ "cand_tokens": [
+  375,
+  385,
+  397,
+  331,
+  277,
+  378,
+  301,
+  383
+ ],
+ "gen_seconds": 47.5,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

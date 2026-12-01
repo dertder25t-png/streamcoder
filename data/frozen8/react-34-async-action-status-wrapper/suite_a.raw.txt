@@ -1,0 +1,52 @@
+- Sets `isLoading` to `true` while the promise is pending.
+- Captures any thrown error into `error`.
+- Resets status correctly on subsequent executions.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react-hooks';
+import { useAsyncAction } from './useAsyncAction';
+
+test("isLoading is true while the promise is pending", async () => {
+  const mockAction = vi.fn().mockResolvedValue("success");
+  const { result } = renderHook(() => useAsyncAction(mockAction));
+
+  await act(async () => {
+    result.current.execute();
+  });
+
+  expect(result.current.isLoading).toBe(true);
+});
+
+test("captures any thrown error into error", async () => {
+  const mockAction = vi.fn().mockRejectedValue(new Error("error"));
+  const { result } = renderHook(() => useAsyncAction(mockAction));
+
+  await act(async () => {
+    await expect(result.current.execute()).rejects.toThrow("error");
+  });
+
+  expect(result.current.error).toBeInstanceOf(Error);
+  expect(result.current.error?.message).toBe("error");
+});
+
+test("resets status correctly on subsequent executions", async () => {
+  const mockAction = vi.fn().mockResolvedValue("success");
+  const { result, rerender } = renderHook(() => useAsyncAction(mockAction));
+
+  await act(async () => {
+    result.current.execute();
+  });
+
+  expect(result.current.isLoading).toBe(false);
+  expect(result.current.error).toBeNull();
+
+  rerender();
+
+  await act(async () => {
+    result.current.execute();
+  });
+
+  expect(result.current.isLoading).toBe(true);
+  expect(result.current.error).toBeNull();
+});
+```

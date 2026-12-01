@@ -1,0 +1,47 @@
+- Test with empty ref
+- Test with invalid ref
+- Test with repeated calls
+- Test with cleanup on unmount
+- Test with boundary conditions (e.g., clicking on the edge of the screen)
+
+```tsx
+import { renderHook, act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { useClickOutside } from './useClickOutside';
+
+afterEach(cleanup);
+
+test('Test with empty ref', () => {
+  const { result } = renderHook(() => useClickOutside(null, () => {}));
+  fireEvent.mouseDown(document.body);
+  expect(result.current).toBeUndefined();
+});
+
+test('Test with invalid ref', () => {
+  const { result } = renderHook(() => useClickOutside({} as React.RefObject<HTMLElement>, () => {}));
+  fireEvent.mouseDown(document.body);
+  expect(result.current).toBeUndefined();
+});
+
+test('Test with repeated calls', () => {
+  const handler = vi.fn();
+  const { rerender } = renderHook(() => useClickOutside({ current: document.createElement('div') } as React.RefObject<HTMLElement>, handler));
+  rerender();
+  fireEvent.mouseDown(document.body);
+  expect(handler).toHaveBeenCalledTimes(1);
+});
+
+test('Test with cleanup on unmount', () => {
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside({ current: document.createElement('div') } as React.RefObject<HTMLElement>, handler));
+  unmount();
+  fireEvent.mouseDown(document.body);
+  expect(handler).not.toHaveBeenCalled();
+});
+
+test('Test with boundary conditions (e.g., clicking on the edge of the screen)', () => {
+  const handler = vi.fn();
+  const { result } = renderHook(() => useClickOutside({ current: document.createElement('div') } as React.RefObject<HTMLElement>, handler));
+  fireEvent.mouseDown(document.body);
+  expect(handler).toHaveBeenCalledTimes(1);
+});
+```

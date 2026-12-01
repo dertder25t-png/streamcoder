@@ -1,0 +1,70 @@
+```tsx
+probe("click outside triggers handler", async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  const handler = vi.fn();
+  renderHook(() => useClickOutside(ref, handler));
+
+  const dropdown = screen.getByRole("button");
+  fireEvent.click(dropdown);
+
+  const outside = screen.getByRole("button", { name: "outside" });
+  fireEvent.click(outside);
+
+  return handler.mock.calls.length;
+});
+
+probe("click inside does not trigger handler", async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  const handler = vi.fn();
+  renderHook(() => useClickOutside(ref, handler));
+
+  const dropdown = screen.getByRole("button");
+  fireEvent.click(dropdown);
+
+  const inside = screen.getByRole("button", { name: "inside" });
+  fireEvent.click(inside);
+
+  return handler.mock.calls.length;
+});
+
+probe("unmount cleans up event listeners", async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside(ref, handler));
+
+  unmount();
+
+  const outside = screen.getByRole("button", { name: "outside" });
+  fireEvent.click(outside);
+
+  return handler.mock.calls.length;
+});
+
+probe("mousedown outside triggers handler", async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  const handler = vi.fn();
+  renderHook(() => useClickOutside(ref, handler));
+
+  const dropdown = screen.getByRole("button");
+  fireEvent.click(dropdown);
+
+  const outside = screen.getByRole("button", { name: "outside" });
+  fireEvent.mouseDown(outside);
+
+  return handler.mock.calls.length;
+});
+
+probe("touchstart outside triggers handler", async () => {
+  const ref = React.createRef<HTMLDivElement>();
+  const handler = vi.fn();
+  renderHook(() => useClickOutside(ref, handler));
+
+  const dropdown = screen.getByRole("button");
+  fireEvent.click(dropdown);
+
+  const outside = screen.getByRole("button", { name: "outside" });
+  fireEvent.touchStart(outside);
+
+  return handler.mock.calls.length;
+});
+```

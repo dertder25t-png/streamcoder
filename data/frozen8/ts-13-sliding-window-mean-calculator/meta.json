@@ -1,0 +1,42 @@
+{
+ "id": "ts-13-sliding-window-mean-calculator",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  false,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  "test failed: throws RangeError when windowSize is not a positive integer",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  193,
+  214,
+  167,
+  193,
+  167,
+  235,
+  193,
+  193
+ ],
+ "gen_seconds": 24.9,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

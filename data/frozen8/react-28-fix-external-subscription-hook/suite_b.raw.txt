@@ -1,0 +1,78 @@
+- Uses `useSyncExternalStore` (or equivalent tear-safe pattern) so synchronous mutations before commit are never missed.
+- Re-subscribes cleanly when the store prop switches to a different store instance and unsubscribes from the previous store.
+- Under `<React.StrictMode>`, leaves exactly one active subscription while mounted and zero after unmount.
+
+```tsx
+import { renderHook, screen, act, waitFor } from '@testing-library/react-hooks';
+import { useExternalSnapshot } from './useExternalSnapshot';
+
+describe('useExternalSnapshot', () => {
+  afterEach(cleanup);
+
+  test('uses useSyncExternalStore so synchronous mutations before commit are never missed', async () => {
+    const store = {
+      _snapshot: 0,
+      subscribe: vi.fn(),
+      getSnapshot: () => store._snapshot,
+    };
+
+    const { result, rerender } = renderHook(() => useExternalSnapshot(store));
+
+    expect(result.current).toBe(0);
+
+    store._snapshot = 1;
+    act(() => {
+      rerender();
+    });
+
+    await waitFor(() => expect(result.current).toBe(1));
+  });
+
+  test('re-subscribes cleanly when the store prop switches to a different store instance and unsubscribes from the previous store', () => {
+    const store1 = {
+      _snapshot: 0,
+      subscribe: vi.fn(),
+      getSnapshot: () => store1._snapshot,
+    };
+
+    const store2 = {
+      _snapshot: 0,
+      subscribe: vi.fn(),
+      getSnapshot: () => store2._snapshot,
+    };
+
+    const { result, rerender, unmount } = renderHook(() => useExternalSnapshot(store1));
+
+    expect(result.current).toBe(0);
+    expect(store1.subscribe).toHaveBeenCalledTimes(1);
+
+    rerender(() => useExternalSnapshot(store2));
+
+    expect(result.current).toBe(0);
+    expect(store1.subscribe).toHaveBeenCalledTimes(1);
+    expect(store2.subscribe).toHaveBeenCalledTimes(1);
+
+    unmount();
+
+    expect(store1.subscribe).toHaveBeenCalledTimes(1);
+    expect(store2.subscribe).toHaveBeenCalledTimes(1);
+  });
+
+  test('under <React.StrictMode>, leaves exactly one active subscription while mounted and zero after unmount', () => {
+    const store = {
+      _snapshot: 0,
+      subscribe: vi.fn(),
+      getSnapshot: () => store._snapshot,
+    };
+
+    const { result, unmount } = renderHook(() => useExternalSnapshot(store));
+
+    expect(result.current).toBe(0);
+    expect(store.subscribe).toHaveBeenCalledTimes(1);
+
+    unmount();
+
+    expect(store.subscribe).toHaveBeenCalledTimes(1);
+  });
+});
+```

@@ -1,0 +1,37 @@
+```ts
+probe("Initial state", async () => {
+  render(<FilterableDirectory entries={[]} />);
+  return snap();
+});
+
+probe("Filtering with matches", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Alice" } });
+  return snap();
+});
+
+probe("Filtering with no matches", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Charlie" } });
+  return snap();
+});
+
+probe("Clear button resets", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "Alice" } });
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  return snap();
+});
+```

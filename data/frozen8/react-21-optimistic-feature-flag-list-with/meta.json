@@ -1,0 +1,42 @@
+{
+ "id": "react-21-optimistic-feature-flag-list-with",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-21-optimistic-feature-flag-list-with/solution.tsx(36,48): error TS2304: Cann",
+  "type error: .runs/react-21-optimistic-feature-flag-list-with/solution.tsx(28,50): error TS2304: Cann",
+  "type error:   Type '(prev: Set<string>) => boolean' is not assignable to type '(prevState: Set<strin",
+  "",
+  "test failed: updates synchronously on click, before onToggle resolves, and calls onToggle(id, next);",
+  "type error: .runs/react-21-optimistic-feature-flag-list-with/solution.tsx(12,25): error TS2339: Prop",
+  "test failed: blocks overlapping requests on the same flag but allows other flags concurrently",
+  "type error:       Type 'boolean | undefined' is not assignable to type 'boolean'. |         Type 'un"
+ ],
+ "cand_tokens": [
+  475,
+  462,
+  438,
+  370,
+  517,
+  413,
+  455,
+  494
+ ],
+ "gen_seconds": 59.1,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

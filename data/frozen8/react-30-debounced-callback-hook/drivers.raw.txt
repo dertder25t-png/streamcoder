@@ -1,0 +1,49 @@
+```ts
+probe("basic debouncing", async () => {
+  vi.useFakeTimers();
+  const callback = vi.fn();
+  const { result, unmount } = renderHook(() => useDebouncedCallback(callback, 100));
+
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "a" } });
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "ab" } });
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "abc" } });
+
+  vi.advanceTimersByTime(100);
+  expect(callback).toHaveBeenCalledWith("abc");
+
+  unmount();
+  return snap();
+});
+
+probe("callback change", async () => {
+  vi.useFakeTimers();
+  const callback1 = vi.fn();
+  const callback2 = vi.fn();
+  const { result, rerender, unmount } = renderHook(() => useDebouncedCallback(callback1, 100));
+
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "a" } });
+  rerender(() => useDebouncedCallback(callback2, 100));
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "b" } });
+
+  vi.advanceTimersByTime(100);
+  expect(callback1).not.toHaveBeenCalled();
+  expect(callback2).toHaveBeenCalledWith("b");
+
+  unmount();
+  return snap();
+});
+
+probe("unmount clears timer", async () => {
+  vi.useFakeTimers();
+  const callback = vi.fn();
+  const { result, unmount } = renderHook(() => useDebouncedCallback(callback, 100));
+
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "a" } });
+
+  unmount();
+  vi.advanceTimersByTime(100);
+  expect(callback).not.toHaveBeenCalled();
+
+  return snap();
+});
+```

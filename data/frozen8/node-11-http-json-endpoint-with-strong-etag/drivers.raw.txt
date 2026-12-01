@@ -1,0 +1,79 @@
+```ts
+probe("basic request", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const configPath = path.join(dir, "config.json");
+  await fs.promises.writeFile(configPath, JSON.stringify({ key: "value" }));
+
+  const getConfig = () => JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const handler = createConfigHandler(getConfig);
+
+  const req = new http.IncomingMessage({ url: "/", headers: {} });
+  const res = new http.ServerResponse(req);
+  handler(req, res);
+
+  return { statusCode: res.statusCode, headers: res.getHeaders(), body: await readResponseBody(res) };
+});
+
+probe("ETag match", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const configPath = path.join(dir, "config.json");
+  await fs.promises.writeFile(configPath, JSON.stringify({ key: "value" }));
+
+  const getConfig = () => JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const handler = createConfigHandler(getConfig);
+
+  const req = new http.IncomingMessage({ url: "/", headers: { "If-None-Match": '"1234567890"' } });
+  const res = new http.ServerResponse(req);
+  handler(req, res);
+
+  return { statusCode: res.statusCode, headers: res.getHeaders(), body: await readResponseBody(res) };
+});
+
+probe("ETag mismatch", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const configPath = path.join(dir, "config.json");
+  await fs.promises.writeFile(configPath, JSON.stringify({ key: "value" }));
+
+  const getConfig = () => JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const handler = createConfigHandler(getConfig);
+
+  const req = new http.IncomingMessage({ url: "/", headers: { "If-None-Match": '"9876543210"' } });
+  const res = new http.ServerResponse(req);
+  handler(req, res);
+
+  return { statusCode: res.statusCode, headers: res.getHeaders(), body: await readResponseBody(res) };
+});
+
+probe("empty config", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const configPath = path.join(dir, "config.json");
+  await fs.promises.writeFile(configPath, JSON.stringify({}));
+
+  const getConfig = () => JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const handler = createConfigHandler(getConfig);
+
+  const req = new http.IncomingMessage({ url: "/", headers: {} });
+  const res = new http.ServerResponse(req);
+  handler(req, res);
+
+  return { statusCode: res.statusCode, headers: res.getHeaders(), body: await readResponseBody(res) };
+});
+
+probe("modified config", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "pr-"));
+  const configPath = path.join(dir, "config.json");
+  await fs.promises.writeFile(configPath, JSON.stringify({ key: "value" }));
+
+  const getConfig = () => JSON.parse(fs.readFileSync(configPath, "utf8"));
+  const handler = createConfigHandler(getConfig);
+
+  const req = new http.IncomingMessage({ url: "/", headers: {} });
+  const res = new http.ServerResponse(req);
+  handler(req, res);
+
+  await fs.promises.writeFile(configPath, JSON.stringify({ key: "new value" }));
+  handler(req, res);
+
+  return { statusCode: res.statusCode, headers: res.getHeaders(), body: await readResponseBody(res) };
+});
+```

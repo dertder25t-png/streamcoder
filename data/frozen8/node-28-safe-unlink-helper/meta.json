@@ -1,0 +1,42 @@
+{
+ "id": "node-28-safe-unlink-helper",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'error' is of type 'un",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'error' is of type 'un",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'error' is of type 'un",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'err' is of type 'unkn",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,13): error TS18046: 'err' is of type 'unk",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'error' is of type 'un",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,13): error TS18046: 'error' is of type 'u",
+  "type error: .runs/node-28-safe-unlink-helper/solution.ts(8,9): error TS18046: 'err' is of type 'unkn"
+ ],
+ "cand_tokens": [
+  75,
+  79,
+  75,
+  75,
+  79,
+  79,
+  75,
+  75
+ ],
+ "gen_seconds": 24.7,
+ "type_only": false,
+ "n_cand": 8,
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}
