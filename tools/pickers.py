@@ -371,4 +371,6 @@ def main():
 
 
 if __name__ == "__main__":
+    from src.guard import ensure_capped
+    ensure_capped()  # memory lockdown: run inside streamcoder.slice
     main()

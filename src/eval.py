@@ -23,6 +23,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 from collections import Counter
 from pathlib import Path
@@ -80,17 +81,29 @@ def _tail(s: str, n=3) -> str:
     return " | ".join(lines[-n:])[:300]
 
 
+NODE_JOBS = 3          # concurrent tsc/vitest processes (each vitest is capped at 2 workers in vitest.config.ts)
+NODE_HEAP_MB = 1536    # V8 heap cap per node process
+_NODE_SLOTS = threading.BoundedSemaphore(NODE_JOBS)
+_NODE_ENV = {**os.environ, "NODE_OPTIONS": f"--max-old-space-size={NODE_HEAP_MB}"}
+
+
 def _run(cmd, timeout):
     """subprocess.run, but on timeout kill the whole process group: vitest's worker
     processes would otherwise keep spinning on an infinite loop after the parent dies."""
-    p = subprocess.Popen(cmd, cwd=KIT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                         text=True, start_new_session=True)
-    try:
-        out, err = p.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
-        p.communicate()
-        raise
+    with _NODE_SLOTS:  # memory lockdown: at most NODE_JOBS tsc/vitest processes at once
+        p = subprocess.Popen(cmd, cwd=KIT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             text=True, start_new_session=True, env=_NODE_ENV)
+        try:
+            out, err = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            raise
+        finally:
+            try:  # no stray workers left behind, even on success
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
     return subprocess.CompletedProcess(cmd, p.returncode, out, err)
 
 
@@ -401,4 +414,6 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
+    from .guard import ensure_capped
+    ensure_capped()  # memory lockdown: run inside streamcoder.slice
     sys.exit(main())

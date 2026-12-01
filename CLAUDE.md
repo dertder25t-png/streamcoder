@@ -8,6 +8,8 @@ Keep token use low: read only the files a task needs, prefer small diffs, no lon
 - Router (TF-IDF) and library are CPU-only on purpose. The library uses nomic-embed-text on a CPU llama-server
   (`setup/embed_server.sh`, port 8081), which must be running for `--stream` runs.
 - LLM calls go to llama-server's OpenAI-compatible API (config.yaml `models`). Never load models in Python.
+- Memory lockdown: start servers only via setup/gen_server.sh / setup/embed_server.sh; Python entry points call
+  src.guard.ensure_capped(). Never run llama-server, vitest or tsc outside streamcoder.slice (docs/hardware.md).
 - Base model stays resident on the eGPU; only text and LoRA adapters get swapped (slow Thunderbolt link).
 - GPU: always pass `--device Vulkan1` (the RX 6700 XT; Vulkan0 is the Intel iGPU). Eval runs use temperature 0.
 - Plan, current status and the next step: docs/ROADMAP.md (currently Phase A step 3, blind TDD + best-of-4).

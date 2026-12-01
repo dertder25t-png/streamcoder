@@ -42,17 +42,20 @@ or llama.cpp splits layers across both GPUs.
 | 7B Q4_K_M | 4.36 GiB | 789.1 ± 1.1 | 43.0 ± 0.3 |
 | 14B Q4_K_M | 8.37 GiB | 396.0 ± 0.0 | 23.4 ± 0.1 |
 
-## Running llama-server
+## Running llama-server (always inside the memory fence)
+Everything runs in the systemd user slice `streamcoder.slice` (setup/streamcoder.slice): 16G hard cap,
+no swap. Inside it: coder server `sc-gen` 6G, embed server `sc-embed` 2G, each eval/tool job 8G.
+Python entry points (src.eval, tools/*.py) re-run themselves inside the fence (src/guard.py) and refuse
+to run uncapped. tsc/vitest: at most 3 at once, 2 vitest workers each, node heap 1.5G (src/eval.py, evalkit/vitest.config.ts).
 ```bash
-# 7B, all layers on GPU, quantized KV cache, port 8080
-./llama.cpp/build/bin/llama-server -m models/qwen2.5-coder-7b-instruct-q4_k_m.gguf \
-  --device Vulkan1 -ngl 99 -c 8192 -ctk q8_0 -ctv q8_0 --port 8080
-
-# later: + draft model for speculative decoding
-#   -md models/qwen2.5-coder-0.5b-instruct-q8_0.gguf -ngld 99 -devd Vulkan1
-# later: + LoRA skill packs loaded but off, switched by src/prefetch.py
-#   --lora data/adapters/python.gguf --lora data/adapters/web.gguf --lora-init-without-apply
+setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio (no mmap)
+setup/gen_server.sh qwen2.5-coder-14b-instruct-q4_k_m.gguf
+setup/embed_server.sh                                 # CPU embeddings, port 8081
+systemctl --user status streamcoder.slice             # memory use vs caps
+systemctl --user stop streamcoder.slice               # kill switch: stops every StreamCoder process
 ```
+Measured 2026-12-01: 7B server ~90 MB real + ~4.5 GB reclaimable file cache; `--reference` run peaked
+at 4.9 GB for the whole fence. A job that passes its cap is killed alone (tested).
 Flag names change between llama.cpp versions. Check `llama-server --help` if one fails.
 
 ## Training reality check
