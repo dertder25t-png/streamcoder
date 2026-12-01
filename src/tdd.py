@@ -878,6 +878,7 @@ def solve(t, a):
         sf = {s: ex.submit(_chat, a.model, suite_messages(t, s, type_only), 1536, 0) for s in SUITES}
         cf = [ex.submit(gen_candidate, a.model, t, base, temps[k], seeds[k], fast) for k in range(k_n)]
         parsed = {s: parse_suite_n(f.result()["text"], type_only, hook) for s, f in sf.items()}
+        suite_capped = {s: f.result().get("finish_reason") == "length" for s, f in sf.items()}
         suites = {s: p[0] for s, p in parsed.items()}
         outs = [f.result() for f in cf]
     gen_secs = t_llm = time.time() - t0
@@ -948,7 +949,7 @@ def solve(t, a):
     toks = sum(o.get("completion_tokens") or 0 for o in outs)
     t_other = round(seconds - t_llm - t_tsc - t_vitest, 2)
     info.update(seconds=seconds, t_llm=round(t_llm, 2), t_tsc=round(t_tsc, 2), t_vitest=round(t_vitest, 2),
-                t_other=t_other, fast=fast, n_capped=sum(bool(o.get("capped")) for o in outs),
+                t_other=t_other, fast=fast, n_capped=sum(bool(o.get("capped")) for o in outs), suite_capped=suite_capped,
                 cand_tokens=[o.get("completion_tokens") or 0 for o in outs],
                 cand_unbalanced=[unbalanced(c) for c in codes],
                 selftest=(bs or {}).get("selftest"),

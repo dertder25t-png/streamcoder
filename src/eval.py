@@ -411,7 +411,10 @@ def main(argv=None):
         if a.tdd:
             extra = {"tdd": tdd.summarize(results)}
             print("  tdd: " + json.dumps(extra["tdd"]))
-        record_run(a, results, name, extra)
+        if os.environ.get("SC_NO_STATS"):
+            print("  SC_NO_STATS set: diagnostic run, no stat-sheet row")
+        else:
+            record_run(a, results, name, extra)
     elif passed != n:
         sys.exit(1)
 
