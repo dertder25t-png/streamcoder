@@ -8,10 +8,12 @@ used to grade the final answer and for diagnostics (never to pick or repair).
 Type-only tasks (types, no runtime code) use `.typecheck.ts` files graded by tsc instead of vitest.
 """
 import json
+import os
 import re
 import shutil
 import subprocess
 import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from . import llm
@@ -724,6 +726,14 @@ SELFTEST_FILE_TIMEOUT = 15   # seconds per self-test file; a hang counts as a fa
 VITEST_WORKERS = 4           # matches evalkit/vitest.config.ts maxForks default
 
 
+def unbalanced(code: str) -> bool:
+    """True if the code looks cut off: empty, or more opening than closing {[( outside strings/comments."""
+    if not code.strip():
+        return True
+    c = re.sub(r"//[^\n]*|/\*.*?\*/|`(?:\\.|[^`\\])*`|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"", "", code, flags=re.S)
+    return any(c.count(o) > c.count(x) for o, x in ("{}", "[]", "()"))
+
+
 def _vitest_selftests(run, n: int) -> dict:
     """Self-test vitest for all candK/ folders. One batched run with 15 s per file (spread over the workers);
     if that times out, each candidate folder runs alone with 15 s per file and only the ones that hang fail
@@ -731,15 +741,15 @@ def _vitest_selftests(run, n: int) -> dict:
     bin_ = KIT / "node_modules" / ".bin"
     files = sorted(run.glob("cand*/*.test.ts*"))
     if not files:
-        return {}
+        return {}, {"batch_timeout": False, "hung": []}
     out = run / "result.json"
     batch_t = SELFTEST_FILE_TIMEOUT * -(-len(files) // VITEST_WORKERS) + 5   # +5 s vitest start-up
     try:
         _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}"], batch_t)
-        return parse_vitest_batch(json.loads(out.read_text()))
+        return parse_vitest_batch(json.loads(out.read_text())), {"batch_timeout": False, "hung": []}
     except (subprocess.TimeoutExpired, OSError, ValueError):
         pass
-    per = {}
+    per, hung = {}, []
 
     def one(k):
         d = run / f"cand{k}"
@@ -752,12 +762,13 @@ def _vitest_selftests(run, n: int) -> dict:
                  SELFTEST_FILE_TIMEOUT * nf + 5)
             return parse_vitest_batch(json.loads(o.read_text())).get(k, {})
         except (subprocess.TimeoutExpired, OSError, ValueError):
+            hung.append(k)
             return {}   # hang or crash: no passes
     with ThreadPoolExecutor(min(n, 3)) as ex:
         for k, r in enumerate(ex.map(one, range(n))):
             if r:
                 per[k] = r
-    return per
+    return per, {"batch_timeout": True, "hung": sorted(hung)}
 
 
 def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = False):
@@ -804,7 +815,7 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
                     for name, ok in grade_typecheck(text, hlen, st.get((k, s), [])).items():
                         res[k][f"{s}::{name}"] = (ok, "" if ok else "type check failed")
         if not type_only or smoke:
-            per = _vitest_selftests(run, n)
+            per, st_stats = _vitest_selftests(run, n)
             if not type_only:
                 res = [per.get(k, {}) for k in range(n)]
         t_vitest = time.time() - t1
@@ -820,7 +831,8 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
             except (OSError, ValueError):
                 sm.append({"ok": False, "error": "no result: smoke wrote nothing", "render_errors": []})
         counts = [read_counts(run / f"cand{k}") for k in range(n)]
-        return dict(res=res, counts=counts, tsc_n=tsc_n, tsc_lines=tsc_lines, smoke=sm, t_tsc=t_tsc, t_vitest=t_vitest)
+        return dict(res=res, counts=counts, tsc_n=tsc_n, tsc_lines=tsc_lines, smoke=sm, t_tsc=t_tsc, t_vitest=t_vitest,
+                    selftest=st_stats)
     except (subprocess.TimeoutExpired, OSError, ValueError):
         return None
     finally:
@@ -870,8 +882,15 @@ def solve(t, a):
         outs = [f.result() for f in cf]
     gen_secs = t_llm = time.time() - t0
     codes = [extract_code(o["text"]) for o in outs]
+    save = os.environ.get("STREAMCODER_SAVE_CANDS")   # diagnostic: keep raw candidate replies
+    if save:
+        d = Path(save) / t["id"]
+        d.mkdir(parents=True, exist_ok=True)
+        for k, o in enumerate(outs):
+            (d / f"cand{k}.raw.txt").write_text(o["text"])
 
     runs = []
+    bs = None
     try:
         bs = batch_score(t, codes, suites, type_only, smoke=use_filter)
         if bs is not None:
@@ -930,6 +949,9 @@ def solve(t, a):
     t_other = round(seconds - t_llm - t_tsc - t_vitest, 2)
     info.update(seconds=seconds, t_llm=round(t_llm, 2), t_tsc=round(t_tsc, 2), t_vitest=round(t_vitest, 2),
                 t_other=t_other, fast=fast, n_capped=sum(bool(o.get("capped")) for o in outs),
+                cand_tokens=[o.get("completion_tokens") or 0 for o in outs],
+                cand_unbalanced=[unbalanced(c) for c in codes],
+                selftest=(bs or {}).get("selftest"),
                 tokens_per_sec=round(toks / gen_secs, 1) if gen_secs and toks else None,
                 vram_mb=vram_used_mb(), type_only=type_only, suites_ok=[bool(suites[s]) for s in SUITES],
                 k=k_n, temps=temps, seeds=seeds, filter=use_filter,

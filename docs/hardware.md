@@ -48,7 +48,7 @@ no swap. Inside it: coder server `sc-gen` 6G, embed server `sc-embed` 2G, each e
 Python entry points (src.eval, tools/*.py) re-run themselves inside the fence (src/guard.py) and refuse
 to run uncapped. tsc/vitest: at most 3 at once, 4 vitest workers each, node heap 1.5G (src/eval.py, evalkit/vitest.config.ts).
 ```bash
-setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio, -cram 0, f16 KV, -fa on
+setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio, -cram 512, f16 KV, -fa on
 setup/gen_server.sh qwen2.5-coder-14b-instruct-q4_k_m.gguf
 setup/embed_server.sh                                 # CPU embeddings, port 8081
 systemctl --user status streamcoder.slice             # memory use vs caps
@@ -118,3 +118,11 @@ disabled", so no attention runs on the CPU. The ~63 tok/s readings earlier today
 session/clock state; compare only within one table.
 Self-test vitest (src/tdd.py): 15 s per test file; on a batch timeout each candidate re-runs alone and only
 hanging ones fail. Hidden grading keeps 6 × eval.timeout_seconds (120 s).
+
+**Prompt-cache size A/B (2026-12-01, 5 tasks ts-04/ts-10/react-02/react-08/node-02, `--tdd --tdd-fast`, f16 KV):**
+| --cache-ram | llm s/task | tsc | vitest | pass | server RAM after |
+|---|---:|---:|---:|---|---:|
+| 0 (off) | 19.5 | 1.1 | 1.9 | 2/5 | 85 MB |
+| 512 MB (now default) | 16.6 | 1.1 | 1.8 | 2/5 | 608 MB |
+The cache reuses the shared prompt across a task's candidate and self-test requests, so turning it off cost
+~3 s/task. 512 MB keeps that gain with a bounded footprint, well inside sc-gen's 4 GB cap.

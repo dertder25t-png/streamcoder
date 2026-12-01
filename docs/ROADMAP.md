@@ -139,3 +139,15 @@ the 21 s budget). Every k=8 loss is a tie-break. Stay at k=4; better tie-breakin
 First labeled --tdd-fast run scored 11%: llama-server's 8 GB RAM prompt cache grew it to its 6 GB fence cap and it
 was killed after ~48 tasks, so every later task got empty code (React 1/35, Node 0/30). Row removed from
 stats/runs.jsonl. Fixes: `-cram 0`, eval aborts when the server is down, self-tests capped at 15 s per file.
+
+### --tdd-fast labeled run (2026-12-01, stats row "tdd-fast + fence ...")
+Server: -cram 0, f16 KV, -fa on; self-tests capped at 15 s per file; `--tdd --tdd-repair --tdd-fast`.
+| topic | pass | cap hits (1536) | sec/task | llm | tsc | vitest |
+|---|---|---|---:|---:|---:|---:|
+| TypeScript | 11/35 | 0/140 | 23.9 | 19.3 | 1.2 | 3.4 |
+| React | 6/35 | 0/140 | 39.9 | 27.0 | 1.0 | 11.9 |
+| Node | 8/30 | 0/120 | 40.3 | 24.4 | 1.2 | 14.7 |
+| all | **25%** | 0/400 | 34.4 | 23.5 | 1.1 | 9.8 |
+vs run 21 (tdd + repair, no fast): 33% at 30.5 s/task. Not kept as the default: lower pass rate and slower.
+Caveats: -cram 0 cost ~3 s/task of LLM time (fixed after: -cram 512); this build of the run did not record
+self-test timeouts or cut-off code (added afterwards, tools/run_report.py). React/Node vitest time is high.
