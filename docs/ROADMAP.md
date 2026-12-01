@@ -151,3 +151,10 @@ Server: -cram 0, f16 KV, -fa on; self-tests capped at 15 s per file; `--tdd --td
 vs run 21 (tdd + repair, no fast): 33% at 30.5 s/task. Not kept as the default: lower pass rate and slower.
 Caveats: -cram 0 cost ~3 s/task of LLM time (fixed after: -cram 512); this build of the run did not record
 self-test timeouts or cut-off code (added afterwards, tools/run_report.py). React/Node vitest time is high.
+
+### Latency budget re-timed (2026-12-01)
+The GPU now benches faster than on Nov 26 (14B tg128 31.8 vs 23.4 tok/s, pp512 507 vs 396; same llama.cpp build,
+settings in docs/hardware.md). 14B plain run "baseline (re-timed)": **43% at 15.2 s/task**, VRAM 10.0 GB
+(Nov 26 baseline: 41% at 15.9 s). **New budget: 15.2 s/task** (the old 21 s was the 14B rules+repair run).
+Note: plain-run sec/task barely moved despite +36% tok/s, so most of a plain task is not generation.
+Every 7B TDD run so far (30–34 s/task) is about 2x over this budget.

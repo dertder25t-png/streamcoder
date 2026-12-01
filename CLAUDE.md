@@ -19,7 +19,7 @@ Keep token use low: read only the files a task needs, prefer small diffs, no lon
 - Don't change the SYSTEM prompt in src/eval.py.
 - Never put eval tests or solutions in the library or router data. Never invent benchmark numbers.
 - Ask before downloading anything over 1 GB.
-- Latency budget: stay under the 14B's 21 s/task.
+- Latency budget: stay under the 14B's 15.2 s/task (plain baseline re-timed 2026-12-01; was 21 s).
 - One labeled run per change, short result tables, commit and push after each.
 - Diagnostics (React audit, oracle pass@N via tools/diag.py) are never scores and stay off the stat sheet.
 
