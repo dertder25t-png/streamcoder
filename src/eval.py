@@ -28,6 +28,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from . import llm
 from .config import cfg, path
 
 TASKS = "data/eval/tasks.jsonl"
@@ -341,6 +342,8 @@ def main(argv=None):
     results = []
     for t in tasks:
         info = {}
+        if not a.reference:
+            llm.require_up(a.model)  # server gone (e.g. killed at its memory cap) -> stop, log nothing
         if a.reference:
             ref = next(task_dir(t).glob("reference.*"))
             code = ref.read_text()
@@ -348,7 +351,7 @@ def main(argv=None):
             from . import tdd
             code, info = tdd.solve(t, a)
         else:
-            from . import llm, pipeline
+            from . import pipeline
             prompt = build_prompt(t)
             if a.stream:
                 msgs, route, _ = pipeline.build_messages(prompt, system=SYSTEM)

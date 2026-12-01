@@ -48,7 +48,7 @@ no swap. Inside it: coder server `sc-gen` 6G, embed server `sc-embed` 2G, each e
 Python entry points (src.eval, tools/*.py) re-run themselves inside the fence (src/guard.py) and refuse
 to run uncapped. tsc/vitest: at most 3 at once, 4 vitest workers each, node heap 1.5G (src/eval.py, evalkit/vitest.config.ts).
 ```bash
-setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio (no mmap)
+setup/gen_server.sh                                   # 7B on Vulkan1, port 8080, -lm dio, -cram 0, f16 KV, -fa on
 setup/gen_server.sh qwen2.5-coder-14b-instruct-q4_k_m.gguf
 setup/embed_server.sh                                 # CPU embeddings, port 8081
 systemctl --user status streamcoder.slice             # memory use vs caps
@@ -101,3 +101,20 @@ already slowed (36.5 -> 32.4 tok/s). llama-bench, 7B Q4_K_M, Vulkan1, 3 reps:
 - Likely cause: a temporary slowdown during that session (heat, or other load on the laptop). It
   could not be reproduced. Guard: the run script now records a quick tg128 bench before each eval, so a
   slow machine shows up before the numbers get blamed on a change.
+
+**llama-server RAM prompt cache (2026-12-01).** This build keeps a prompt cache in host RAM, 8 GB by default
+(`--cache-ram`). It grew llama-server from ~90 MB to 6.3 GB during a --tdd run until the fence killed it
+(likely also the 2026-11-27 crash). gen_server.sh passes `-cram 0`: 19 tdd tasks afterwards, server memory
+84 → 90 MB, flat. src/eval.py now aborts a run (no stats row) if the server stops answering.
+
+**KV cache type (2026-12-01).** llama-bench 7B, `-fa 1 -lm dio -r 3`, generation tok/s:
+| KV cache K/V | tg128 | tg128 @ 2048 ctx | pp512 |
+|---|---:|---:|---:|
+| f16 / f16 (now default) | 58.6 ± 0.4 | 56.7 ± 1.7 | 1004 |
+| q8_0 / q8_0 (old) | 56.2 ± 0.1 | 54.7 ± 0.4 | 1002 |
+Flash Attention off (f16): 57.2 / 53.7, so `-fa on`. The "Flash Attention over K/V rows is assigned to device
+CPU" warning appears with both KV types; the next log line says that fused op is unsupported and "set to
+disabled", so no attention runs on the CPU. The ~63 tok/s readings earlier today are from a different
+session/clock state; compare only within one table.
+Self-test vitest (src/tdd.py): 15 s per test file; on a batch timeout each candidate re-runs alone and only
+hanging ones fail. Hidden grading keeps 6 × eval.timeout_seconds (120 s).

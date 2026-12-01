@@ -7,16 +7,42 @@ import urllib.request
 from .config import cfg
 
 
+def require_up(model_key: str) -> None:
+    """Exit the run (no stats row) if the model server does not answer /health."""
+    base = cfg()["models"][model_key]["url"].rsplit("/v1", 1)[0]
+    try:
+        with urllib.request.urlopen(f"{base}/health", timeout=10) as r:
+            if r.status == 200:
+                return
+    except OSError:
+        pass
+    raise SystemExit(f"model server at {base} is down: run aborted, nothing logged "
+                     "(check: journalctl --user -u sc-gen | grep -i oom)")
+
+
+def is_thinking(model_key: str) -> bool:
+    """True for model entries whose chat template is told to think (config.yaml template_kwargs)."""
+    return bool(cfg()["models"][model_key].get("template_kwargs", {}).get("enable_thinking"))
+
+
 def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=None, stop=None, prefill=None) -> dict:
     """stop: optional list of stop strings. prefill: text the assistant reply starts with (sent as a trailing
     assistant message; the server continues it; our llama-server build returns the prefill as the start of the text)."""
     m = cfg()["models"][model_key]
+    thinking = is_thinking(model_key)
+    if thinking:  # a fence prefill or a fence stop would land inside / cut the reasoning trace
+        prefill, stop = None, None
+        max_tokens = max(max_tokens, m.get("min_max_tokens", 0))
     if prefill:
         messages = messages + [{"role": "assistant", "content": prefill}]
     body = {"model": m["name"], "messages": messages,
             "max_tokens": max_tokens, "temperature": temperature}
     if seed is not None:
         body["seed"] = seed
+    if "template_kwargs" in m:  # e.g. Granite: enable_thinking / low_effort (needs llama-server --jinja)
+        body["chat_template_kwargs"] = m["template_kwargs"]
+    if "top_p" in m and temperature:  # model-card sampling, only for sampled (non-greedy) requests
+        body["top_p"] = m["top_p"]
     if stop:
         body["stop"] = list(stop)
     log = os.environ.get("STREAMCODER_LOG_REQUESTS")
@@ -35,8 +61,10 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
         data = json.load(r)
     usage = data.get("usage", {})
     secs = time.time() - t0
+    msg = data["choices"][0]["message"]
     return {
-        "text": data["choices"][0]["message"]["content"],
+        "text": msg.get("content") or "",
+        "reasoning": msg.get("reasoning_content") or "",
         "finish_reason": data["choices"][0].get("finish_reason"),
         "seconds": round(secs, 2),
         "prompt_tokens": usage.get("prompt_tokens"),

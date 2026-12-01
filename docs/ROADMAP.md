@@ -134,3 +134,8 @@ dropped a hidden-passing candidate.
 | k=8 | 40% | 19% | 28% (MBR, no filter) | 70% |
 k=8 raises the ceiling 9 pts but the picker only turns that into +2, for ~2x generation time (over
 the 21 s budget). Every k=8 loss is a tie-break. Stay at k=4; better tie-breaking is the lever.
+
+### Invalid run (2026-12-01, not on the stat sheet)
+First labeled --tdd-fast run scored 11%: llama-server's 8 GB RAM prompt cache grew it to its 6 GB fence cap and it
+was killed after ~48 tasks, so every later task got empty code (React 1/35, Node 0/30). Row removed from
+stats/runs.jsonl. Fixes: `-cram 0`, eval aborts when the server is down, self-tests capped at 15 s per file.

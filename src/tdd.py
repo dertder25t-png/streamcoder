@@ -657,7 +657,7 @@ def gen_candidate(model, t, base: list, temp, seed, fast: bool = False) -> dict:
     """One candidate request. fast: prefill the opening code fence, stop at the closing fence, cap tokens.
     The returned text always has both fences again, so extract_code works as before.
     out['capped'] is True when the reply hit the token cap (finish_reason == 'length')."""
-    if not fast:
+    if not fast or llm.is_thinking(model):  # thinking modes: no fence prefill/stop (llm.chat raises the cap)
         o = _chat(model, base, 2048, temp, seed)
     else:
         fence = f"```{'tsx' if t['topic'] == 'react' else 'ts'}\n"
@@ -720,6 +720,46 @@ def tsc_by_cand(out: str, n: int) -> tuple:
     return cnt, lines, st
 
 
+SELFTEST_FILE_TIMEOUT = 15   # seconds per self-test file; a hang counts as a fail (hidden grading keeps its own limit)
+VITEST_WORKERS = 4           # matches evalkit/vitest.config.ts maxForks default
+
+
+def _vitest_selftests(run, n: int) -> dict:
+    """Self-test vitest for all candK/ folders. One batched run with 15 s per file (spread over the workers);
+    if that times out, each candidate folder runs alone with 15 s per file and only the ones that hang fail
+    (no results -> every self-test counts as failed)."""
+    bin_ = KIT / "node_modules" / ".bin"
+    files = sorted(run.glob("cand*/*.test.ts*"))
+    if not files:
+        return {}
+    out = run / "result.json"
+    batch_t = SELFTEST_FILE_TIMEOUT * -(-len(files) // VITEST_WORKERS) + 5   # +5 s vitest start-up
+    try:
+        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}"], batch_t)
+        return parse_vitest_batch(json.loads(out.read_text()))
+    except (subprocess.TimeoutExpired, OSError, ValueError):
+        pass
+    per = {}
+
+    def one(k):
+        d = run / f"cand{k}"
+        nf = len(list(d.glob("*.test.ts*")))
+        if not nf:
+            return {}
+        o = d / "result.json"
+        try:
+            _run([str(bin_ / "vitest"), "run", f".runs/{run.name}/cand{k}/", "--reporter=json", f"--outputFile={o}"],
+                 SELFTEST_FILE_TIMEOUT * nf + 5)
+            return parse_vitest_batch(json.loads(o.read_text())).get(k, {})
+        except (subprocess.TimeoutExpired, OSError, ValueError):
+            return {}   # hang or crash: no passes
+    with ThreadPoolExecutor(min(n, 3)) as ex:
+        for k, r in enumerate(ex.map(one, range(n))):
+            if r:
+                per[k] = r
+    return per
+
+
 def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = False):
     """Score all candidates with ONE tsc call and (unless type-only without smoke) ONE vitest run.
     Returns dict(res, counts, tsc_n, tsc_lines, smoke, t_tsc, t_vitest) or None if a tool timed out / crashed
@@ -764,9 +804,7 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
                     for name, ok in grade_typecheck(text, hlen, st.get((k, s), [])).items():
                         res[k][f"{s}::{name}"] = (ok, "" if ok else "type check failed")
         if not type_only or smoke:
-            out = run / "result.json"
-            _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}"], _timeout())
-            per = parse_vitest_batch(json.loads(out.read_text()))
+            per = _vitest_selftests(run, n)
             if not type_only:
                 res = [per.get(k, {}) for k in range(n)]
         t_vitest = time.time() - t1

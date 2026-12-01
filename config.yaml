@@ -6,6 +6,25 @@ models:
   14b:
     url: http://127.0.0.1:8080/v1   # same port; restart server with the 14B file
     name: coder-14b
+  # Granite 4.2 8B: one GGUF, three modes picked by chat-template kwargs (server needs --jinja).
+  # Card sampling for all modes: temperature 1.0, top_p 0.95 (top_p is sent only when temperature > 0).
+  granite:            # non-thinking (template default is thinking ON, so this must be explicit)
+    url: http://127.0.0.1:8080/v1
+    name: granite
+    template_kwargs: {enable_thinking: false}
+    top_p: 0.95
+  granite-low:        # short reasoning trace: appends "{reasoning effort: low}" to the last user message
+    url: http://127.0.0.1:8080/v1
+    name: granite
+    template_kwargs: {enable_thinking: true, low_effort: true}
+    top_p: 0.95
+    min_max_tokens: 4096   # card example for low effort
+  granite-think:      # full reasoning (template default)
+    url: http://127.0.0.1:8080/v1
+    name: granite
+    template_kwargs: {enable_thinking: true}
+    top_p: 0.95
+    min_max_tokens: 8192   # card: 8192 for thinking
 
 router:
   model_path: data/router/router.joblib
