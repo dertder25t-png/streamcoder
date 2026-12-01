@@ -24,7 +24,7 @@ models:
     name: granite
     template_kwargs: {enable_thinking: true}
     top_p: 0.95
-    min_max_tokens: 8192   # card: 8192 for thinking
+    min_max_tokens: 6144   # card says 8192; 6144 fits an 8k slot with the prompt (-np 4, -c 32768)
 
 router:
   model_path: data/router/router.joblib

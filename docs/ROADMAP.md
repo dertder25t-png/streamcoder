@@ -2,7 +2,7 @@
 
 Every change gets one labeled eval run, a short table, and a commit. A change is kept only if the
 stat sheet says it helped (see CLAUDE.md "Stat sheet rules"). Latency budget: stay under the plain
-14B's 21 s/task.
+14B's 15.2 s/task (re-timed 2026-12-01).
 
 ## Phase A: self-checking instead of retrieval tuning
 
@@ -37,7 +37,7 @@ retrieve them by error during repair.
 
 - Speculative decoding with the 0.5B draft model.
 - Self-test generation on the Intel Arc iGPU (Vulkan0).
-- Tune N to stay under the 14B's 21 s/task.
+- Tune N to stay under the 14B's 15.2 s/task.
 - Run the best setup on the 14B too.
 
 ## Phase D: auditor pass
