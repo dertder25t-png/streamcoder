@@ -1,6 +1,6 @@
 # Placeholder + FIM orchestrator: design blueprint (not implemented)
 
-Status: design for review. No code written. Grounded in the 2026-12-02 feasibility probe (OVERNIGHT_REPORT.md, Step 9).
+Status: design for review. **Step 8.1 gate FAILED (section 11): the entropy trigger has no usable signal; 8.2 not run.** No orchestrator code written. Grounded in the 2026-12-02 feasibility probe (OVERNIGHT_REPORT.md, Step 9).
 Eval hygiene applies unchanged: prompts never contain eval tests, references or task-specific hints; the self-tests the
 orchestrator may use are the model's own (`src/tdd.py`).
 
@@ -98,3 +98,28 @@ prefix as a leading comment block (`// Task: ...`, 1-2 lines of the requirements
 1. OK to spend the 8.1/8.2 offline experiments before any implementation? (about 1 night of CPU/GPU, no new training.)
 2. Prefer design B (on-the-fly cut/resume, section 4) or design A (instruction-driven markers, simpler)?
 3. Is a +2-5 s/task overhead acceptable as the price of the experiment, given the 15.2 s budget is already unreachable for 7B pipelines?
+
+## 11. Offline validation result (2026-12-02, diagnostic only, not a score, not on the stat sheet)
+Script: `tools/fim_diag.py` (`score`, `analyze`). Method: teacher-forced scoring of the existing frozen candidates (84 candidates, the 21 tasks of
+`data/frozen` that have both a hidden-passing and a hidden-failing candidate), one `/completion` call per token (`n_predict 1`, `n_probs 5`, prompt cache,
+4 slots, ~7 min). This build has no prompt-logprob mode, so per-token calls were the only way. S = mean top-5 entropy over the first 24 body tokens of each
+function/arrow body of at least 4 lines; 155 blocks. Pairs = (passing, failing) candidate of the same task, aligned blocks (same name/callee, different body text).
+Hidden results only graded the pairs after scoring; they never reached a prompt.
+
+| Signal (P fail-block > pass-block) | Failures | Pairs / tasks | AUC pooled | AUC task-macro | 95% CI (task bootstrap) |
+|---|---|---|---|---|---|
+| **S (pre-registered gate)** | all | 87 / 19 | **0.586** | 0.536 | 0.44 - 0.71 |
+| S | logic (hidden test failed) | 58 / 13 | 0.517 | 0.405 | 0.30 - 0.67 |
+| S | type error (tsc) | 27 / 10 | 0.704 | 0.625 | 0.50 - 0.88 |
+| S over all body tokens / max token entropy | all | 87 / 19 | 0.62 / 0.62 | 0.57 / 0.57 | 0.45 - 0.77 |
+| candidate-level max S | all | 67 / 20 | 0.537 | 0.533 | 0.37 - 0.71 |
+
+- **Gate (AUC > 0.65): not met.** The headline AUC is 0.59 with a CI that includes 0.5; on logic failures, the case FIM is meant for, it is 0.52 (task-macro 0.41, i.e. no signal).
+  The two other aggregates I also looked at stay below 0.65 on all failures. The one cell above 0.65 (type errors, 0.70) has a CI reaching 0.5, is a mechanical failure class,
+  and was one of several cells looked at, so it is not evidence. Per the plan I stopped here: 8.2 (fill quality) was not run.
+- **The design threshold was mis-scaled anyway:** theta = 1.0 nat never fires (block S ranges 0.05-0.47, median 0.16; only 2.3% of tokens have H > 1.0). The instruct model is
+  sharp, and its uncertainty sits on single tokens (names, formatting), not at the start of blocks. Lowering theta cannot help: AUC is rank-based and does not depend on it.
+- **Reading:** per-block entropy of the model's own greedy-ish text does not separate blocks that end up wrong from blocks that end up right, so there is nothing to tell the
+  orchestrator *where* to put holes. A fixed rule (e.g. always hole the largest effect/handler body) would need a different justification, and none is tested here.
+  Caveats: n = 21 tasks; candidates were scored under the freeze-time prompt (the night-2 catch-block rule line removed); sampled (temp 0.7) candidates are scored on tokens the model
+  itself would not always pick.
