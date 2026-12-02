@@ -127,3 +127,14 @@ Granite oracle (all 4) = 9/30. **Union oracle with Qwen 7B k=4 (same 30 tasks): 
 | Granite a | 121 | 56 (46%) | 9/30 | 27 |
 | Qwen a+b + Granite a | 382 | 182 (48%) | 9/30 | 21 |
 No: Granite's tests are not better (46% vs 48-50% 0/4, identical pick accuracy). The value of Granite is as a diverse candidate source (+5 oracle tasks on this slice), not as a test writer. Cost: ~77 s per task to generate its 4 candidates + suite on this GPU, which is why it is not close to the latency budget. A mixed 4-candidate plan (e.g. 2 Qwen + 2 Granite low_effort) is the thing to cost out tomorrow; low_effort looks better than non-thinking (oracle 7 vs 5, 15% vs 12% per candidate) but n=30.
+
+## Step 8: candidate crossover on zero-verification tasks (offline, data/frozen k=4; diagnostic): NO-GO, do NOT build the AST transplanter
+Trigger (no hidden tests used for the decision): no candidate is tsc-clean + has the required exports + passes ALL of its own self-tests. Top two by (compiles, self-test passes) -> one 7B call (temp 0, fence prefill, 1536 cap): "types/exports/structure from one, logic from the other" -> re-verify with tsc + the same self-tests -> accept only if it compiles and beats both parents' self-test score. Ran 78 triggered tasks (25 min deadline; interleaved by topic: 24 TS, 27 React, 27 Node; type-only tasks skipped) with 0 errors.
+| measure | value |
+|---|---|
+| crossover compiles | 58/78 |
+| accepted by verification alone | **1** (and it fails the hidden tests) |
+| crossover passes hidden tests (diagnostic) | 13/78, **all on tasks where an original candidate already passed** (16 such tasks) |
+| **recovered tasks (no original candidate passed hidden, crossover does)** | **0** (TS 0, React 0, Node 0) |
+| added time per triggered task | 10.3 s LLM + 1.4 s check = ~11.7 s |
+Threshold in the plan: 3+ recovered tasks to justify a deterministic AST transplanter. Result: 0, so skip it. Side finding: of the 78 triggered tasks, 16 had a candidate that passes the hidden tests but not its own self-tests (wrong self-tests), which matches the Step 4/6 picture that self-tests are the weak link, not candidate composition.
