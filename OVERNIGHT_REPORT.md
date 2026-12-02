@@ -36,3 +36,22 @@ Cap hits are <= 5% for both impl and self-test calls, so no 2048 rerun. Instead:
 | react-29 | logic: header checkbox wipes/ignores other pages' selection; self-test timeouts secondary |
 Verdict: 0 premature `\n```` stops, 2 self-test-hang cases (secondary), 4 logic/hook, 1 shared mechanical strict-TS mistake. In all five, oracle = 0, so a better picker could not have helped. Anomaly: this rerun was 30-100 s/task, slower than the earlier run on the same flags (the 5-task rerun spent 39.8 s/task in vitest because of hung self-tests).
 Possible follow-up (not done tonight, outside the queue): a one-line strict-TS rule ("in `catch`, narrow `unknown` with `instanceof Error`") for the format rules; react-19 is the clearest candidate.
+
+## Step 3: harness speed (gate passed: tsc+vitest = 10.9 s/task on tdd-fast, > 7.6 s). OVER its 60 min cap (~120 min incl. ~25 min I lost waiting on a mis-targeted pytest)
+**Where the harness time really goes** (no LLM; frozen8 cand0-3 re-scored, 100 tasks, tools in the scratchpad, logs/overnight/step3_*.log):
+| | tsc | vitest | note |
+|---|---:|---:|---|
+| normal task (90 of 99) | 1.1 s | 2.1 s | process start-up + jsdom; this is ALL the "cold spawn" cost |
+| hung self-test task (9 of 99) | 1.1 s | 58.7 s mean | batch timeout (35 s) + per-candidate rerun (35 s) = 70 s per hung candidate |
+So the 9.8 s average vitest time is a **hang tail**, not spawn overhead. A persistent vitest pool could save at most ~1-2 s/task: **not built** (not worth the risk). happy-dom: not tried (would change test semantics).
+| Variant (9 sample tasks / 7 normal tasks) | result |
+|---|---|
+| `--pool=threads` | vitest 11.2 -> 9.4 s (-16%) |
+| `--no-isolate` | 11.2 -> 7.8 s (-30%) but shares module state between candidates: **not adopted** |
+| `--testTimeout=3000` alone | node-20 71 -> 16 s, react-12 still 70 s (a candidate really loops) |
+| **8 s per-file cap + 3 s per-test timeout (KEPT)** | slow-set mean 58.7 -> 29.9 s; over 99 tasks ~7.3 -> ~4.7 s vitest/task; pass sets identical to the unmodified harness (4 node-06 candidates differ vs an old cache in BOTH, so not caused by the change) |
+| 5 s per-file cap | 4.5 s/task but node-21 hangs all 4 candidates: too tight, rejected |
+**Native TypeScript 7.0.2** (npm `typescript` latest; installed as alias `typescript7`, `.bin/tsc7`; `.bin/tsc` stays 5.9.3): identical error counts on 45 tasks x 8 candidates (0 differences); tsc 1.21 s -> 0.18 s per task. `src/eval.py::_use_native_tsc` swaps it in for every `.bin/tsc` call; `SC_TSC=5` forces the old compiler. `python -m src.eval --reference`: **100/100 pass with TS 7**. pytest: 35 pass, 1 fail (`test_library_finds_recipe`: needs the embedding server on :8081, which is not running tonight; unrelated).
+Expected effect on a --tdd-fast task: ~ -0.9 s tsc, ~ -2.6 s vitest (~ -3.5 s of ~34 s). Not a labeled 100-task run (no time budget tonight): **no stat-sheet row, so this is a measured harness speed-up, not a claimed score change**. Pass rates cannot drop from tsc (identical errors); the timeout change could mark a >3 s test as failed.
+**14B re-time on the faster harness: SKIPPED** (30 min, and the budget compare is dominated by the plain/tdd measurement mismatch from Step 2, not by harness speed; plain `seconds` never included tsc/vitest). The 15.2 s budget stands. Time-split gate for Steps 4+: LLM-bound.
+Gotcha found: installing the alias with `npm install` re-pointed `.bin/tsc` to TS 7 (both packages ship a `tsc` bin); I restored the 5.9.3 link. package.json/package-lock now list `typescript7`; run `ln -sfn ../typescript/bin/tsc evalkit/node_modules/.bin/tsc` after a fresh `npm install` if `.bin/tsc` points at typescript7.

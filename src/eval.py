@@ -88,9 +88,20 @@ _NODE_SLOTS = threading.BoundedSemaphore(NODE_JOBS)
 _NODE_ENV = {**os.environ, "NODE_OPTIONS": f"--max-old-space-size={NODE_HEAP_MB}"}
 
 
+def _use_native_tsc(cmd):
+    """overnight step 3: the native TypeScript 7 compiler (evalkit/node_modules/.bin/tsc7, npm alias typescript7) gives
+    identical error counts to 5.9.3 on 45 tasks x 8 candidates and runs ~6x faster. SC_TSC=5 forces the old one."""
+    if os.environ.get("SC_TSC") != "5" and cmd and str(cmd[0]).endswith("/.bin/tsc"):
+        native = Path(cmd[0]).with_name("tsc7")
+        if native.exists():
+            return [str(native), *cmd[1:]]
+    return cmd
+
+
 def _run(cmd, timeout):
     """subprocess.run, but on timeout kill the whole process group: vitest's worker
     processes would otherwise keep spinning on an infinite loop after the parent dies."""
+    cmd = _use_native_tsc(cmd)
     with _NODE_SLOTS:  # memory lockdown: at most NODE_JOBS tsc/vitest processes at once
         p = subprocess.Popen(cmd, cwd=KIT, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                              text=True, start_new_session=True, env=_NODE_ENV)

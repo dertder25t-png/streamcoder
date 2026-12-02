@@ -515,7 +515,7 @@ def run_selftests(t, run, meta: dict, type_only: bool) -> dict:
                     res[f"{s}::{name}"] = (ok, "" if ok else "type check failed")
             return res
         out = run / "result.json"
-        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}"], _timeout())
+        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}", *SELFTEST_FLAGS], _timeout())
         return parse_vitest_json(json.loads(out.read_text()))
     except (subprocess.TimeoutExpired, OSError, ValueError):
         return {}
@@ -722,7 +722,10 @@ def tsc_by_cand(out: str, n: int) -> tuple:
     return cnt, lines, st
 
 
-SELFTEST_FILE_TIMEOUT = 15   # seconds per self-test file; a hang counts as a fail (hidden grading keeps its own limit)
+SELFTEST_FILE_TIMEOUT = 8    # seconds per self-test file; a hang counts as a fail (hidden grading keeps its own limit)
+# overnight step 3: was 15 s. One hung candidate cost 70 s (35 s batch timeout + 35 s per-candidate rerun). Per-test timeouts of 3 s
+# turn most hangs into fast failures inside the batch; self-test files normally finish in 1-3 s. Hidden grading is untouched.
+SELFTEST_FLAGS = ["--testTimeout=3000", "--hookTimeout=3000"]
 VITEST_WORKERS = 4           # matches evalkit/vitest.config.ts maxForks default
 
 
@@ -745,7 +748,7 @@ def _vitest_selftests(run, n: int) -> dict:
     out = run / "result.json"
     batch_t = SELFTEST_FILE_TIMEOUT * -(-len(files) // VITEST_WORKERS) + 5   # +5 s vitest start-up
     try:
-        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}"], batch_t)
+        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}", *SELFTEST_FLAGS], batch_t)
         return parse_vitest_batch(json.loads(out.read_text())), {"batch_timeout": False, "hung": []}
     except (subprocess.TimeoutExpired, OSError, ValueError):
         pass
@@ -758,7 +761,7 @@ def _vitest_selftests(run, n: int) -> dict:
             return {}
         o = d / "result.json"
         try:
-            _run([str(bin_ / "vitest"), "run", f".runs/{run.name}/cand{k}/", "--reporter=json", f"--outputFile={o}"],
+            _run([str(bin_ / "vitest"), "run", f".runs/{run.name}/cand{k}/", "--reporter=json", f"--outputFile={o}", *SELFTEST_FLAGS],
                  SELFTEST_FILE_TIMEOUT * nf + 5)
             return parse_vitest_batch(json.loads(o.read_text())).get(k, {})
         except (subprocess.TimeoutExpired, OSError, ValueError):
