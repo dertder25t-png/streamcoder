@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
-from . import llm
+from . import llm, telemetry
 from .config import cfg
 from .eval import (KIT, SYSTEM, _run, _write_tsconfig, build_prompt, compile_alone, ext, extract_code,
                    missing_exports, required_exports, run_tests_cat, vram_used_mb)
@@ -744,14 +744,20 @@ def _vitest_selftests(run, n: int) -> dict:
     bin_ = KIT / "node_modules" / ".bin"
     files = sorted(run.glob("cand*/*.test.ts*"))
     if not files:
-        return {}, {"batch_timeout": False, "hung": []}
+        return {}, {"batch_timeout": False, "hung": [], "t_first": 0.0, "n_files": 0}
     out = run / "result.json"
     batch_t = SELFTEST_FILE_TIMEOUT * -(-len(files) // VITEST_WORKERS) + 5   # +5 s vitest start-up
+    tb = time.time()
     try:
         _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}", *SELFTEST_FLAGS], batch_t)
-        return parse_vitest_batch(json.loads(out.read_text())), {"batch_timeout": False, "hung": []}
+        data = json.loads(out.read_text())
+        fl = sorted(([f["name"].split("/.runs/")[-1][-60:], round((f.get("endTime", 0) - f.get("startTime", 0)) / 1000, 2), f.get("status")]
+                     for f in data.get("testResults", [])), key=lambda x: -x[1])[:4]
+        return parse_vitest_batch(data), {"batch_timeout": False, "hung": [], "t_first": round(time.time() - tb, 2),
+                                          "n_files": len(files), "batch_budget": batch_t, "slow_files": fl}
     except (subprocess.TimeoutExpired, OSError, ValueError):
         pass
+    t_first = round(time.time() - tb, 2)
     per, hung = {}, []
 
     def one(k):
@@ -771,7 +777,7 @@ def _vitest_selftests(run, n: int) -> dict:
         for k, r in enumerate(ex.map(one, range(n))):
             if r:
                 per[k] = r
-    return per, {"batch_timeout": True, "hung": sorted(hung)}
+    return per, {"batch_timeout": True, "hung": sorted(hung), "t_first": t_first, "n_files": len(files), "batch_budget": batch_t}
 
 
 def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = False):
@@ -811,6 +817,7 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
         t_tsc = time.time() - t1
         t1 = time.time()
         res = [{} for _ in range(n)]
+        st_stats = {}
         if type_only:
             for k in range(n):
                 for s, hlen in metas[k].items():
@@ -834,6 +841,10 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
             except (OSError, ValueError):
                 sm.append({"ok": False, "error": "no result: smoke wrote nothing", "render_errors": []})
         counts = [read_counts(run / f"cand{k}") for k in range(n)]
+        keep_dir = os.environ.get("STREAMCODER_SAVE_HUNG")   # diagnostic: copy hung/timed-out candidate folders
+        if keep_dir and not type_only and (st_stats.get("batch_timeout") or (st_stats.get("t_first") or 0) > 12):
+            for k in (st_stats.get("hung") or list(range(n))):
+                shutil.copytree(run / f"cand{k}", Path(keep_dir) / f"{t['id']}__cand{k}", dirs_exist_ok=True)
         return dict(res=res, counts=counts, tsc_n=tsc_n, tsc_lines=tsc_lines, smoke=sm, t_tsc=t_tsc, t_vitest=t_vitest,
                     selftest=st_stats)
     except (subprocess.TimeoutExpired, OSError, ValueError):
@@ -880,11 +891,13 @@ def solve(t, a):
     with ThreadPoolExecutor(k_n + len(SUITES)) as ex:
         sf = {s: ex.submit(_chat, a.model, suite_messages(t, s, type_only), 1536, 0) for s in SUITES}
         cf = [ex.submit(gen_candidate, a.model, t, base, temps[k], seeds[k], fast) for k in range(k_n)]
-        parsed = {s: parse_suite_n(f.result()["text"], type_only, hook) for s, f in sf.items()}
+        souts = {s: f.result() for s, f in sf.items()}
+        parsed = {s: parse_suite_n(o["text"], type_only, hook) for s, o in souts.items()}
         suite_capped = {s: f.result().get("finish_reason") == "length" for s, f in sf.items()}
         suites = {s: p[0] for s, p in parsed.items()}
         outs = [f.result() for f in cf]
     gen_secs = t_llm = time.time() - t0
+    t_rep_llm = t_rep_vit = 0.0
     codes = [extract_code(o["text"]) for o in outs]
     save = os.environ.get("STREAMCODER_SAVE_CANDS")   # diagnostic: keep raw candidate replies
     if save:
@@ -900,12 +913,13 @@ def solve(t, a):
         if bs is not None:
             res, counts, lines = bs["res"], bs["counts"], bs["tsc_lines"]
             t_tsc, t_vitest = bs["t_tsc"], bs["t_vitest"]
+            t_vit_batch = t_vitest
             feats = ([{"tsc": bs["tsc_n"][k], "missing": missing_exports(t, c), "smoke": bs["smoke"][k]}
                       for k, c in enumerate(codes)] if use_filter else None)
         else:   # a tool timed out: redo candidate by candidate so one hanging candidate costs only itself
             t1 = time.time()
             res, counts, lines, feats = _score_old(t, codes, suites, type_only, use_filter)
-            t_vitest = time.time() - t1
+            t_vitest = t_vit_batch = time.time() - t1
         keep = filter_survivors(feats) if use_filter else list(range(k_n))
         sc = score_tests([{k: v[0] for k, v in res[i].items()} for i in keep])
 
@@ -929,16 +943,19 @@ def solve(t, a):
                 msgs = build_repair(t, base, outs[picked]["text"], failing, suites)
                 t1 = time.time()
                 out2 = _chat(a.model, msgs, 2048, 0)
-                t_llm += time.time() - t1
+                t_rep_llm = time.time() - t1
+                t_llm += t_rep_llm
                 code2 = extract_code(out2["text"])
                 t1 = time.time()
                 run2 = write_run(t, "repair", code2, suites, type_only)
                 runs.append(run2)
                 res2 = run_selftests(t, run2[0], run2[1], type_only)
-                t_vitest += time.time() - t1
+                t_rep_vit = time.time() - t1
+                t_vitest += t_rep_vit
                 if sum(bool(res2.get(k, (False,))[0]) for k in sc["keys"]) > sc["scores"][pj]:
                     final, info["repair_kept"] = code2, True
-        seconds = round(time.time() - t0, 2)
+        t_end = time.time()
+        seconds = round(t_end - t0, 2)
     finally:
         for r in runs:
             shutil.rmtree(r[0], ignore_errors=True)
@@ -951,6 +968,23 @@ def solve(t, a):
         info["repaired_passed"] = run_tests_cat(t, final)[0]
     toks = sum(o.get("completion_tokens") or 0 for o in outs)
     t_other = round(seconds - t_llm - t_tsc - t_vitest, 2)
+    # telemetry (Run 22): per-request llama-server timings and the phase wall-clocks
+    def _req(name, o):
+        tm = o.get("timings") or {}
+        return dict(name=name, slot=o.get("id_slot"), t_start=round(o["t0"] - t0, 2) if "t0" in o else None,
+                    t_end=round(o["t1"] - t0, 2) if "t1" in o else None, prompt_tokens=o.get("prompt_tokens"),
+                    cache_tokens=tm.get("cache_n"), gen_tokens=o.get("completion_tokens"), prefill_ms=tm.get("prompt_ms"),
+                    decode_ms=tm.get("predicted_ms"), tok_s=tm.get("predicted_per_second"), finish=o.get("finish_reason"))
+    reqs = [_req(f"cand{k}", o) for k, o in enumerate(outs)] + [_req(f"suite_{s}", o) for s, o in souts.items()]
+    if info.get("repair_called"):
+        reqs.append(_req("repair", out2))
+    ends = lambda os_: max([o["t1"] for o in os_ if "t1" in o] or [t0 + gen_secs]) - t0   # noqa: E731
+    ct = [o.get("completion_tokens") or 0 for o in outs]
+    phase = dict(wave1_candidates=round(ends(outs), 2), selftest_gen=round(ends(list(souts.values())), 2),
+                 wave1_all=round(gen_secs, 2), zero_llm_checks=round(t_tsc, 2), vitest_run=round(t_vit_batch, 2),
+                 wave2_repair=round(t_rep_llm + t_rep_vit, 2), total=seconds)
+    gap = max(ct) - sorted(ct)[len(ct) // 2]
+    gpu = telemetry.get().window(t0, t_end)
     info.update(seconds=seconds, t_llm=round(t_llm, 2), t_tsc=round(t_tsc, 2), t_vitest=round(t_vitest, 2),
                 t_other=t_other, fast=fast, n_capped=sum(bool(o.get("capped")) for o in outs), suite_capped=suite_capped,
                 cand_tokens=[o.get("completion_tokens") or 0 for o in outs],
@@ -962,7 +996,9 @@ def solve(t, a):
                 filtered_out=[i for i in range(k_n) if i not in keep],
                 hook_tests_dropped={s: p[1] for s, p in parsed.items()},
                 cand_hidden=cand_hidden, cand_scores=cand_scores, picked=picked, top_tie=top_tie,
-                n_tests=sc["n_tests"], n_zero=sc["n_zero"], n_all=sc["n_all"], oracle=any(cand_hidden))
+                n_tests=sc["n_tests"], n_zero=sc["n_zero"], n_all=sc["n_all"], oracle=any(cand_hidden),
+                phase=phase, reqs=reqs, straggler_gap=gap, gpu=gpu, t_repair_llm=round(t_rep_llm, 2),
+                t_repair_vitest=round(t_rep_vit, 2))
     return final, info
 
 

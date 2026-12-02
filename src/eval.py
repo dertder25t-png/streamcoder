@@ -351,6 +351,9 @@ def main(argv=None):
         tasks = [t for t in tasks if any(t["id"].startswith(k) for k in keys)]
     print(f"{len(tasks)} ready tasks ({sum(t['status'] != 'ready' for t in all_tasks)} still todo)\n")
 
+    if a.tdd and not a.reference:
+        from . import telemetry
+        print(telemetry.get().describe() + "\n")
     results = []
     for t in tasks:
         info = {}
@@ -414,6 +417,8 @@ def main(argv=None):
             avg = lambda key: sum(r.get(key) or 0 for r in results) / n  # noqa: E731
             print("  tdd time/task: " + " ".join(f"{k[2:]} {avg(k):.1f}s" for k in ("t_llm", "t_tsc", "t_vitest", "t_other"))
                   + f"; candidates capped {sum(r.get('n_capped') or 0 for r in results)}")
+            print(f"  apples-to-apples: LLM-only {avg('t_llm'):.1f}s/task (14B plain baseline 15.2s is LLM-only) | "
+                  f"total wall {sum(r['seconds'] for r in results) / n:.1f}s/task incl. tsc+vitest")
         out_dir = path("results")
         out_dir.mkdir(exist_ok=True)
         name = f"{time.strftime('%Y%m%d-%H%M')}_{a.model}{'_stream' if a.stream else ''}{'_tdd' if a.tdd else ''}.jsonl"

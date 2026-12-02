@@ -60,7 +60,8 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
     with urllib.request.urlopen(req, timeout=600) as r:
         data = json.load(r)
     usage = data.get("usage", {})
-    secs = time.time() - t0
+    t1 = time.time()
+    secs = t1 - t0
     msg = data["choices"][0]["message"]
     return {
         "text": msg.get("content") or "",
@@ -70,4 +71,7 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "tokens_per_sec": round((usage.get("completion_tokens") or 0) / secs, 1) if secs else None,
+        "timings": data.get("timings"),     # llama-server: prompt_ms, predicted_ms, cache_n, ... (telemetry)
+        "id_slot": data.get("id_slot"),
+        "t0": t0, "t1": t1,
     }

@@ -162,3 +162,13 @@ Every 7B TDD run so far (30–34 s/task) is about 2x over this budget.
 ### Overnight 2026-12-01 (details: OVERNIGHT_REPORT.md)
 Kept: self-test 8 s cap + 3 s test timeout, native TS 7 `tsc` (SC_TSC=5 reverts). No-go: causal early exit, speculative decoding, differential-test tie-breaks, crossover. Granite 4.2 8B plain: 23% at 58.6 s; union oracle with Qwen k=4 on 30 tasks 47% vs 30%.
 Open issue: plain sec/task excludes tsc/vitest, --tdd sec/task includes them (not comparable to the 15.2 s budget).
+
+## Execution-time plan, Run 22 (2026-12-02): reproduction + telemetry
+Not a change, a measurement: `--tdd --tdd-repair` (no `--tdd-fast`) on the current harness (TS 7.0.2, 8 s/3 s self-test caps, `-cram 512`, `-np 4`, CTX 32768),
+reference 100/100 before and after the instrumentation edits. Stat sheet row 27. **31% at 32.4 s/task** (paired vs the 26% tdd-fast run: +8 fixed / -3 broken;
+TS 14/35, React 8/35, Node 9/30). Run #21's 33% was sampling noise (repair kept 0 times); runs of this pipeline now read 26, 33, 25, 26, 31.
+LLM-only (the 14B 15.2 s is LLM-only): 26.4 s/task (p50 23.1, p95 44.2); non-LLM 6.0 s (p50 1.5, p95 42.2). Per-request: candidates 331 tokens at 38.6 tok/s,
+suites 642 tokens at 39.2 tok/s, so the 2 self-test suites end last (selftest_gen mean 24.5 s vs candidates 18.5 s); repair called 9/100, kept 2.
+GPU util 74% mean, peak VRAM 6,308 MB, sc-gen host RAM peak 752 MB (`-cram 512` is safe). Tools: `src/telemetry.py`, `tools/phase_report.py`, `tools/paired.py`.
+Vitest tail: 7/100 tasks hit the 21 s batch timeout + per-candidate reruns (35-63 s); the top 10 vitest phases are 63% of all vitest seconds.
+Plan from here: Run 23 = fix the vitest hang tail (hung folders saved in logs/run22/hung), Run 24 = `-np 6` single wave keeping both suites. Skipped: tsc overlap, prefill/stops, repair gate.
