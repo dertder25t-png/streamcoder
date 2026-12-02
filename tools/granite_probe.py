@@ -21,7 +21,7 @@ from src import tdd  # noqa: E402
 from src.config import cfg  # noqa: E402
 from src.eval import extract_code, load_tasks  # noqa: E402
 
-MODES = ["granite", "granite-low", "granite-think"]
+MODES = ["granite", "granite-low"]   # overnight: think mode skipped (runaway-trace risk)
 
 
 def n_tokens(text: str) -> int:
