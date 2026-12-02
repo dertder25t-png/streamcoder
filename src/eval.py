@@ -68,6 +68,7 @@ def build_prompt(t) -> str:
                      f"- One ```{lang} code block containing the complete module, nothing else needed.\n"
                      "- Use `export` on every name the task asks for (named exports, no `export default`).\n"
                      "- Strict TypeScript: no implicit `any`, narrow `unknown` before use.\n"
+                     "- In `catch (error)` the `error` is `unknown`: use `if (error instanceof Error)` before reading `.name` or `.message`.\n"
                      "- Only React and Node built-ins (`node:` modules); no other packages.")
     return "\n\n".join(parts)
 
