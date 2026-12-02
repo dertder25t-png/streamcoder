@@ -64,4 +64,18 @@ Rule: accept cand0 at once if tsc clean + required exports + all of its self-tes
 | >=80% pass | 12 | 8/12 | 24 (-1) | ~2.1% |
 | >=60% pass | 24 | 11/24 | 23 (-2) | ~5.3% |
 Why it can't pay: cand0 fails tsc on 35/100 tasks, has no usable self-tests on 13, and passes 0 of its own tests on 19. Self-tests are too often wrong to trust a single candidate. Projected sec/task: ~ -0.5 s of ~34 s at best (token estimate from frozen raw replies, ratios only).
-Runner concurrency: all k=4 candidates + 2 self-test suites go out at once (6 requests on `-np 4` slots, two queue). Measured aggregate throughput in --tdd runs is ~52.7 tok/s, about one single stream (llama-bench 58-63 tok/s), so on this GPU parallel slots give ~no extra throughput: generation time ~ total tokens / 53. Wave splitting (1->3 or 2->2) therefore saves only the tokens of skipped candidates, which is what the table above counts. Not implemented.
+Runner concurrency: all k=4 candidates + 2 self-test suites go out at once (6 requests on `-np 4` slots, two queue). Correction after Step 5's measurement: 4 parallel candidate streams give ~87 tok/s aggregate vs ~39-60 tok/s single stream, so parallel slots do help (~1.5-2x); skipping candidates saves their tokens but not 3/4 of the wall-clock. Wave splitting not implemented.
+
+## Step 5: speculative decoding, 7B + 0.5B Q8_0 draft (diagnostic): NO-GO
+Build flags (llama.cpp 0ac39e4+): `--spec-type draft-simple --spec-draft-model models/qwen2.5-coder-0.5b-instruct-q8_0.gguf --spec-draft-n-max N --spec-draft-n-min 2 --spec-draft-p-min P -ngld all -devd Vulkan1` (not `--spec-type draft`, not `--draft-max`). Draft GGUF present (676 MB). Bench = the 4 tdd-fast candidate requests per task (same prompts, prefill, stop, temps, seeds), wall-clock per task; acceptance from the server's own `timings.draft_n / draft_n_accepted`.
+| setup | tasks | wall s/task | agg tok/s | draft acceptance | VRAM |
+|---|---:|---:|---:|---:|---:|
+| -np 4 baseline (4 in parallel) | 8 | **17.0** | 86.6 | n/a | ~6.3 GB |
+| -np 4, n-max 6, p-min 0.4 | 8 | 28.3 | 51.3 | 72.7% | 7.2 GB |
+| -np 4, n-max 8, p-min 0.4 | 8 | 31.0 | 46.9 | 66.1% | 7.2 GB |
+| -np 4, n-max 8, p-min 0.75 | 8 | 30.8 | 46.7 | 87.3% | 7.2 GB |
+| -np 4, n-max 6, p-min 0.75 | 8 | 30.3 | 48.0 | 89.3% | 7.2 GB |
+| -np 1 baseline (4 sequential) | 5 | 24.7 | 38.7 | n/a | |
+| -np 1, n-max 8, p-min 0.75 | 5 | 26.9 | 35.9 | 89.1% | |
+| -np 1, n-max 6, p-min 0.4 | 5 | 20.9 | 44.5 | 71.8% | |
+Verdict: acceptance clears 65% everywhere, but at -np 4 speculation makes wall-clock 65-80% WORSE (verification batches fight the parallel slots), and the only -np 1 gain (-15%, n6/p0.4) is still slower than plain -np 4 (17.0 s). Rule "wall-clock for 4 candidates actually drops" fails, so the 20-task accuracy slice was not run. Nothing kept; server flags unchanged. (Single-stream numbers here, 38.7 tok/s, are below llama-bench's ~60, so this -np 1 comparison is noisy; the -np 4 result is not.) n-min 2 only; p-min 0.4/0.75 and n-max 6/8 covered, -np 1 partially (3 of 5 configs, to save time).
