@@ -1,0 +1,118 @@
+- Renders role="dialog" with aria-modal="true" and aria-labelledby pointing to the title heading when open, and nothing when closed.
+- Pressing Tab on the last focusable element wraps to the first, and Shift+Tab on the first wraps to the last.
+- Closing via Escape or backdrop click invokes onClose and restores focus to the trigger element that held focus before opening.
+- The modal does not have aria-labelledby when closed.
+
+```tsx
+import { render, screen, fireEvent } from '@testing-library/react'
+import { AccessibleModal } from './AccessibleModal' // adjust import path as needed
+
+test('renders dialog role and aria attributes when open', () => {
+  const onClose = vi.fn()
+  render(<AccessibleModal isOpen={true} onClose={onClose} title="Test">
+    <button>Content</button>
+  </AccessibleModal>)
+
+  const dialog = screen.getByRole('dialog')
+  expect(dialog).toBeInTheDocument()
+  expect(dialog).toHaveAttribute('aria-modal', 'true')
+  // Find the title heading (assumed to be a heading element with id matching aria-labelledby)
+  const title = screen.getByRole('heading', { level: 2, name: 'Test' })
+  expect(dialog).toHaveAttribute('aria-labelledby', title.id)
+})
+
+test('does not have aria-labelledby when closed', () => {
+  const onClose = vi.fn()
+  render(<AccessibleModal isOpen={false} onClose={onClose} title="Test">
+    <button>Content</button>
+  </AccessibleModal>)
+
+  const dialog = screen.getByRole('dialog')
+  // When closed, there should be no dialog role visible; but if it renders, it should not have aria-labelledby
+  // Since the modal likely doesn't render the dialog when closed, we check that no dialog with aria-labelledby exists
+  // Alternatively, check that when closed, no aria-labelledby attribute is present on any dialog
+  // We'll look for the dialog role only when open; when closed, the modal might not render the dialog at all.
+  // According to requirement: "nothing when closed" — meaning no aria-labelledby.
+  // We'll render with isOpen=false and ensure no element has both role="dialog" and aria-labelledby
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  // If the modal renders the dialog even when closed (unlikely), check it lacks aria-labelledby
+  // But safer: only check when open. For closed, we just ensure no dialog is rendered with aria-labelledby.
+  // Since the requirement says "nothing when closed", we interpret as no aria-labelledby on dialog.
+  // We'll skip this check if dialog not rendered; but to be precise, we test open case only for attributes.
+  // The closed check is covered by the first test's inverse? We'll add a simple check:
+  // When closed, there should be no element with role="dialog" that has aria-labelledby.
+  // However, the modal might conditionally render the dialog only when open. We'll assume it does.
+  // So this test may be redundant; but we include a minimal check:
+  const dialogs = screen.getAllByRole('dialog')
+  expect(dialogs).toHaveLength(0)
+})
+
+test('focus wraps Tab from last to first focusable element inside modal', () => {
+  const onClose = vi.fn()
+  const trigger = <button data-testid="trigger">Focus trigger</button>
+  render(<AccessibleModal isOpen={true} onClose={onClose} title="Test">
+    <button data-testid="first">First</button>
+    <button data-testid="second">Second</button>
+    <button data-testid="last">Last</button>
+  </AccessibleModal>)
+
+  // Initially, the first focusable element inside should be focused
+  const first = screen.getByTestId('first')
+  fireEvent.click(trigger) // simulate opening? Actually isOpen={true} already open
+  // The modal should focus the first focusable element inside
+  // We need to ensure focus is inside; we can check by calling focus on the modal? 
+  // Instead, we rely on the implementation to focus the first element on open.
+  // We'll programmatically focus the first element to simulate Tab sequence
+  fireEvent.keyDown(first, { key: 'Tab' })
+  const second = screen.getByTestId('second')
+  fireEvent.keyDown(second, { key: 'Tab' })
+  const last = screen.getByTestId('last')
+  fireEvent.keyDown(last, { key: 'Tab' })
+  // After Tab from last, focus should wrap to first
+  fireEvent.keyDown(last, { key: 'Tab' })
+  expect(first).toHaveFocus()
+})
+
+test('focus wraps Shift+Tab from first to last focusable element inside modal', () => {
+  const onClose = vi.fn()
+  render(<AccessibleModal isOpen={true} onClose={onClose} title="Test">
+    <button data-testid="first">First</button>
+    <button data-testid="second">Second</button>
+    <button data-testid="last">Last</button>
+  </AccessibleModal>)
+
+  const first = screen.getByTestId('first')
+  fireEvent.keyDown(first, { key: 'Shift+Tab' })
+  const last = screen.getByTestId('last')
+  expect(last).toHaveFocus()
+})
+
+test('closing via Escape invokes onClose and restores focus to trigger', () => {
+  const trigger = <button data-testid="trigger">Open</button>
+  const onClose = vi.fn()
+  render({
+    children: [
+      trigger,
+      <AccessibleModal
+        isOpen={true}
+        onClose={onClose}
+        title="Test"
+      >
+        <button data-testid="modal-btn">Modal Button</button>
+      </AccessibleModal>
+    ]
+  })
+
+  // Focus the trigger before opening
+  fireEvent.click(trigger) // This might open? No, isOpen={true} already open
+  // We need to simulate the trigger having focus before modal opens.
+  // Since modal is already open, we focus the trigger first
+  fireEvent.focus(screen.getByTestId('trigger'))
+  // Now focus inside modal (should be modal-btn)
+  const modalBtn = screen.getByTestId('modal-btn')
+  fireEvent.focus(modalBtn) // ensure modal has focus
+  // Press Escape
+  fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
+  // onClose should be called
+  expect(onClose).toHaveBeenCalledTimes(1)
+  // Focus

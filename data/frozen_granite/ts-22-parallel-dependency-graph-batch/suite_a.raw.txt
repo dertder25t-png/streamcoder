@@ -1,0 +1,59 @@
+- Every task appears strictly after all its dependencies, with tasks sorted lexicographically within each wave.
+- Missing dependency IDs throw an Error with a descriptive message.
+- Duplicate task IDs throw an Error with a descriptive message.
+- Cyclic dependencies throw an Error identifying at least one task in the cycle.
+- Output waves are minimal in number (i.e., tasks are packed into the fewest possible parallel waves respecting dependencies).
+
+```ts
+import { planExecutionBatches } from './planExecutionBatches'; // adjust path as needed
+
+test("single task with no dependencies", () => {
+  const tasks = [{ id: "a", dependsOn: [] }];
+  const result = planExecutionBatches(tasks);
+  expect(result).toEqual([["a"]]);
+});
+
+test("two tasks with dependency", () => {
+  const tasks = [{ id: "a", dependsOn: [] }, { id: "b", dependsOn: ["a"] }];
+  const result = planExecutionBatches(tasks);
+  expect(result).toEqual([["a"], ["b"]]);
+});
+
+test("parallel tasks with same dependency", () => {
+  const tasks = [
+    { id: "a", dependsOn: [] },
+    { id: "b", dependsOn: ["a"] },
+    { id: "c", dependsOn: ["a"] },
+  ];
+  const result = planExecutionBatches(tasks);
+  expect(result).toEqual([["a"], ["b", "c"]]); // b and c sorted lexicographically
+});
+
+test("missing dependency throws descriptive error", () => {
+  const tasks = [{ id: "a", dependsOn: [] }, { id: "b", dependsOn: ["c"] }];
+  expect(() => planExecutionBatches(tasks)).toThrow(Error);
+  // Check that error message mentions missing dependency
+  const error = new Error(); // dummy to capture; actual thrown error will be checked via toThrow
+  // Using expect with matcher that checks message
+  expect(() => planExecutionBatches(tasks)).toThrow(/missing dependency/i);
+});
+
+test("duplicate task IDs throw descriptive error", () => {
+  const tasks = [
+    { id: "a", dependsOn: [] },
+    { id: "a", dependsOn: [] }, // duplicate id
+  ];
+  expect(() => planExecutionBatches(tasks)).toThrow(Error);
+  expect(() => planExecutionBatches(tasks)).toThrow(/duplicate task ID/i);
+});
+
+test("cyclic dependency throws error identifying at least one task in cycle", () => {
+  const tasks = [
+    { id: "a", dependsOn: ["b"] },
+    { id: "b", dependsOn: ["a"] },
+  ];
+  expect(() => planExecutionBatches(tasks)).toThrow(Error);
+  expect(() => planExecutionBatches(tasks)).toThrow(/a/i); // cycle includes a
+  // also could check b, but at least one is required
+});
+```

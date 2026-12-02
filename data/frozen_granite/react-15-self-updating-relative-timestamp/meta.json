@@ -1,0 +1,53 @@
+{
+ "id": "react-15-self-updating-relative-timestamp",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-15-self-updating-relative-timestamp/solution.test.tsx(58,65): error TS2322: ",
+  "type error: .runs/react-15-self-updating-relative-timestamp/solution.test.tsx(58,65): error TS2322: ",
+  "type error: .runs/react-15-self-updating-relative-timestamp/solution.test.tsx(47,76): error TS2322: ",
+  "type error: .runs/react-15-self-updating-relative-timestamp/solution.tsx(36,54): error TS2349: This "
+ ],
+ "cand_tokens": [
+  477,
+  487,
+  444,
+  1320
+ ],
+ "gen_seconds": 86.3,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,131 @@
+- set supports direct values and functional updaters  
+- set skips history push when Object.is(prev, next) is true  
+- undo discards the redo branch and moves state back  
+- redo works after undo and does not reapply undoable changes  
+- history never exceeds maxHistory entries (drops oldest when full)  
+- reset returns to initialValue and clears history  
+- hook identities (state, set, undo, redo, reset) are stable across renders  
+
+```tsx
+import { act } from 'react-dom/test-utils';
+import { renderHook } from '@testing-library/react';
+import { useUndoableState } from './useUndoableState'; // adjust import path as needed
+
+test('set supports direct values and functional updaters', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  act(() => {
+    result.current.set(5);
+  });
+  expect(result.current.state).toBe(5);
+
+  act(() => {
+    result.current.set(prev => prev + 1);
+  });
+  expect(result.current.state).toBe(6);
+});
+
+test('set skips history push when Object.is(prev, next) is true', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  act(() => {
+    result.current.set(0); // same value
+  });
+  // No history entry should be added; undo should remain disabled
+  expect(result.current.canUndo).toBe(false);
+  expect(result.current.canRedo).toBe(false);
+});
+
+test('undo discards the redo branch and moves state back', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  act(() => {
+    result.current.set(1);
+  });
+  act(() => {
+    result.current.set(2);
+  });
+  act(() => {
+    result.current.undo();
+  });
+  expect(result.current.state).toBe(1);
+  expect(result.current.canUndo).toBe(false); // redo branch discarded
+  expect(result.current.canRedo).toBe(true);
+});
+
+test('redo works after undo and does not reapply undoable changes', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  act(() => {
+    result.current.set(1);
+  });
+  act(() => {
+    result.current.set(2);
+  });
+  act(() => {
+    result.current.undo(); // back to 1
+  });
+  act(() => {
+    result.current.redo(); // back to 2
+  });
+  expect(result.current.state).toBe(2);
+  expect(result.current.canUndo).toBe(true);
+  expect(result.current.canRedo).toBe(false);
+});
+
+test('history never exceeds maxHistory entries (drops oldest when full)', () => {
+  const { result } = renderHook(() => useUndoableState(0, 2)); // maxHistory = 2
+  act(() => {
+    result.current.set(1);
+  });
+  act(() => {
+    result.current.set(2);
+  });
+  act(() => {
+    result.current.set(3);
+  });
+  // After three sets, only the last two states should be in history
+  expect(result.current.canUndo).toBe(true);
+  expect(result.current.state).toBe(3);
+  act(() => {
+    result.current.undo();
+  });
+  expect(result.current.state).toBe(2); // should not go back to 1 (dropped)
+});
+
+test('reset returns to initialValue and clears history', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+  act(() => {
+    result.current.set(1);
+  });
+  act(() => {
+    result.current.set(2);
+  });
+  act(() => {
+    result.current.reset();
+  });
+  expect(result.current.state).toBe(0);
+  expect(result.current.canUndo).toBe(false);
+  expect(result.current.canRedo).toBe(false);
+});
+
+test('hook identities are stable across renders', () => {
+  const { result, rerender } = renderHook(() => useUndoableState(0));
+  const set1 = result.current.set;
+  const undo1 = result.current.undo;
+  const redo1 = result.current.redo;
+  const reset1 = result.current.reset;
+
+  act(() => {
+    result.current.set(1);
+  });
+
+  // Rerender with same hook – identities should match
+  rerender(() => useUndoableState(0));
+  const set2 = result.current.set;
+  const undo2 = result.current.undo;
+  const redo2 = result.current.redo;
+  const reset2 = result.current.reset;
+
+  expect(set1).toBe(set2);
+  expect(undo1).toBe(undo2);
+  expect(redo1).toBe(redo2);
+  expect(reset1).toBe(reset2);
+});
+```

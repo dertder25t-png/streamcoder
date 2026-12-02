@@ -1,0 +1,76 @@
+- Starts full at capacity when created with now() = 0.
+- Refills continuously based on elapsed time from now().
+- Never exceeds capacity even after refill calculation.
+- When insufficient tokens exist, does not deduct tokens and returns accurate retryAfterMs rounded up.
+- Handles clock regressions gracefully without negative or NaN tokens.
+
+```ts
+import { vi } from 'vitest';
+import { createTokenBucket } from './tokenBucket'; // adjust path as needed
+
+test('starts full at capacity when created with now() = 0', () => {
+  const clock = vi.fn().mockImplementation(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 5, now: clock });
+  const { allowed, remaining, retryAfterMs } = bucket.tryConsume(0);
+  expect(allowed).toBe(true);
+  expect(remaining).toBe(10);
+  expect(retryAfterMs).toBe(0);
+});
+
+test('refills continuously based on elapsed time from now()', () => {
+  const clock = vi.fn()
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(1000); // 1 second later
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 5, now: clock });
+  const { allowed, remaining } = bucket.tryConsume(0); // consume 0, should allow
+  expect(allowed).toBe(true);
+  expect(remaining).toBe(10); // still full at t=0
+  // Advance clock to 1000ms, bucket should have refilled 5 tokens (5 per second)
+  const { allowed: allowed2, remaining: remaining2 } = bucket.tryConsume(0);
+  expect(allowed2).toBe(true);
+  expect(remaining2).toBe(10); // still capped at capacity
+});
+
+test('never exceeds capacity even after refill calculation', () => {
+  const clock = vi.fn()
+    .mockReturnValueOnce(0)
+    .mockReturnValueOnce(2000); // 2 seconds later, refill would add 10 tokens but cap at 10
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 10, now: clock });
+  const { allowed, remaining } = bucket.tryConsume(0);
+  expect(allowed).toBe(true);
+  expect(remaining).toBe(10);
+  const { allowed: allowed2, remaining: remaining2 } = bucket.tryConsume(0);
+  expect(allowed2).toBe(true);
+  expect(remaining2).toBe(10); // should not exceed capacity
+});
+
+test('when insufficient tokens exist, does not deduct and returns accurate retryAfterMs rounded up', () => {
+  const clock = vi.fn().mockImplementation(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 5, now: clock });
+  // Consume 15 tokens when only 10 exist → should fail
+  const { allowed, remaining, retryAfterMs } = bucket.tryConsume(15);
+  expect(allowed).toBe(false);
+  expect(remaining).toBe(10); // no deduction
+  // Need 15 tokens, capacity 10, refill 5 per second → need 5 more tokens, takes 1 second
+  // retryAfterMs should be ceil(5 / 5 * 1000) = 1000 ms
+  expect(retryAfterMs).toBe(1000);
+});
+
+test('handles clock regressions gracefully without negative or NaN tokens', () => {
+  const clock = vi.fn()
+    .mockReturnValueOnce(1000) // t=1000ms
+    .mockReturnValueOnce(500); // regression to t=500ms
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 5, now: clock });
+  // At t=1000ms, consume 0 → allowed, remaining 10
+  const { allowed: allowed1, remaining: remaining1 } = bucket.tryConsume(0);
+  expect(allowed1).toBe(true);
+  expect(remaining1).toBe(10);
+  // At t=500ms (regression), try to consume 0 → should still be allowed, remaining should not go negative
+  const { allowed: allowed2, remaining: remaining2 } = bucket.tryConsume(0);
+  expect(allowed2).toBe(true);
+  expect(remaining2).toBeGreaterThanOrEqual(0);
+  // Ensure no NaN
+  expect(typeof remaining2).toBe('number');
+  expect(!Number.isNaN(remaining2)).toBe(true);
+});
+```

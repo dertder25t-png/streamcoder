@@ -1,0 +1,53 @@
+{
+ "id": "react-22-accessible-modal-dialog-with-focus",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(139,43): error TS2345: Ar",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(175,1): error TS1005: '}'",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(59,67): error TS1005: ','",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(138,11): error TS2322: Ty"
+ ],
+ "cand_tokens": [
+  1187,
+  1536,
+  1176,
+  2008
+ ],
+ "gen_seconds": 144.9,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 1,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

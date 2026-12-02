@@ -1,0 +1,53 @@
+{
+ "id": "ts-32-fix-cache-stampede-rejected-promise",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(64,48): error TS1109: Expres",
+  "type error:   Type 'Promise<V> | undefined' is not assignable to type 'Promise<V>'. |     Type 'unde",
+  "type error: .runs/ts-32-fix-cache-stampede-rejected-promise/solution.ts(50,88): error TS2552: Cannot",
+  ""
+ ],
+ "cand_tokens": [
+  1317,
+  762,
+  848,
+  1161
+ ],
+ "gen_seconds": 92.4,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

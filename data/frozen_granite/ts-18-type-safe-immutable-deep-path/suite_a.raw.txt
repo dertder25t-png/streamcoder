@@ -1,0 +1,46 @@
+- Updates a nested leaf while returning a new object and preserving referential equality of untouched branches.
+- Fails at compile time for invalid dot paths (e.g., path containing "." at root or non-existent key).
+- Fails at compile time for mismatched value types when the path is valid.
+- Throws an Error at runtime for paths containing "__proto__", "constructor", or "prototype".
+- Untouched sibling branches retain exact referential equality after update.
+
+```ts
+import { setByPath } from "./setByPath"; // Assume module is named setByPath
+import type { DotPath, PathValue } from "./setByPath";
+
+test("updates a nested leaf and returns a new object with structural sharing", () => {
+  const obj = { a: { b: 1 } };
+  const newObj = setByPath(obj, "a.b", 2);
+  expect(newObj).not.toBe(obj);
+  expect(obj.a.b).toBe(1); // original unchanged
+  expect(newObj.a.b).toBe(2);
+  expect(newObj.a).toBe(obj.a); // sibling branch (a) shared
+});
+
+test("fails at compile time for invalid dot path (non-existent key)", () => {
+  // @ts-expect-error: invalid path "a.c" where "a" exists but "c" does not
+  setByPath({ a: 1 }, "a.c", 2);
+});
+
+test("fails at compile time for invalid dot path (dot at root)", () => {
+  // @ts-expect-error: invalid path starting with "."
+  setByPath({ a: 1 }, ".a", 2);
+});
+
+test("fails at compile time for mismatched value type", () => {
+  // @ts-expect-error: PathValue<{a: number}> does not allow string at "a"
+  setByPath({ a: 1 }, "a", "hello");
+});
+
+test("throws Error at runtime for paths containing __proto__", () => {
+  expect(() => setByPath({ a: 1 }, "__proto__", 2)).toThrow(Error);
+});
+
+test("throws Error at runtime for paths containing constructor", () => {
+  expect(() => setByPath({ a: 1 }, "constructor", 2)).toThrow(Error);
+});
+
+test("throws Error at runtime for paths containing prototype", () => {
+  expect(() => setByPath({ a: 1 }, "prototype", 2)).toThrow(Error);
+});
+```

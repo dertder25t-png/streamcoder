@@ -1,0 +1,77 @@
+- AccordionGroup with allowMultiple=false opens one item and closes any previously open item when clicking another header.
+- AccordionGroup with allowMultiple=false closes the currently open item when clicking its open header.
+- AccordionGroup with allowMultiple=true allows multiple panels to remain open simultaneously when opening different items.
+- Each trigger button has correct aria-expanded="true" when panel is open and aria-expanded="false" when panel is closed.
+- Each trigger button has correct aria-controls linking to its panel's id.
+
+```tsx
+// Test suite for AccordionGroup core behavior
+import { render, screen } from '@testing-library/react'
+import { AccordionGroup } from './AccordionGroup' // adjust import path as needed
+
+test('AccordionGroup with allowMultiple=false opens one item and closes any previously open item when clicking another header', () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }]} allowMultiple={false} />)
+  
+  // Initially all closed
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'false')
+  
+  // Open first item
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'true')
+  
+  // Add second item and open it (should close first)
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }, { id: '2', title: 'Item 2', content: 'Content 2' }]} allowMultiple={false} />)
+  
+  // Click second header - first should close
+  fireEvent.click(screen.getByRole('button', { name: /item 2/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('button', { name: /item 2/i })).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('AccordionGroup with allowMultiple=false closes the currently open item when clicking its open header', () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }]} allowMultiple={false} />)
+  
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'true')
+  
+  // Click the same open header again
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('AccordionGroup with allowMultiple=true allows multiple panels to remain open simultaneously when opening different items', () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }, { id: '2', title: 'Item 2', content: 'Content 2' }]} allowMultiple={true} />)
+  
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'true')
+  
+  fireEvent.click(screen.getByRole('button', { name: /item 2/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('button', { name: /item 2/i })).toHaveAttribute('aria-expanded', 'true')
+})
+
+test('Each trigger button has correct aria-expanded="true" when panel is open and aria-expanded="false" when panel is closed', () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }]} allowMultiple={false} />)
+  
+  // Initially closed
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'false')
+  
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'true')
+  
+  // Click again to close
+  fireEvent.click(screen.getByRole('button', { name: /item 1/i }))
+  expect(screen.getByRole('button', { name: /item 1/i })).toHaveAttribute('aria-expanded', 'false')
+})
+
+test('Each trigger button has correct aria-controls linking to its panel\'s id', () => {
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }]} allowMultiple={false} />)
+  
+  const button = screen.getByRole('button', { name: /item 1/i })
+  expect(button).toHaveAttribute('aria-controls', 'panel-1') // assuming panel id is derived from item id
+  
+  // After opening, aria-controls should still point to correct panel
+  fireEvent.click(button)
+  expect(button).toHaveAttribute('aria-controls', 'panel-1')
+})
+```

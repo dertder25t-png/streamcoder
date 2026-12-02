@@ -1,0 +1,55 @@
+- Resolves with the emitted payload if eventName fires before timeoutMs, clearing the timer and removing all attached listeners.
+- Rejects with a timeout Error when timeoutMs elapses and removes both eventName and error listeners from the emitter.
+- Rejects immediately with the emitted error if the emitter emits "error" before eventName, leaving zero listeners behind.
+- Does not leave dangling timers after the event fires.
+- Does not leave event listeners attached after timeout or after error resolution.
+
+```ts
+import { EventEmitter } from "node:events";
+import { waitForEventWithTimeout } from "./waitForEventWithTimeout"; // adjust path as needed
+import { vi } from "vitest";
+
+test("resolves with payload when eventName fires before timeout", async () => {
+  const emitter = new EventEmitter();
+  const payload = { foo: "bar" };
+  emitter.emit("event", payload);
+  const promise = waitForEventWithTimeout(emitter, "event", 1000);
+  const result = await promise;
+  expect(result).toBe(payload);
+});
+
+test("rejects with timeout error when timeout elapses", async () => {
+  const emitter = new EventEmitter();
+  const promise = waitForEventWithTimeout(emitter, "event", 10); // 10ms timeout
+  await vi.waitFor(() => {
+    // ensure no event emitted
+  }, { timeout: 50 });
+  await expect(promise).rejects.toThrow("timeout");
+});
+
+test("rejects immediately with emitted error if error fires before eventName", async () => {
+  const emitter = new EventEmitter();
+  const error = new Error("boom");
+  emitter.emit("error", error);
+  const promise = waitForEventWithTimeout(emitter, "event", 1000);
+  await expect(promise).rejects.toThrow("boom");
+});
+
+test("cleans up listeners after resolution", async () => {
+  const emitter = new EventEmitter();
+  const onceListener = jest.fn(); // dummy to check if listener remains
+  emitter.on("event", onceListener); // external listener to ensure no interference
+  const payload = { foo: "bar" };
+  emitter.emit("event", payload);
+  const promise = waitForEventWithTimeout(emitter, "event", 1000);
+  await promise;
+  // after resolution, emitter should have no listeners from waitForEventWithTimeout
+  // we check by emitting again and ensuring no resolve/reject from our promise
+  // but simpler: verify that emitter.removeListener works and no extra listeners remain
+  // Since we can't directly inspect listeners, we test that a second emit does NOT trigger resolve
+  const secondPromise = waitForEventWithTimeout(emitter, "event", 1000);
+  emitter.emit("event", "should not resolve");
+  await vi.waitFor(() => false, { timeout: 10 }); // should not resolve
+  await secondPromise.catch(() => {}); // ignore timeout
+});
+```

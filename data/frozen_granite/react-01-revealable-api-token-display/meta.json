@@ -1,0 +1,53 @@
+{
+ "id": "react-01-revealable-api-token-display",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: masks by default and toggles Show/Hide; copies, shows Copied for 2000 ms, then hides it",
+  "test failed: masks by default and toggles Show/Hide; copies, shows Copied for 2000 ms, then hides it",
+  "type error: .runs/react-01-revealable-api-token-display/solution.test.tsx(4,10): error TS2724: '\"./s",
+  ""
+ ],
+ "cand_tokens": [
+  872,
+  712,
+  704,
+  1275
+ ],
+ "gen_seconds": 78.1,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

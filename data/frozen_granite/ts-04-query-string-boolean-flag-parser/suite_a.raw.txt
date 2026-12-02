@@ -1,0 +1,68 @@
+- Leading ? optional and case-insensitive (e.g., "?DEBUG" → true)  
+- Bare flag (e.g., "?debug") treated as true  
+- "true", "TRUE", "True" → true; "false", "FALSE", "False" → false  
+- Numeric "1" → true; "0" → false  
+- "yes"/"YES"/"Yes" → true; "no"/"NO"/"No" → false  
+- Unrecognized values (e.g., "?mode=fast") omitted from result  
+- Repeated keys use last valid occurrence (e.g., "?a=1&a=0" → false)  
+- Repeated keys with mixed valid/invalid (e.g., "?a=1&a=fast&a=0" → false)  
+- Empty query string returns empty record  
+- Query string without leading ? works (e.g., "debug" → true)
+
+```ts
+import { parseBooleanFlags } from './your-module'; // adjust path as needed
+
+test("leading ? optional and case-insensitive", () => {
+  expect(parseBooleanFlags("?DEBUG")).toEqual({ debug: true });
+});
+
+test("bare flag without value is true", () => {
+  expect(parseBooleanFlags("?debug")).toEqual({ debug: true });
+});
+
+test("true variants are true (case-insensitive)", () => {
+  expect(parseBooleanFlags("?flag=TRUE")).toEqual({ flag: true });
+  expect(parseBooleanFlags("?flag=true")).toEqual({ flag: true });
+  expect(parseBooleanFlags("?flag=True")).toEqual({ flag: true });
+});
+
+test("false variants are false (case-insensitive)", () => {
+  expect(parseBooleanFlags("?flag=FALSE")).toEqual({ flag: false });
+  expect(parseBooleanFlags("?flag=false")).toEqual({ flag: false });
+  expect(parseBooleanFlags("?flag=False")).toEqual({ flag: false });
+});
+
+test("numeric 1 is true, 0 is false", () => {
+  expect(parseBooleanFlags("?num=1")).toEqual({ num: true });
+  expect(parseBooleanFlags("?num=0")).toEqual({ num: false });
+});
+
+test("yes/no variants are true/false (case-insensitive)", () => {
+  expect(parseBooleanFlags("?opt=YES")).toEqual({ opt: true });
+  expect(parseBooleanFlags("?opt=yes")).toEqual({ opt: true });
+  expect(parseBooleanFlags("?opt=Yes")).toEqual({ opt: true });
+  expect(parseBooleanFlags("?opt=NO")).toEqual({ opt: false });
+  expect(parseBooleanFlags("?opt=no")).toEqual({ opt: false });
+  expect(parseBooleanFlags("?opt=No")).toEqual({ opt: false });
+});
+
+test("unrecognized values are omitted", () => {
+  expect(parseBooleanFlags("?mode=fast")).toEqual({});
+});
+
+test("repeated keys use last valid occurrence", () => {
+  expect(parseBooleanFlags("?a=1&a=0")).toEqual({ a: false });
+});
+
+test("repeated keys with mixed valid/invalid use last valid", () => {
+  expect(parseBooleanFlags("?a=1&a=fast&a=0")).toEqual({ a: false });
+});
+
+test("empty query string returns empty record", () => {
+  expect(parseBooleanFlags("")).toEqual({});
+});
+
+test("query without leading ? works", () => {
+  expect(parseBooleanFlags("debug")).toEqual({ debug: true });
+});
+```

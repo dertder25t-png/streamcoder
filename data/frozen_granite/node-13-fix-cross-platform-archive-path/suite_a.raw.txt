@@ -1,0 +1,59 @@
+- Converts backslashes to forward slashes and collapses duplicate slashes.
+- Strips leading "./" or "/" prefixes.
+- Rejects entries containing ".." segments after normalization.
+- Rejects entries containing Windows drive prefixes (e.g., "C:").
+- Deduplicates identical normalized entries while preserving first-seen order.
+
+```ts
+import { normalizeArchivePaths } from "./normalizeArchivePaths"; // adjust path as needed
+import { expect, test } from "vitest";
+import { fs, path, os } from "node";
+
+test("converts backslashes to forward slashes and collapses duplicate slashes", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    const result = normalizeArchivePaths(["a\\b\\c", "a///b///c"]);
+    expect(result).toEqual(["a/b/c", "a/b/c"]);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("strips leading './' or '/' prefixes", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    const result = normalizeArchivePaths(["./foo", "/bar", "././baz", "//qux"]);
+    expect(result).toEqual(["foo", "bar", "baz", "qux"]);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects entries containing '..' segments after normalization", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    await expect(() => normalizeArchivePaths(["./foo/..", "bar/../baz"])).toThrow(Error);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("rejects entries containing Windows drive prefixes", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    await expect(() => normalizeArchivePaths(["C:/foo", "D:\\bar", "c:\\baz"])).toThrow(Error);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("deduplicates identical normalized entries while preserving first-seen order", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    const result = normalizeArchivePaths(["a/b", "a/b", "c/d", "a/b", "c/d"]);
+    expect(result).toEqual(["a/b", "c/d"]);
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+```

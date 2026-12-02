@@ -1,0 +1,78 @@
+- Returns app-YYYY-MM-DD.1.log when no logs exist for that date.
+- Finds the numeric maximum sequence number (e.g., after .9.log and .10.log returns .11.log).
+- Ignores unrelated files and logs from other dates in the same directory.
+- Handles edge case where only .log (no number) or empty directory exists.
+- Correctly parses date format YYYY-MM-DD in filename.
+
+```ts
+import { nextLogFilePath } from './nextLogFilePath'; // adjust relative path as needed
+import * as fs from 'fs';
+import * as path from 'path';
+import * as os from 'os';
+
+test("returns app-YYYY-MM-DD.1.log when no logs exist for that date", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    const result = await nextLogFilePath(dir, "2026-05-01");
+    expect(result).toBe("app-2026-05-01.1.log");
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("finds numeric maximum sequence (e.g., after .9.log and .10.log returns .11.log)", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    // create logs 1 through 9 and 10
+    for (let i = 1; i <= 10; i++) {
+      await fs.promises.writeFile(path.join(dir, `app-2026-05-01.${i}.log`), '');
+    }
+    const result = await nextLogFilePath(dir, "2026-05-01");
+    expect(result).toBe("app-2026-05-01.11.log");
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("ignores unrelated files and logs from other dates", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    // unrelated file
+    await fs.promises.writeFile(path.join(dir, "other.txt"), '');
+    // logs from different date
+    await fs.promises.writeFile(path.join(dir, "app-2026-04-30.1.log"), '');
+    // logs for target date: 1 and 3 (missing 2)
+    await fs.promises.writeFile(path.join(dir, "app-2026-05-01.1.log"), '');
+    await fs.promises.writeFile(path.join(dir, "app-2026-05-01.3.log"), '');
+    const result = await nextLogFilePath(dir, "2026-05-01");
+    expect(result).toBe("app-2026-05-01.2.log");
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("handles empty directory (only unrelated files)", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    // only unrelated file
+    await fs.promises.writeFile(path.join(dir, "other.txt"), '');
+    const result = await nextLogFilePath(dir, "2026-05-01");
+    expect(result).toBe("app-2026-05-01.1.log");
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("correctly parses date format YYYY-MM-DD in filename", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  try {
+    // ensure only files matching app-YYYY-MM-DD.*.log are considered
+    await fs.promises.writeFile(path.join(dir, "app-2026-05-01.5.log"), '');
+    await fs.promises.writeFile(path.join(dir, "app-2026-05-01a.1.log"), ''); // invalid date format, should be ignored
+    const result = await nextLogFilePath(dir, "2026-05-01");
+    expect(result).toBe("app-2026-05-01.6.log");
+  } finally {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  }
+});
+```

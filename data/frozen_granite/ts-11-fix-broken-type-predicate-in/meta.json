@@ -1,0 +1,53 @@
+{
+ "id": "ts-11-fix-broken-type-predicate-in",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/ts-11-fix-broken-type-predicate-in/solution.ts(13,38): error TS2839: This conditio",
+  "",
+  "test failed: rejects wrong type, bad id and bad amounts"
+ ],
+ "cand_tokens": [
+  263,
+  277,
+  515,
+  480
+ ],
+ "gen_seconds": 32.8,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

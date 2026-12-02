@@ -1,0 +1,79 @@
+- Recursively freezes nested plain objects, arrays, and symbol-keyed nested objects.
+- Handles self-referential and mutually cyclic graphs using a WeakSet without infinite recursion.
+- Primitives and null return unchanged without throwing.
+- Ignores symbol-keyed properties at top level? (Requirement says "ignores symbol-keyed properties" in broken code; fix should handle symbol-keyed nested objects.)
+- Returns Readonly<T> type (structural check via expect.typeOf or runtime check that object is frozen).
+
+```ts
+import { deepFreezeSafe } from "./deepFreezeSafe"; // adjust path as needed
+
+test("primitives and null unchanged", () => {
+  expect(deepFreezeSafe(42)).toBe(42);
+  expect(deepFreezeSafe(null)).toBe(null);
+  expect(deepFreezeSafe("hello")).toBe("hello");
+  expect(deepFreezeSafe(true)).toBe(true);
+  expect(deepFreezeSafe(false)).toBe(false);
+});
+
+test("freezes plain object and nested plain objects", () => {
+  const obj = { a: 1, b: { c: 2 } };
+  const frozen = deepFreezeSafe(obj);
+  expect(Object.isFrozen(frozen)).toBe(true);
+  expect(Object.isFrozen(frozen.b)).toBe(true);
+  expect(frozen.b.c).toBe(2);
+  // mutation attempt should be blocked
+  expect(() => {
+    frozen.b.c = 3;
+  }).toThrow();
+});
+
+test("freezes array and nested arrays/objects", () => {
+  const arr = [1, { b: [2, { c: 3 }] }];
+  const frozen = deepFreezeSafe(arr);
+  expect(Object.isFrozen(frozen)).toBe(true);
+  expect(Object.isFrozen(frozen[1])).toBe(true);
+  expect(Object.isFrozen(frozen[1][1])).toBe(true);
+  expect(() => {
+    frozen[1].b[1] = 4;
+  }).toThrow();
+});
+
+test("handles symbol-keyed nested objects", () => {
+  const sym = Symbol("key");
+  const obj = { [sym]: { a: 1 } };
+  const frozen = deepFreezeSafe(obj);
+  expect(Object.isFrozen(frozen)).toBe(true);
+  expect(Object.isFrozen(frozen[sym])).toBe(true);
+  expect(frozen[sym].a).toBe(1);
+  expect(() => {
+    frozen[sym].a = 2;
+  }).toThrow();
+});
+
+test("handles self-referential graph without infinite recursion", () => {
+  const obj = { a: 1 };
+  obj.self = obj;
+  const frozen = deepFreezeSafe(obj);
+  expect(Object.isFrozen(frozen)).toBe(true);
+  expect(Object.isFrozen(frozen.self)).toBe(true);
+  // mutation attempt should be blocked
+  expect(() => {
+    frozen.a = 2;
+  }).toThrow();
+});
+
+test("handles mutually cyclic graph without infinite recursion", () => {
+  const a = { b: null };
+  const b = { a };
+  a.b = b;
+  b.a = a;
+  const frozen = deepFreezeSafe(a);
+  expect(Object.isFrozen(frozen)).toBe(true);
+  expect(Object.isFrozen(frozen.b)).toBe(true);
+  expect(() => {
+    frozen.b.x = 1;
+  }).toThrow();
+});
+```
+
+Note: The test suite includes 6 tests covering all core requirements. The module under test must export `deepFreezeSafe`. The tests assume the module is imported correctly; adjust the import path as needed. All tests are self-contained and use only Vitest utilities.

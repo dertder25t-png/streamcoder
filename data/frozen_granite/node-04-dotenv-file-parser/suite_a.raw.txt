@@ -1,0 +1,68 @@
+- Handles KEY=VALUE pairs with optional `export` prefix and blank lines  
+- Strips inline `#` comments only outside quotes (inside quotes preserved)  
+- Expands `\n` to real newlines in double-quoted values, treats `\n` literally in single-quoted values  
+- Trims whitespace for unquoted values, preserves interior spaces for quoted values  
+- Correctly parses `\r\n` line endings and `\n` within quoted double strings  
+
+```ts
+import { parseDotEnv } from "./parseDotEnv"; // adjust path as needed
+import { expect, test } from "vitest";
+import { fs, path, os } from "node";
+
+test("handles KEY=VALUE pairs with optional export prefix and blank lines", async () => {
+  const content = `
+export FOO=bar
+BAZ=qux
+
+export QUIZ=flag
+`;
+  const result = parseDotEnv(content);
+  expect(result).toEqual({ FOO: "bar", BAZ: "qux", QUIZ: "flag" });
+});
+
+test("strips inline # comments only outside quotes", async () => {
+  const content = `
+FOO=bar # comment here
+export "quoted # not a comment"=value
+'single # not a comment' = val
+`;
+  const result = parseDotEnv(content);
+  expect(result).toEqual({ FOO: "bar", "quoted # not a comment": "value", 'single # not a comment': " val" });
+});
+
+test("expands \\n to real newlines in double-quoted values, treats \\n literally in single-quoted values", async () => {
+  const content = `
+export "hello\\nworld"=double
+export 'hello\\nworld'=single
+export normal=nochange
+`;
+  const result = parseDotEnv(content);
+  expect(result).toEqual({
+    "hello\nworld": "double",
+    'hello\nworld': "single",
+    normal: "nochange",
+  });
+});
+
+test("trims whitespace for unquoted values and preserves interior spaces for quoted values", async () => {
+  const content = `
+export FOO = bar
+export "  spaced  "=quoted
+export '  spaced  '=single
+exportNOspace=nospace
+`;
+  const result = parseDotEnv(content);
+  expect(result).toEqual({
+    FOO: "bar",
+    "  spaced  ": "quoted",
+    '  spaced  ': "single",
+    NOspace: "nospace",
+  });
+});
+
+test("correctly parses \\r\\n line endings and \\n within quoted double strings", async () => {
+  const content = `export FOO=bar\r\nexport "line1\\nline2"=test\r\n`;
+  const result = parseDotEnv(content);
+  expect(result).toEqual({ FOO: "bar", "line1\nline2": "test" });
+});
+```

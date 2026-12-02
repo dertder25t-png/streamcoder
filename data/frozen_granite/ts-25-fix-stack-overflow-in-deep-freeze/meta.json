@@ -1,0 +1,53 @@
+{
+ "id": "ts-25-fix-stack-overflow-in-deep-freeze",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(27,13): error TS2358: The left",
+  "type error: .runs/ts-25-fix-stack-overflow-in-deep-freeze/solution.ts(70,27): error TS2352: Conversi",
+  "type error:   Type 'Symbol' is not assignable to type 'string | number | symbol'. | .runs/ts-25-fix-",
+  "type error:   Type 'Symbol' is not assignable to type 'string | number | symbol'. | .runs/ts-25-fix-"
+ ],
+ "cand_tokens": [
+  455,
+  708,
+  524,
+  901
+ ],
+ "gen_seconds": 64.2,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

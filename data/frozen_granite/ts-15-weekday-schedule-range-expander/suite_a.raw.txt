@@ -1,0 +1,38 @@
+- Expands normal ranges (e.g., "Tue-Thu" → ["Tue", "Wed", "Thu"]) case-insensitively.
+- Expands wrap-around ranges (e.g., "Fri-Mon" → ["Mon", "Fri", "Sat", "Sun"]) correctly.
+- Deduplicates overlapping segments (e.g., "Mon-Wed,Tue-Thu" → ["Mon", "Tue", "Wed", "Thu"]).
+- Returns canonical three-letter weekday names sorted Monday through Sunday (Mon, Tue, ..., Sun).
+- Throws an Error on unknown tokens (e.g., "X-Y").
+- Throws an Error on empty specs ("").
+- Throws an Error on malformed ranges like "Mon-" (missing end day).
+
+```ts
+import { expandWeekdaySpec } from "./expandWeekdaySpec"; // adjust path as needed
+
+test("expands normal range case-insensitively", () => {
+  expect(expandWeekdaySpec("Tue-Thu")).toEqual(["Tue", "Wed", "Thu"]);
+  expect(expandWeekdaySpec("tue-thu")).toEqual(["Tue", "Wed", "Thu"]);
+  expect(expandWeekdaySpec("TUe-fRi")).toEqual(["Tue", "Wed", "Thu", "Fri"]);
+});
+
+test("expands wrap-around range correctly", () => {
+  expect(expandWeekdaySpec("Fri-Mon")).toEqual(["Mon", "Fri", "Sat", "Sun"]);
+  expect(expandWeekdaySpec("Sun-Wed")).toEqual(["Wed", "Sun"]); // Sun-Mon-Tue-Wed? No: Sun-Mon is wrap, Sun-Wed = Sun,Mon,Tue,Wed
+  // Clarify: "Sun-Wed" should be Sun,Mon,Tue,Wed (no wrap needed since Sun <= Wed in order? But Mon comes before Sun in Mon-Sun order? Actually Mon-Sun order: Mon,Tue,Wed,Thu,Fri,Sat,Sun. Wrap only when start > end.
+  // "Sun-Wed": Sun (index 6), Wed (index 2) -> start > end => wrap: Sun,Mon,Tue,Wed.
+  expect(expandWeekdaySpec("Sun-Wed")).toEqual(["Mon", "Tue", "Wed", "Sun"]);
+});
+
+test("deduplicates overlapping segments and sorts canonically", () => {
+  expect(expandWeekdaySpec("Mon-Wed,Tue-Thu")).toEqual(["Mon", "Tue", "Wed", "Thu"]);
+  expect(expandWeekdaySpec("Wed-Fri,Mon-Tue")).toEqual(["Mon", "Tue", "Wed", "Fri"]); // Mon-Tue and Wed-Fri overlap at Wed? Mon-Tue = Mon,Tue; Wed-Fri = Wed,Thu,Fri; no overlap -> Mon,Tue,Wed,Thu,Fri
+  expect(expandWeekdaySpec("Tue-Tue,Mon-Wed")).toEqual(["Mon", "Tue", "Wed"]);
+});
+
+test("throws on unknown tokens, empty spec, and malformed ranges", () => {
+  expect(() => expandWeekdaySpec("")).toThrow(Error);
+  expect(() => expandWeekdaySpec("Mon-")).toThrow(Error);
+  expect(() => expandWeekdaySpec("X-Y")).toThrow(Error);
+  expect(() => expandWeekdaySpec("Mon-W")).toThrow(Error); // W not a weekday? Actually "W" alone not a token; but "Mon-W" would be malformed because "W" not a full name? The spec says unknown tokens; "W" is not a valid weekday name (must be Mon,Tue,Wed,Thu,Fri,Sat,Sun). So "Mon-W" should throw.
+});
+```

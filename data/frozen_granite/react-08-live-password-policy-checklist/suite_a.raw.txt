@@ -1,0 +1,84 @@
+- Rule indicator (`data-passed`) updates immediately for each rule when password changes.
+- `onValidChange` fires only when overall validity transitions between invalid and valid (no redundant calls on same-state keystrokes).
+- Overall validity correctly reflects all four rules (min 10 chars, uppercase, digit, symbol; whitespace not counted as symbol).
+- `onValidChange` does not fire for whitespace-only input changes when validity state does not change.
+
+```ts
+import { render, fireEvent, screen } from '@testing-library/react'
+import { PasswordPolicyMeter } from './PasswordPolicyMeter' // adjust path as needed
+
+test('rule indicator updates immediately on password change', () => {
+  const { container } = render(<PasswordPolicyMeter onValidChange={vi.fn()} />)
+  const pwdInput = container.querySelector('input')
+  fireEvent.change(pwdInput, { target: { value: 'a' } })
+  expect(screen.getByRole('checkbox', { name: 'At least 10 characters' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has uppercase letter' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has digit' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has symbol' }).getAttribute('data-passed')).toBe('false')
+})
+
+test('onValidChange fires only on validity transition', () => {
+  const onValidChange = vi.fn()
+  const { container } = render(<PasswordPolicyMeter onValidChange={onValidChange} />)
+  const pwdInput = container.querySelector('input')
+  
+  // Start invalid
+  fireEvent.change(pwdInput, { target: { value: 'a' } })
+  expect(onValidChange).not.toHaveBeenCalled()
+  
+  // Add chars to reach valid (10+ chars + all rules)
+  fireEvent.change(pwdInput, { target: { value: 'aB1!' } }) // still invalid (less than 10)
+  fireEvent.change(pwdInput, { target: { value: 'aB1!xxxxxxxxx' } }) // now 13 chars, has upper, digit, symbol
+  expect(onValidChange).toHaveBeenCalledTimes(1)
+  
+  // Add another char (still valid), should NOT fire again
+  fireEvent.change(pwdInput, { target: { value: 'aB1!xxxxxxxxxx' } })
+  expect(onValidChange).toHaveBeenCalledTimes(1)
+  
+  // Remove to go invalid, should fire again
+  fireEvent.change(pwdInput, { target: { value: 'aB1!xxxxxxx' } }) // 11 chars? actually 11? 'aB1!' + 7 x = 8? let's use precise: 'aB1!xxxxx' = 8? better: start from valid then remove symbol
+  // Re-render with valid input first
+  const { rerender } = render(<PasswordPolicyMeter onValidChange={onValidChange} />)
+  fireEvent.change(pwdInput, { target: { value: 'aB1!xxxxxxxxx' } }) // valid
+  expect(onValidChange).toHaveBeenCalledTimes(2) // first transition valid, second transition invalid? actually first call was valid transition, now invalid transition should call again
+  // Wait: after first valid transition we had 1 call. Now making invalid should trigger second call
+  fireEvent.change(pwdInput, { target: { value: 'aB1xxxxxxxxx' } }) // no symbol -> invalid
+  expect(onValidChange).toHaveBeenCalledTimes(2)
+})
+
+test('overall validity correctly reflects rules (min 10 chars, uppercase, digit, symbol)', () => {
+  const onValidChange = vi.fn()
+  const { container } = render(<PasswordPolicyMeter onValidChange={onValidChange} />)
+  const pwdInput = container.querySelector('input')
+  
+  // Less than 10 chars -> invalid
+  fireEvent.change(pwdInput, { target: { value: 'abc' } })
+  expect(screen.getByRole('checkbox', { name: 'At least 10 characters' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has uppercase letter' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has digit' }).getAttribute('data-passed')).toBe('false')
+  expect(screen.getByRole('checkbox', { name: 'Has symbol' }).getAttribute('data-passed')).toBe('false')
+  
+  // Add valid set: 10 chars with upper, digit, symbol
+  fireEvent.change(pwdInput, { target: { value: 'Abcdefghij1!' } })
+  expect(screen.getByRole('checkbox', { name: 'At least 10 characters' }).getAttribute('data-passed')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: 'Has uppercase letter' }).getAttribute('data-passed')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: 'Has digit' }).getAttribute('data-passed')).toBe('true')
+  expect(screen.getByRole('checkbox', { name: 'Has symbol' }).getAttribute('data-passed')).toBe('true')
+})
+
+test('whitespace does not count as symbol; onValidChange does not fire redundantly for whitespace changes when validity unchanged', () => {
+  const onValidChange = vi.fn()
+  const { container } = render(<PasswordPolicyMeter onValidChange={onValidChange} />)
+  const pwdInput = container.querySelector('input')
+  
+  // Start with valid password that includes symbol (not whitespace)
+  fireEvent.change(pwdInput, { target: { value: 'Ab1!xxxxxx' } }) // 9 chars? need 10: 'Ab1!xxxxxxxx' = 11? use 'Ab1!xxxxxxxx' = 10? 'A' 'b' '1' '!' + 7 x = 10? 'Ab1!' =4 +7x=11 -> 'Ab1!xxxxx' =9? let's use exact: 'Ab1!xxxxxx' = 4+6=10
+  fireEvent.change(pwdInput, { target: { value: 'Ab1!xxxxxx' } }) // 10 chars valid
+  expect(onValidChange).toHaveBeenCalledTimes(1) // first transition to valid
+  
+  // Append space (whitespace), should remain valid (symbol rule still true), no extra onValidChange
+  fireEvent.change(pwdInput, { target: { value: 'Ab1!xxxxxx ' } })
+  expect(onValidChange).toHaveBeenCalledTimes(1)
+  
+  // Prepend space, still valid, no extra call
+  fireEvent.change(pwdInput,

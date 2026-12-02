@@ -1,0 +1,53 @@
+{
+ "id": "ts-29-deterministic-token-bucket-rate",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: does not deduct tokens when insufficient and reports retryAfterMs rounded up; retryAfte",
+  "test failed: starts full at capacity; defaults cost to 1",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(2,35): error TS2306: File '",
+  "type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(6,18): error TS2554: Expect"
+ ],
+ "cand_tokens": [
+  667,
+  1010,
+  428,
+  751
+ ],
+ "gen_seconds": 61.8,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,53 @@
+{
+ "id": "react-18-undoable-delete-list-with-per-item",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(65,24): error TS18048: 'e",
+  "type error: .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(75,5): error TS2322: Type",
+  "type error: .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(139,9): error TS1005: ')'",
+  "type error: .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(58,7): error TS2552: Cann"
+ ],
+ "cand_tokens": [
+  989,
+  1485,
+  1064,
+  1432
+ ],
+ "gen_seconds": 101.4,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

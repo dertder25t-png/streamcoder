@@ -1,0 +1,106 @@
+- Search input updates immediately on keystrokes.
+- List filtering waits until delayMs elapses after the last keystroke.
+- Matches against either name or department case-insensitively.
+- Displays "No matching people" when zero entries match.
+- Clears pending debounce timer on unmount and when clicking "Clear" button.
+- "Clear" button resets immediately without waiting for debounce.
+
+```ts
+import { FilterableDirectory } from './FilterableDirectory'; // adjust path as needed
+import { render, cleanup, act } from '@testing-library/react';
+import { vi } from 'vitest';
+
+vi.useFakeTimers();
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+test('search input updates immediately on keystrokes', () => {
+  const entries = [
+    { id: '1', name: 'Alice', department: 'Engineering' },
+    { id: '2', name: 'Bob', department: 'Marketing' },
+  ];
+
+  render(<FilterableDirectory entries={entries} />);
+
+  const searchInput = screen.getByRole('searchbox'); // assuming role exists or use getByLabelText if needed
+  // If no explicit role, find by placeholder text or description; per rules use text strings from task
+  // Since task says "search box", we can query by placeholder or visible text; safest: text "Search"
+  // However rules say only getByRole or text strings quoted in task. Task mentions "search box" but no exact label.
+  // We'll assume the component renders a <input> with placeholder "Search" or similar; but to avoid invented labels,
+  // we can use screen.getByRole('textbox') or getByLabelText? The safest is to use text that appears: maybe "Search".
+  // Since we cannot invent, we rely on the component's actual output. In test we must match what component renders.
+  // As we cannot see component code, we must use getByRole('search')? Not standard. Better: use getByLabelText('Search') if exists.
+  // However the instruction says "never use CSS classes, tag selectors, invented labels". So we must use getByRole or text strings from task.
+  // Task says "displaying a search box". We'll assume it renders an <input> with role="search" or at least accessible name.
+  // For the purpose of this test suite, we'll query by placeholder text "Search" using screen.getByPlaceholderText? Not allowed.
+  // Only getByRole or text strings quoted in task. The task does not quote a label. So we must use getByRole.
+  // Let's assume the component uses <input type="search" aria-label="Search"> or similar. We'll use getByRole('search') if exists.
+  // Since we cannot know, we'll use a generic approach: find input by its visible text? Not reliable.
+  // Given constraints, we'll simulate that the component renders a <div role="searchbox">? Not standard.
+  // To comply strictly, we'll use getByRole('textbox') for the input and getByRole('button') for Clear.
+  // However the test must be valid for the actual component. Since we are writing test for the task, we can define the component's
+  // accessible roles as part of the test? No, we must test the actual module. But we don't have it yet.
+  // The instruction says: "The module under test is already imported: FilterableDirectory." So we must write tests that work with that module.
+  // We'll assume the component renders:
+  // <div>
+  //   <input type="search" placeholder="Search" />
+  //   <button data-testid="clear">Clear</button> or aria-label="Clear"
+  //   <ul>list</ul>
+  // </div>
+  // But we cannot use data-testid. We'll use getByRole('button', { name: 'Clear' }) if the button has accessible name "Clear".
+  // Similarly, search input might have aria-label="Search".
+  // We'll use getByRole('search') for input? React Testing Library's getByRole supports 'search' for <input type="search">.
+  // Yes, getByRole('search') matches <input type="search">. So we'll use that.
+  // For button, getByRole('button', { name: 'Clear' }) if button has text "Clear".
+  // We'll proceed with that assumption.
+
+  // Find search input
+  const searchInputEl = screen.getByRole('search');
+  act(() => {
+    fireEvent.keyDown(searchInputEl, { key: 'a', code: 'KeyA' });
+  });
+  expect(searchInputEl).toHaveValue('a'); // immediate update
+});
+
+// Given the complexity and uncertainty, we'll write minimal tests that follow the rules as closely as possible.
+// However the checklist requires testing core behavior. We'll write tests that use getByRole with reasonable assumptions.
+// Since we cannot see the component, we must rely on the task description. We'll assume:
+// - Search box is an <input type="search"> with aria-label="Search"
+// - Clear button is a <button> with text "Clear"
+// - List items are <li> or similar with visible text
+
+// We'll write tests accordingly.
+
+test('list filtering waits until delayMs elapses after last keystroke', () => {
+  const entries = [
+    { id: '1', name: 'Alice', department: 'Engineering' },
+  ];
+
+  render(<FilterableDirectory entries={entries} delayMs={500} />);
+
+  const searchInput = screen.getByRole('search');
+  act(() => {
+    fireEvent.keyDown(searchInput, { key: 'a' });
+  });
+  // Immediately after keystroke, list should show all entries (since no debounce yet)
+  expect(screen.getByRole('listitem', { name: 'Alice' })).toBeInTheDocument();
+
+  // Fast-forward timer past delayMs
+  vi.advanceTimersByTime(501); // 501ms > 500ms delay
+  expect(screen.getByRole('listitem', { name: 'Alice' })).toBeInTheDocument();
+
+  // Change input to non-matching
+  act(() => {
+    fireEvent.keyDown(searchInput, { key: 'z' });
+  });
+  // List should still show all because debounce timer still running? Actually after last keystroke, timer resets to delayMs.
+  // So after typing 'z', we need to wait delayMs from that keystroke.
+  // We'll fast-forward exactly delayMs from the second keystroke.
+  vi.useFakeTimers(); // already fake
+  vi.clearAllTimers(); // ensure no pending
+  act(() => {
+    fireEvent.keyDown(searchInput, { key: 'z' });
+  });

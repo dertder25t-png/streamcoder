@@ -1,0 +1,113 @@
+- Fires handler on mousedown outside referenced element.
+- Does not fire handler on mousedown inside referenced element.
+- Fires handler on touchstart outside referenced element.
+- Does not fire handler on touchstart inside referenced element.
+- Cleans up event listeners on unmount (no memory leak).
+
+```tsx
+// test suite for useClickOutside
+import { renderHook, act } from '@testing-library/react';
+import { useClickOutside } from './useClickOutside'; // adjust import path as needed
+
+test('fires handler on mousedown outside referenced element', () => {
+  const handler = vi.fn();
+  const { result } = renderHook(() => useClickOutside(undefined, handler));
+
+  // create a container with a child element
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const child = document.createElement('div');
+  container.appendChild(child);
+
+  // trigger mousedown outside child
+  const outsideEl = document.createElement('div');
+  container.appendChild(outsideEl);
+  fireEvent.mousedown(outsideEl);
+
+  expect(handler).toHaveBeenCalledTimes(1);
+
+  cleanup();
+});
+
+test('does not fire handler on mousedown inside referenced element', () => {
+  const handler = vi.fn();
+  const ref = { current: null };
+  const { result } = renderHook(() => useClickOutside(ref, handler));
+
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const child = document.createElement('div');
+  container.appendChild(child);
+  ref.current = child;
+
+  // trigger mousedown inside child
+  fireEvent.mousedown(child);
+
+  expect(handler).not.toHaveBeenCalled();
+
+  cleanup();
+});
+
+test('fires handler on touchstart outside referenced element', () => {
+  const handler = vi.fn();
+  const { result } = renderHook(() => useClickOutside(undefined, handler));
+
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const child = document.createElement('div');
+  container.appendChild(child);
+  const outsideEl = document.createElement('div');
+  container.appendChild(outsideEl);
+
+  fireEvent.touchstart(outsideEl);
+
+  expect(handler).toHaveBeenCalledTimes(1);
+
+  cleanup();
+});
+
+test('does not fire handler on touchstart inside referenced element', () => {
+  const handler = vi.fn();
+  const ref = { current: null };
+  const { result } = renderHook(() => useClickOutside(ref, handler));
+
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const child = document.createElement('div');
+  container.appendChild(child);
+  ref.current = child;
+
+  fireEvent.touchstart(child);
+
+  expect(handler).not.toHaveBeenCalled();
+
+  cleanup();
+});
+
+test('cleans up event listeners on unmount', () => {
+  const handler = vi.fn();
+  const ref = { current: null };
+  const { result, unmount } = renderHook(() => useClickOutside(ref, handler));
+
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  const child = document.createElement('div');
+  container.appendChild(child);
+  ref.current = child;
+  const outsideEl = document.createElement('div');
+  container.appendChild(outsideEl);
+
+  // trigger outside click before unmount
+  fireEvent.mousedown(outsideEl);
+  expect(handler).toHaveBeenCalledTimes(1);
+
+  // unmount hook
+  unmount();
+
+  // trigger outside click after unmount; handler should not be called
+  fireEvent.mousedown(outsideEl);
+  expect(handler).toHaveBeenCalledTimes(1); // only the first call
+
+  cleanup();
+});
+```

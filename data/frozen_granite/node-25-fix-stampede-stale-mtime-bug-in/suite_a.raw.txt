@@ -1,0 +1,125 @@
+- Concurrent reads for an uncached file coalesce into a single disk read while returning fresh copies or immutable buffers.
+- Automatically reloads from disk when a cached file's mtimeMs or byte size changes.
+- Evicts least-recently-used entries so total cached byte weight never exceeds maxBytes (files larger than maxBytes bypass caching instead of evicting everything endlessly).
+- The cache does not re-read the same file concurrently on cold misses (i.e., only one read request triggers a disk read for that file).
+
+```ts
+import { promises as fsp } from "node:fs";
+import { join } from "node:path";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { createFileCache } from "./fileCache"; // adjust import as needed
+
+async function runTest(testFn: () => Promise<void>) {
+  try {
+    await testFn();
+    console.log("PASS");
+  } catch (e) {
+    console.error("FAIL:", e);
+  }
+}
+
+test("concurrent reads coalesce into a single disk read", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const file = join(dir, "test.txt");
+  await fsp.writeFile(file, "hello world");
+
+  const cache = createFileCache({ maxBytes: 1000, readFile: () => fsp.readFile(file) });
+
+  // Start two concurrent reads for the same uncached file
+  const p1 = cache.read(file);
+  const p2 = cache.read(file);
+
+  const [r1, r2] = await Promise.all([p1, p2]);
+
+  // Both should return the same content but independent buffers
+  expect(r1).toEqual(Buffer.from("hello world"));
+  expect(r2).toEqual(Buffer.from("hello world"));
+  expect(r1).not.toBe(r2); // fresh copies
+
+  // Cleanup
+  await fsp.unlink(file);
+  await fsp.rm(dir, { recursive: true, force: true });
+});
+
+test("cache reloads when file mtime changes", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const file = join(dir, "test.txt");
+  await fsp.writeFile(file, "v1");
+
+  const cache = createFileCache({ maxBytes: 1000, readFile: () => fsp.readFile(file) });
+
+  // First read caches the file
+  const buf1 = await cache.read(file);
+  expect(buf1).toEqual(Buffer.from("v1"));
+
+  // Write a new version
+  await fsp.writeFile(file, "v2");
+
+  // Second read should get the updated content
+  const buf2 = await cache.read(file);
+  expect(buf2).toEqual(Buffer.from("v2"));
+
+  // Cleanup
+  await fsp.unlink(file);
+  await fsp.rm(dir, { recursive: true, force: true });
+});
+
+test("cache evicts least recently used when exceeding maxBytes", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const file1 = join(dir, "small.txt");
+  const file2 = join(dir, "large.txt");
+
+  await fsp.writeFile(file1, "small"); // 5 bytes
+  await fsp.writeFile(file2, "x".repeat(800)); // 800 bytes, total 805 < 1000? Let's use maxBytes = 700
+
+  const cache = createFileCache({ maxBytes: 700, readFile: () => fsp.readFile(file) });
+
+  // Read file1 (LRU = file1)
+  await cache.read(file1);
+  // Read file2 (LRU = file1, file2)
+  await cache.read(file2);
+
+  // Now total cached size = 5 + 800 = 805 > 700, so file1 should be evicted on next read of file1
+  // Read file1 again; it should be evicted and reloaded
+  const buf1 = await cache.read(file1);
+  expect(buf1).toEqual(Buffer.from("small"));
+
+  // Ensure file2 is still cached (more recent)
+  const buf2 = await cache.read(file2);
+  expect(buf2).toEqual(Buffer.from("x".repeat(800)));
+
+  // Cleanup
+  await fsp.unlink(file1);
+  await fsp.unlink(file2);
+  await fsp.rm(dir, { recursive: true, force: true });
+});
+
+test("files larger than maxBytes bypass caching", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const file = join(dir, "huge.txt");
+  await fsp.writeFile(file, "x".repeat(1500)); // 1500 bytes, maxBytes = 1000
+
+  const cache = createFileCache({ maxBytes: 1000, readFile: () => fsp.readFile(file) });
+
+  // Reading the huge file should NOT cache it (since > maxBytes)
+  // We can check by ensuring that if we read it twice, the second read still does a disk read
+  // (i.e., no cache hit), but the implementation may still cache it? Requirement: "bypass caching"
+  // The spec says: "files larger than maxBytes bypass caching instead of evicting everything endlessly"
+  // So we expect that the file is not stored in the cache map at all.
+
+  const buf1 = await cache.read(file);
+  expect(buf1).toEqual(Buffer.from("x".repeat(1500)));
+
+  // Modify file slightly
+  await fsp.writeFile(file, "x".repeat(1500) + "a");
+
+  // Read again; should get new content and not hit cache (since not cached)
+  const buf2 = await cache.read(file);
+  expect(buf2).toEqual(Buffer.from("x".repeat(1500) + "a"));
+
+  // Cleanup
+  await fsp.unlink(file);
+  await fsp.rm(dir, { recursive: true, force: true });
+});
+```

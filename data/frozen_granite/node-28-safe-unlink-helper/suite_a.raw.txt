@@ -1,0 +1,50 @@
+- Test deletes existing file and returns `true`.
+- Test returns `false` when file does not exist (ENOENT).
+- Test handles file in a temporary directory created per test.
+- Test does not throw on non-existent file; only returns `false`.
+
+```ts
+import { removeFileSafe } from './removeFileSafe'; // adjust path as needed
+import { fs } from 'fs';
+import { path } from 'path';
+import { os } from 'os';
+import { expect } from '@vitest/assert';
+
+test('deletes existing file and returns true', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'st-'));
+  const filePath = path.join(dir, 'test.txt');
+  await fs.promises.writeFile(filePath, 'hello', 'utf8');
+  const result = await removeFileSafe(filePath);
+  expect(result).toBe(true);
+  await fs.promises.unlink(dir); // clean up
+});
+
+test('returns false when file does not exist', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'st-'));
+  const filePath = path.join(dir, 'missing.txt');
+  const result = await removeFileSafe(filePath);
+  expect(result).toBe(false);
+  await fs.promises.unlink(dir);
+});
+
+test('deletes file in temporary directory and returns true', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'st-'));
+  const filePath = path.join(dir, 'file.log');
+  await fs.promises.writeFile(filePath, 'data', 'utf8');
+  const result = await removeFileSafe(filePath);
+  expect(result).toBe(true);
+  await fs.promises.unlink(dir);
+});
+
+test('does not throw on non-existent file; returns false', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'st-'));
+  const filePath = path.join(dir, 'absent.json');
+  try {
+    const result = await removeFileSafe(filePath);
+    expect(result).toBe(false);
+  } catch (err) {
+    fail(`Unexpected error: ${err}`);
+  }
+  await fs.promises.unlink(dir);
+});
+```

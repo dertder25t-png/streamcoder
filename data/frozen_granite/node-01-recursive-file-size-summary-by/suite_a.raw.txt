@@ -1,0 +1,97 @@
+- Empty directory resolves to `{}`.
+- Nested subdirectories aggregate with normalized lowercase extension keys (e.g., `.TS` and `.ts` merge under `.ts`).
+- Extensionless files and dotfiles group under `(no-ext)`.
+- Symbolic links to files or directories are skipped (not counted or followed).
+- File sizes are summed correctly in bytes.
+
+```ts
+import { summarizeByExtension } from './summarizeByExtension'; // adjust path as needed
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
+import * as os from 'node:os';
+import { expect } from 'vitest';
+
+test("empty directory resolves to {}", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({});
+  await fs.promises.unlink(dir);
+});
+
+test("nested subdirectories aggregate with lowercase extension keys", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  // create file a.TS (uppercase extension)
+  await fs.promises.writeFile(path.join(dir, "a.TS"), "content1");
+  // create file b.ts (lowercase extension)
+  await fs.promises.writeFile(path.join(dir, "b.ts"), "content2");
+  // create subdirectory
+  const sub = path.join(dir, "sub");
+  await fs.promises.mkdir(sub);
+  // create file c.TS in sub
+  await fs.promises.writeFile(path.join(sub, "c.TS"), "content3");
+  // create file d.txt
+  await fs.promises.writeFile(path.join(dir, "d.txt"), "content4");
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({
+    ".ts": { count: 2, bytes: Buffer.byteLength("content1\n") + Buffer.byteLength("content2\n") + Buffer.byteLength("content3\n") },
+    ".txt": { count: 1, bytes: Buffer.byteLength("content4\n") }
+  });
+  await fs.promises.unlink(dir);
+});
+
+test("extensionless files and dotfiles group under '(no-ext)'", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  // extensionless file
+  await fs.promises.writeFile(path.join(dir, "noext"), "content");
+  // dotfile
+  await fs.promises.writeFile(path.join(dir, ".hidden"), "hidden content");
+  // regular file with extension
+  await fs.promises.writeFile(path.join(dir, "file.py"), "py content");
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({
+    "(no-ext)": { count: 2, bytes: Buffer.byteLength("content\n") + Buffer.byteLength("hidden content\n") },
+    ".py": { count: 1, bytes: Buffer.byteLength("py content\n") }
+  });
+  await fs.promises.unlink(dir);
+});
+
+test("symbolic links to files are skipped", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  // create original file
+  await fs.promises.writeFile(path.join(dir, "original.txt"), "original");
+  // create symlink to original file (file symlink)
+  const linkFile = path.join(dir, "link_to_file.txt");
+  await fs.promises.symlink("original.txt", linkFile, dir);
+  // create symlink to a directory (directory symlink)
+  const linkDir = path.join(dir, "link_dir");
+  await fs.promises.mkdir(linkDir);
+  const linkDirTarget = path.join(dir, "target_dir");
+  await fs.promises.mkdir(linkDirTarget);
+  await fs.promises.writeFile(path.join(linkDirTarget, "inside.py"), "inside");
+  await fs.promises.symlink(linkDirTarget, linkDir);
+  // also create a regular file in link_dir target to ensure symlink dir is not followed
+  // now summarize
+  const result = await summarizeByExtension(dir);
+  // only original.txt and inside.py should be counted? No: symlink dir is skipped entirely, so files inside symlink dir are NOT counted
+  // because we skip following symlinks, the symlink dir itself is not traversed, so inside.py is NOT included
+  // only original.txt and link_to_file.txt? No: link_to_file.txt is a symlink to a file, should be skipped (not counted)
+  // thus only original.txt and .py from target_dir? No, target_dir is not visited because linkDir is a symlink and we skip following it
+  // So only original.txt should be counted (and maybe .py if we follow? No, we skip symlinks entirely)
+  // According to requirement: symbolic links to files or directories are skipped rather than counted or followed.
+  // Therefore link_to_file.txt (symlink file) is skipped (not counted), and link_dir (symlink dir) is skipped (not traversed), so inside.py is not counted.
+  // Thus result should have only original.txt
+  expect(result).toEqual({
+    ".txt": { count: 1, bytes: Buffer.byteLength("original\n") }
+  });
+  await fs.promises.unlink(dir);
+});
+
+test("file sizes are summed correctly", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  // create two .js files with known content
+  await fs.promises.writeFile(path.join(dir, "file1.js"), "console.log(1);");
+  await fs.promises.writeFile(path.join(dir, "file2.js"), "console.log(2);");
+  // create a file with no extension
+  await fs.promises.writeFile(path.join(dir, "noext"), "x");
+  const result = await summarizeByExtension(dir);
+  const jsBytes = Buffer.byteLength

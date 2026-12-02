@@ -1,0 +1,59 @@
+- values contains all unwrapped ok: true payloads in original order and errors contains all ok: false errors in original order.
+- Falsy payloads (0, "", false, null) are preserved in both arrays.
+- TypeScript narrows values to T[] and errors to E[] with zero type assertions at the call site.
+- partitionResults returns { values: T[]; errors: E[] } with correct structure.
+
+```ts
+import { partitionResults } from './your-module'; // adjust import path as needed
+
+test('values contains all ok payloads in original order', () => {
+  const results: Result<number, string>[] = [
+    { ok: true, value: 1 },
+    { ok: false, error: 'err1' },
+    { ok: true, value: 2 },
+    { ok: true, value: 3 },
+  ];
+  const { values, errors } = partitionResults(results);
+  expect(values).toEqual([1, 2, 3]);
+  expect(errors).toEqual(['err1']);
+});
+
+test('errors contains all false errors in original order', () => {
+  const results: Result<number, string>[] = [
+    { ok: false, error: 'err1' },
+    { ok: true, value: 1 },
+    { ok: false, error: 'err2' },
+    { ok: false, error: 'err3' },
+  ];
+  const { values, errors } = partitionResults(results);
+  expect(values).toEqual([1]);
+  expect(errors).toEqual(['err1', 'err2', 'err3']);
+});
+
+test('preserves falsy payloads (0, "", false, null)', () => {
+  const results: Result<unknown, string>[] = [
+    { ok: true, value: 0 },
+    { ok: true, value: '' },
+    { ok: true, value: false },
+    { ok: true, value: null },
+    { ok: false, error: 'err1' },
+    { ok: true, value: 42 },
+  ];
+  const { values, errors } = partitionResults(results);
+  expect(values).toEqual([0, '', false, null, 42]);
+  expect(errors).toEqual(['err1']);
+});
+
+test('TypeScript narrows values to T[] and errors to E[] without assertions', () => {
+  type Num = number;
+  type Err = string;
+  const results: Result<Num, Err>[] = [
+    { ok: true, value: 1 },
+    { ok: false, error: 'bad' },
+  ];
+  const { values, errors } = partitionResults(results);
+  // The following assertions should compile without `as` or `asserts`
+  expect(values).toEqual([1]); // values inferred as Num[]
+  expect(errors).toEqual(['bad']); // errors inferred as Err[]
+});
+```

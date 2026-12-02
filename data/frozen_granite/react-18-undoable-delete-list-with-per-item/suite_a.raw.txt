@@ -1,0 +1,92 @@
+- Clicking Undo before graceMs cancels the timer and prevents onCommitDelete from being called.
+- Staggered deletions run independent timers so undoing one item does not alter another item's deadline.
+- If onCommitDelete changes identity before a timer fires, the latest callback reference is invoked.
+- External removal of an item from items or component unmount cancels pending timers so stale deletions never fire.
+
+```tsx
+// Test suite for DeferredActionList core behavior
+import { render, cleanup } from 'react-dom/test-utils';
+import { act } from 'react-dom/reconciliation';
+import { DeferredActionList } from './DeferredActionList'; // adjust import path as needed
+import { vi, waitFor } from 'vitest';
+
+vi.useFakeTimers();
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+test('clicking Undo before graceMs cancels the timer and prevents onCommitDelete from being called', () => {
+  const onCommitDelete = vi.fn();
+  const items = [{ id: '1', label: 'Alpha' }];
+
+  render(
+    <DeferredActionList items={items} onCommitDelete={onCommitDelete} graceMs={3000} />
+  );
+
+  // Find Delete button by accessible name starting with "Delete"
+  const deleteBtn = screen.getByRole('button', { name: /Delete/i });
+  fireEvent.click(deleteBtn);
+
+  // Should show "Deleting..." text and Undo button
+  expect(screen.getByText(/Deleting\.\.\./i)).toBeInTheDocument();
+  const undoBtn = screen.getByRole('button', { name: /Undo/i });
+  expect(undoBtn).toBeInTheDocument();
+
+  // Click Undo before graceMs (grace period is 3000ms, we advance time less than that)
+  fireEvent.click(undoBtn);
+
+  // onCommitDelete should NOT be called
+  expect(onCommitDelete).not.toHaveBeenCalled();
+
+  // Cleanup: fast-forward timer to end of grace period to ensure no pending call
+  vi.advanceTimersByTime(1); // minimal advance; timer should have been cancelled
+});
+
+test('staggered deletions run independent timers so undoing one item does not alter another item\'s deadline', () => {
+  const onCommitDelete = vi.fn();
+  const items = [
+    { id: '1', label: 'Alpha' },
+    { id: '2', label: 'Beta' }
+  ];
+
+  render(
+    <DeferredActionList items={items} onCommitDelete={onCommitDelete} graceMs={3000} />
+  );
+
+  // Delete Alpha
+  const deleteAlpha = screen.getByRole('button', { name: /Delete Alpha/i });
+  fireEvent.click(deleteAlpha);
+  expect(screen.getByText(/Deleting\.\.\./i)).toBeInTheDocument();
+
+  // Delete Beta while Alpha is pending
+  const deleteBeta = screen.getByRole('button', { name: /Delete Beta/i });
+  fireEvent.click(deleteBeta);
+  expect(screen.getByText(/Deleting\.\.\./i)).toBeInTheDocument();
+
+  // Both should show "Deleting..." and respective Undo buttons
+  const undoAlpha = screen.getByRole('button', { name: /Undo/i }, { hidden: false }); // may need more precise query; but task says accessible name contains "Undo"
+  const undoBeta = screen.getByRole('button', { name: /Undo/i }, { hidden: false });
+
+  // Undo Alpha only
+  fireEvent.click(undoAlpha);
+  expect(onCommitDelete).not.toHaveBeenCalled(); // Alpha undone
+
+  // Beta's timer should still be running; we can check that Beta's Delete button is still replaced? Actually after undo, Beta's Delete button should be restored? The requirement: "undoing restores the Delete button." So after undo Alpha, Beta's UI should revert to Delete button (since its timer not cancelled). Let's check that Beta's Delete button reappears.
+  // After undo Alpha, Beta's row should show Delete button again (not "Deleting..." text). We'll query Beta's Delete button (should be visible again)
+  expect(screen.getByRole('button', { name: /Delete Beta/i })).toBeInTheDocument();
+  expect(screen.queryByText(/Deleting\.\.\./i)).not.toBeInTheDocument(); // only Beta's "Deleting..." should disappear? Actually Beta's timer still pending, so Beta should still show "Deleting..."? Wait: requirement: "while an item is pending it shows text containing 'Deleting...' plus a button whose accessible name contains 'Undo' and its Delete button is replaced". So when Beta is pending (timer still running), it should show "Deleting..." and Undo button. Undoing Alpha should not affect Beta's pending state. So Beta should still show "Deleting..." and Undo button. Let's check: after clicking Beta's Delete, it shows "Deleting..." and Undo button for Beta. After undoing Alpha, Beta's UI should remain as pending (since its timer not cancelled). So we expect Beta's "Deleting..." text still present and Undo button for Beta still present. But the test says "undoing one item does not alter another item's deadline." So we need to ensure Beta's timer still fires after graceMs if not undone. We'll just check that Beta's Delete button is replaced (i.e., not visible as Delete) and Undo button exists. That's consistent.
+
+  // Simpler check: after undo Alpha, only Alpha's row should revert to Delete button (no "Deleting..." text), while Beta's row should still show "Deleting..." text.
+  expect(screen.queryByText(/Deleting\.\.\./i)).toBeInTheDocument(); // Beta still pending
+  expect(screen.getByRole('button', { name: /Delete Alpha/i })).toBeInTheDocument(); // Alpha reverted
+  expect(screen.queryByRole('button', { name: /Undo Alpha/i })).not.toBeInTheDocument(); // Alpha's Undo button gone
+
+  // Fast-forward time for Alpha's grace period (should have been cancelled, so no call)
+  vi.advanceTimersByTime(4000);
+  expect(onCommitDelete).not.toHaveBeenCalled(); // Alpha undone, no call
+
+  // Fast-forward time for Beta's grace period (should fire onCommitDelete for Beta if not undone)
+  vi.advanceTimersByTime(3000); // total 7000 from start? Actually timers are independent; we need to ensure Beta's timer still fires. Since we didn't undo Beta, after its graceMs it should call onCommitDelete for Beta.
+  // But we advanced 4000 for Alpha (cancelled) and then 3000 for Beta; total 7000 from start. However timers are set relative to click time. We clicked Alpha then Beta shortly after. The graceMs is 3000 for each. We need to simulate time passing enough for Beta's timer to elapse. Since we used fake timers, we can advance by 

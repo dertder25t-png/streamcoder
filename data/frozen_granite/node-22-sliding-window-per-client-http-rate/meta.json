@@ -1,0 +1,53 @@
+{
+ "id": "node-22-sliding-window-per-client-http-rate",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(87,47): error TS2448: Bloc",
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(1,24): error TS2305: Modul",
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(21,32): error TS7006: Para",
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.test.ts(2,35): error TS2306: "
+ ],
+ "cand_tokens": [
+  1224,
+  1433,
+  688,
+  5
+ ],
+ "gen_seconds": 67.3,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

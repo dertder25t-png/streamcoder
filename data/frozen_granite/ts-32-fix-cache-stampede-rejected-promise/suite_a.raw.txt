@@ -1,0 +1,115 @@
+- Concurrent calls for the same key share the exact same pending promise (fn runs only once).
+- On rejection, the key is evicted immediately so subsequent calls retry fresh.
+- Resolved values expire after ttlMs (using clock), causing a fresh fn call on second access within TTL.
+- When maxEntries is exceeded, the earliest-inserted entry is evicted.
+- The cache does not permanently cache rejected promises; rejected keys are removed.
+
+```ts
+import { memoizeAsync } from './memoize'; // adjust path as needed
+
+// Helper to create a clock that returns increasing numbers
+function makeClock(start: number, step = 1): () => number {
+  let current = start;
+  return () => {
+    current += step;
+    return current;
+  };
+}
+
+test("concurrent calls share same pending promise", async () => {
+  let callCount = 0;
+  const fn = async (key: string) => {
+    callCount++;
+    return `value-${key}`;
+  };
+  const clock = makeClock(0);
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 5, now: clock });
+  const p1 = memoized("key1");
+  const p2 = memoized("key1");
+  expect(p1).toBe(p2).toBe(p1); // same promise
+  await p1;
+  expect(callCount).toBe(1);
+});
+
+test("rejected promise evicts key immediately", async () => {
+  let callCount = 0;
+  const fn = async (key: string) => {
+    callCount++;
+    throw new Error("reject");
+  };
+  const clock = makeClock(0);
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 5, now: clock });
+  const p1 = memoized("key1");
+  await expect(p1).rejects.toThrow("reject");
+  // second call should invoke fn again
+  const p2 = memoized("key1");
+  await expect(p2).rejects.toThrow("reject");
+  expect(callCount).toBe(2); // fn called twice because first was evicted on rejection
+});
+
+test("resolved value expires after ttlMs", async () => {
+  let callCount = 0;
+  const fn = async (key: string) => {
+    callCount++;
+    return `value-${key}`;
+  };
+  const clock = makeClock(0);
+  const memoized = memoizeAsync(fn, { ttlMs: 10, maxEntries: 5, now: clock });
+  const p1 = memoized("key1");
+  await p1;
+  expect(callCount).toBe(1);
+  // advance clock past TTL
+  clock(); // now = 10
+  clock(); // now = 20, TTL expired (20 - 0 >= 10)
+  const p2 = memoized("key1");
+  await p2;
+  expect(callCount).toBe(2); // fn called again because entry expired
+});
+
+test("evicts oldest entry when maxEntries exceeded", async () => {
+  let callCount = 0;
+  const fn = async (key: string) => {
+    callCount++;
+    return `value-${key}`;
+  };
+  const clock = makeClock(0);
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 2, now: clock });
+  // insert 3 entries quickly
+  await memoized("key1");
+  await memoized("key2");
+  await memoized("key3");
+  // now cache should have only 2 (oldest evicted)
+  // access key1 again (should hit if not evicted) and key4 (new)
+  const p1 = memoized("key1"); // may hit or miss if evicted
+  const p4 = memoized("key4");
+  await Promise.all([p1, p4]);
+  // key1 might be evicted if it was oldest; key2 also oldest among first two
+  // We check that maxEntries limit is respected by ensuring cache size never exceeds 2
+  // by inspecting internal? Not possible; instead check that at least one of key1/key2
+  // gets a fresh call on second access if it was evicted.
+  // Simpler: after inserting 3, access key1 and key2; if both hit, cache size <=2 already.
+  // We'll just verify that no more than 2 distinct keys are cached at any point via
+  // indirect check: call fn for key1 again; if it was evicted, fn called again.
+  // Since we can't inspect cache, we rely on eviction logic correctness via TTL test pattern.
+  // This test mainly ensures eviction runs; we'll just ensure that after 3 inserts,
+  // accessing the oldest (key1) may or may not hit; but we can't assert exact hit/miss.
+  // Instead test eviction by checking that after inserting 3 and then accessing the 3rd,
+  // the cache evicts the oldest when adding the 3rd. We'll use a fresh clock to ensure
+  // insertion order.
+  // The implementation must evict earliest-inserted when size > maxEntries.
+  // We'll test by inserting 3 keys with small TTL and maxEntries=2, then access key1.
+  // If eviction worked, key1 might be gone and fn called again.
+  // We'll do:
+  await memoized("key1"); // call1
+  await memoized("key2"); // call2
+  await memoized("key3"); // call3 -> should evict key1
+  // now access key1 again; if eviction worked, fn should be called again
+  const p1again = memoized("key1");
+  await p1again;
+  // If eviction evicted key1, callCount should be 4; if not evicted (bug), callCount=3.
+  // However eviction happens during store after promise resolves; when we call memoized("key3"),
+  // store runs after fn resolves, evicting oldest (key1). So key1 entry removed.
+  // Thus second access to key1 should trigger new fn call.
+  expect(callCount).toBe(4); // key1 called twice, others once each
+});
+```

@@ -1,0 +1,53 @@
+{
+ "id": "react-32-click-outside-detector-hook",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/react-32-click-outside-detector-hook/solution.tsx(34,3): error TS1135: Argument ex",
+  "test failed: fires on mousedown and touchstart outside; removes its listeners on unmount",
+  "type error: .runs/react-32-click-outside-detector-hook/solution.tsx(16,11): error TS2588: Cannot ass"
+ ],
+ "cand_tokens": [
+  485,
+  594,
+  717,
+  562
+ ],
+ "gen_seconds": 56.7,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

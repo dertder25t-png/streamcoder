@@ -101,3 +101,29 @@ Wall-clock minutes from my own timestamps (approximate; "cap" = the plan's time 
 | 7 Granite | 150 | in progress (baseline alone ~95) | Granite 8B plain run is ~55 s/task (4x the 7B's 12-15 s) | ~4 min: first launch used the system Python without `joblib`*, watchdog counting bug* (fixed); the real cost is Granite being slow, so only a 30-task freeze fits |
 Totals so far: ~170 min of that is real GPU/LLM runs (step 1 ~45, step 5 ~27, step 6 ~8, step 7 ~95), ~65 min is CPU harness measurement (step 3), ~45 min is mistakes/idle listed above, the rest is analysis and writing.
 No watchdog alerts all night: no OOM, no llama-server death, no 10-minute stall, VRAM peak 10.5 GB (Granite), 6.3-7.2 GB (Qwen 7B).
+
+## Step 7: Granite 4.2 8B probe, baseline, 30-task freeze (done; baseline is on the stat sheet, the rest is diagnostic)
+**Server/mode switching:** `--jinja -np 4 -c 32768`, modes via `chat_template_kwargs` through `config.yaml` (`granite` = enable_thinking false; `granite-low` = enable_thinking true + low_effort). Caps: non-thinking 1536 (tdd-fast cap, under the 2048 limit), low_effort **3072** (config changed from 4096). `granite-think` skipped on purpose.
+**5-task probe (ts-04, ts-10, react-02, react-08, node-02), temp 1.0 / top_p 0.95:**
+| mode | reasoning present | reasoning tokens median / max | answer tokens median | code extracted | capped | `<think>` leaked |
+|---|---|---|---|---|---|---|
+| non-thinking | 0/5 | 0 / 0 | 642 | 5/5 | 0 | no |
+| low_effort | 5/5 | 28 / 337 | 568 | 5/5 | 0 | no |
+Mode switching works in this build. Verdict: GO.
+**Labeled plain non-thinking baseline (stats row "granite-4.2-8b non-thinking plain (baseline)", temp 0, 100 tasks):** **23%** (TS 9/35, React 7/35, Node 7/30; easy 19/60, hard 4/40) at **58.6 s/task** (7B plain 20% at 8.4 s; 14B plain 43% at 15.2 s). Failures: type-error 47, test-fail 30 (Granite writes many strict-TS errors). Gap closed vs 14B: (23-20)/(43-20) = 13%, at ~4x the 14B's time: far over the latency budget. Caveat: graded with TS 7 (the TS 7 parity check covered Qwen candidates only).
+**Freeze (data/frozen_granite, 30 stratified tasks: 10 per topic, evenly spaced by id; 2 non-thinking + 2 low_effort candidates at temp 1.0 seeds 1,2; 1 Granite self-test suite `a`, no drivers):** full 100 was impossible (freeze ~77 s/task plus a 105 min baseline), so this is the plan's stratified-30 fallback. Frozen in ~40 min, 0 request errors.
+| | non-thinking (2 cands/task) | low_effort (2 cands/task) |
+|---|---|---|
+| single-candidate hidden pass | 7/60 (12%) | 9/60 (15%) |
+| oracle (either of 2) | 5/30 | 7/30 |
+| completion tokens median / p95 / max | 765 / 1536 / 1536 (cap) | 754 / 1822 / 2816 |
+| candidates that hit the cap | 9 across both modes (of 120) | |
+Granite oracle (all 4) = 9/30. **Union oracle with Qwen 7B k=4 (same 30 tasks): Qwen 9 (30%), Granite 9 (30%), union 14 (47%).** Granite-only wins: 5 tasks (TypeScript 1: ts-32; React 2: react-01, react-08; Node 2: node-16, node-19). Qwen k=4 completion tokens median 279 / p95 601 (unfast raw replies), Granite ~2.7x longer.
+**Do Granite's self-tests help score the Qwen candidates?** (Qwen cand0-3 of the same 30 tasks scored by each suite; hidden tests only grade the pick)
+| suite used | tests | fail on all 4 candidates (0/4) | picker correct | top ties |
+|---|---:|---:|---:|---:|
+| Qwen a+b (current) | 261 | 126 (48%) | 9/30 | 21 |
+| Qwen a | 113 | 56 (50%) | 9/30 | 26 |
+| Granite a | 121 | 56 (46%) | 9/30 | 27 |
+| Qwen a+b + Granite a | 382 | 182 (48%) | 9/30 | 21 |
+No: Granite's tests are not better (46% vs 48-50% 0/4, identical pick accuracy). The value of Granite is as a diverse candidate source (+5 oracle tasks on this slice), not as a test writer. Cost: ~77 s per task to generate its 4 candidates + suite on this GPU, which is why it is not close to the latency budget. A mixed 4-candidate plan (e.g. 2 Qwen + 2 Granite low_effort) is the thing to cost out tomorrow; low_effort looks better than non-thinking (oracle 7 vs 5, 15% vs 12% per candidate) but n=30.

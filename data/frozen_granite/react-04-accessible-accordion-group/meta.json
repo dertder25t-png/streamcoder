@@ -1,0 +1,53 @@
+{
+ "id": "react-04-accessible-accordion-group",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-04-accessible-accordion-group/solution.tsx(15,17): error TS1005: ',' expecte",
+  "type error: .runs/react-04-accessible-accordion-group/solution.test.tsx(34,11): error TS2741: Proper",
+  "type error:   Types of parameters 'id' and 'event' are incompatible. |     Type 'MouseEvent<HTMLButt",
+  "type error: .runs/react-04-accessible-accordion-group/solution.tsx(38,31): error TS2345: Argument of"
+ ],
+ "cand_tokens": [
+  641,
+  543,
+  771,
+  822
+ ],
+ "gen_seconds": 77.9,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}

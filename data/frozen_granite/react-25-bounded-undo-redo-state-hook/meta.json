@@ -1,0 +1,53 @@
+{
+ "id": "react-25-bounded-undo-redo-state-hook",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-25-bounded-undo-redo-state-hook/solution.tsx(111,1): error TS1005: '}' expec",
+  "type error: .runs/react-25-bounded-undo-redo-state-hook/solution.tsx(55,19): error TS2345: Argument ",
+  "type error: .runs/react-25-bounded-undo-redo-state-hook/solution.test.tsx(4,34): error TS2306: File ",
+  "type error: .runs/react-25-bounded-undo-redo-state-hook/solution.tsx(93,5): error TS2322: Type '{ st"
+ ],
+ "cand_tokens": [
+  1536,
+  1005,
+  682,
+  925
+ ],
+ "gen_seconds": 80.4,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 1,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 1
+ },
+ "errors": []
+}

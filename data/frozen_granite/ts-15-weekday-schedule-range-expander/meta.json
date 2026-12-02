@@ -1,0 +1,53 @@
+{
+ "id": "ts-15-weekday-schedule-range-expander",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-15-weekday-schedule-range-expander/solution.ts(51,22): error TS2588: Cannot ass",
+  "type error: .runs/ts-15-weekday-schedule-range-expander/solution.ts(136,1): error TS1005: '}' expect",
+  "type error: .runs/ts-15-weekday-schedule-range-expander/solution.test.ts(2,35): error TS2306: File '",
+  "type error: .runs/ts-15-weekday-schedule-range-expander/solution.ts(70,21): error TS2345: Argument o"
+ ],
+ "cand_tokens": [
+  1156,
+  1536,
+  5,
+  905
+ ],
+ "gen_seconds": 73.9,
+ "type_only": false,
+ "fast_gen": true,
+ "n_capped": 1,
+ "n_cand": 4,
+ "plan": [
+  [
+   "granite",
+   1.0,
+   1
+  ],
+  [
+   "granite",
+   1.0,
+   2
+  ],
+  [
+   "granite-low",
+   1.0,
+   1
+  ],
+  [
+   "granite-low",
+   1.0,
+   2
+  ]
+ ],
+ "hook_tests_dropped": {
+  "a": 0
+ },
+ "errors": []
+}
