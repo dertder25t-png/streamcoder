@@ -183,3 +183,11 @@ Offline equivalence on the frozen 100 x 4 (`tools/harness_equiv.py`): picks chan
 (2 hang, 4 skip rule on node-17, 3 react-19 flakiness that also differs between two runs of the new harness). Peak slice memory ~0.9 GB above idle.
 Live (stat row 28): 28% at 28.7 s/task vs Run 22's 31% at 32.4 s: vitest 5.6 -> 2.2 s/task (p95 42.0 -> 7.0 s), LLM time unchanged (26.3 s). Paired +1 fixed / -4 broken
 (3 of the 4 had no passing candidate this time = sampling; candidate-level hidden pass rate 20.8% -> 20.0%). Kept: time drops 11%, pass rate within seed noise, picks identical offline.
+
+## Run 24 (2026-12-02): longest-job-first slot scheduling (`--tdd-ljf`)
+Suites pinned to slots 0,1 (`id_slot`); the 4 candidates go through a 2-worker slot queue on slots 2,3, so cand2/cand3 take whichever slot frees first and reuse its prompt cache
+(326 of 327 prompt tokens cached, prefill ~35 ms vs ~1.5 s). Verified on one task first (server log "selected slot by id"). The chat reply does not echo id_slot.
+20-task stratified slice (7 TS / 7 React / 6 Node, same tasks, fresh servers): wave1_all mean np4 baseline 27.7 s, **np4 LJF 23.6 s** (16/20 tasks faster, -4.1 s paired), np6 LJF 24.8 s
+(per-slot decode 42.4 -> 29.8 tok/s, candidate prefill ~2x; zero truncation, max 2,882 tokens vs 5,461/slot; peak VRAM 6,361 MB; sc-gen RAM ~800 MB). np4 LJF chosen.
+Full 100 (stat row 29): **28% at 24.9 s/task** vs Run 23's 28% at 28.7 s (paired +1 fixed / -1 broken). LLM-only 26.3 -> 22.1 s; wave1_all 25.9 -> 21.5 s; selftest_gen 24.5 -> 19.0 s.
+sc-gen host RAM peak 815 MB (Run 23's 2.0 GB did not recur; cause not isolated). Cumulative since Run 22: 32.4 -> 24.9 s/task, LLM-only 26.4 -> 22.1 s (14B plain: 15.2 s, LLM-only).
