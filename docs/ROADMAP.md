@@ -158,3 +158,7 @@ settings in docs/hardware.md). 14B plain run "baseline (re-timed)": **43% at 15.
 (Nov 26 baseline: 41% at 15.9 s). **New budget: 15.2 s/task** (the old 21 s was the 14B rules+repair run).
 Note: plain-run sec/task barely moved despite +36% tok/s, so most of a plain task is not generation.
 Every 7B TDD run so far (30–34 s/task) is about 2x over this budget.
+
+### Overnight 2026-12-01 (details: OVERNIGHT_REPORT.md)
+Kept: self-test 8 s cap + 3 s test timeout, native TS 7 `tsc` (SC_TSC=5 reverts). No-go: causal early exit, speculative decoding, differential-test tie-breaks, crossover. Granite 4.2 8B plain: 23% at 58.6 s; union oracle with Qwen k=4 on 30 tasks 47% vs 30%.
+Open issue: plain sec/task excludes tsc/vitest, --tdd sec/task includes them (not comparable to the 15.2 s budget).

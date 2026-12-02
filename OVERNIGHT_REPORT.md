@@ -1,6 +1,25 @@
 # Overnight report 2026-12-01 (branch overnight/2026-12-01)
 
-<!-- MORNING SUMMARY goes here at the end -->
+## Morning Executive Summary (written at ~7 h; all 9 steps ran)
+**1. Best pass rate + sec/task vs the 14B baseline.** Nothing tonight beat the existing numbers. The 14B plain baseline stays the target (43% at 15.2 s/task); best 7B pipeline on the sheet is still tdd+repair 33% at 30.5 s (run 21, not re-run). The only new labeled run is **Granite 4.2 8B plain: 23% at 58.6 s/task** (7B plain 20% at 8.4 s). Granite is far too slow, but it is a useful diverse candidate source: on 30 stratified tasks Qwen k=4 oracle 30% + Granite 4 cands 30% = **47% union** (5 Granite-only wins). No stat-sheet claim of improvement is made for the harness changes (see 2).
+**2. Kept (commits on this branch) vs reverted/skipped.**
+| step | outcome | commit |
+|---|---|---|
+| 1 React diagnosis | done: cap hits 0% (impl) / 2.9% (self-test gen); 4 of 5 inspected failures are logic errors, 1 is a shared strict-TS `catch (error)` mistake (react-19) | 875b0de, e029fba |
+| 2 timing audit | done: **plain sec/task = LLM time only; --tdd sec/task also includes tsc + vitest**, so the 15.2 s budget is not apples-to-apples with the 7B --tdd runs (14B prompt_eval/eval split is not in the logs) | b051e75 |
+| 3 harness speed | **KEPT**: self-test 8 s file cap + 3 s test timeout (offline vitest ~7.3 -> ~4.7 s/task; hung candidate 70 -> ~35 s) and native TS 7.0.2 `tsc` (identical errors on 45 tasks x 8 cands, 1.2 -> 0.18 s); `--reference` 100/100. No persistent vitest pool (spawn cost is only ~2 s; the real cost was hangs). 14B re-time skipped. Not validated by a labeled 100-task run | cbee661 |
+| 4 early exit | no-go (9/100 exits, ~1.5% fewer tokens, no gain) | 40f0250 |
+| 5 speculative decoding | no-go (acceptance 66-89% but 4 candidates 65-80% slower at -np 4; best -np 1 still slower than plain -np 4) | f731388 |
+| 6 differential tests | no-go (0 of 6 / 0 of 13 wrong picks fixed; 7B judge position-biased) | 569afb7 |
+| 7 Granite | probe GO (mode switching works), labeled baseline 23% @ 58.6 s, 30-task frozen set, Granite's self-tests no better than Qwen's | 027c98b, ea9e4fe, df2cf7b |
+| 8 crossover | no-go (0 recovered of 78 triggered; do NOT build the AST transplanter) | 4580e39 |
+| 9 placeholder/FIM probe | n_probs GO, FIM GO, UTF-8 stream alignment conditional GO | (this commit) |
+**3. Crashes, stalls, anomalies.** Watchdog raised no OOM, no llama-server death and no 10-minute stall; VRAM peak 10.5 GB (Granite). Step 3 ran ~60 min over its cap and I lost ~45 min to my own mistakes (wrong Python for pytest and a waiter that never flagged it, a script crash, a prompt bug, `pkill -f` killing my own shell twice, an npm alias that silently re-pointed `.bin/tsc`): all itemised in "Time ledger and problems log". The React diagnostic rerun was slower than the earlier run on the same flags (52.6 vs 39.9 s/task, cause not found). `pytest` has 1 failure that needs the embedding server (not started tonight).
+**4. Recommended first actions.**
+ 1. **Fix the timing definition, then re-time:** make plain runs record tsc/vitest time (or report --tdd without them) and run one labeled `--tdd --tdd-fast --tdd-repair` 100-task run on the new harness. That is the only way to turn tonight's measured ~3.5 s/task harness gain into a stat-sheet row, and it settles whether the 15.2 s budget is reachable at all (every 7B --tdd run is 30+ s).
+ 2. **Cost a mixed candidate plan (2 Qwen + 2 Granite low_effort) on the 30 frozen tasks** before spending more on pickers: Granite's diversity (+5 oracle tasks) is the only lever tonight that raised the ceiling; every tie-break, crossover and speed idea failed.
+ Cheap extra: a one-line strict-TS rule ("narrow `unknown` in `catch` with `instanceof Error`") for the format rules (react-19).
+
 
 Started: see logs/overnight/.start (epoch). Logs: logs/overnight/*.log (git-ignored).
 
@@ -138,3 +157,12 @@ Trigger (no hidden tests used for the decision): no candidate is tsc-clean + has
 | **recovered tasks (no original candidate passed hidden, crossover does)** | **0** (TS 0, React 0, Node 0) |
 | added time per triggered task | 10.3 s LLM + 1.4 s check = ~11.7 s |
 Threshold in the plan: 3+ recovered tasks to justify a deterministic AST transplanter. Result: 0, so skip it. Side finding: of the 78 triggered tasks, 16 had a candidate that passes the hidden tests but not its own self-tests (wrong self-tests), which matches the Step 4/6 picture that self-tests are the weak link, not candidate composition.
+
+## Step 9: placeholder + FIM feasibility probe (feasibility only; no orchestrator built)
+Probe script: scratchpad `step9_probe.py` (HTTP only, no eval/project data), server = Qwen2.5-Coder-7B-Instruct, `-np 4`.
+| question | result | verdict |
+|---|---|---|
+| raw `/completion` with `n_probs` (5), streamed and not | works; each entry has `token, id, bytes, logprob, top_logprobs` (5 alternatives); 8-token call 0.43 s | **GO** |
+| streamed token/logprob counts align on multi-byte UTF-8 | 48 tokens = 48 entries (+1 final stats chunk) for ASCII-only, CJK-only, emoji-only and accents-only streams; concatenated entry `bytes` decode to exactly the streamed text, 0 replacement chars. BUT one mixed CJK + emoji + accent stream gave **40 entries for 48 predicted tokens** (reproducible; the exact token class that merges/drops entries was not isolated within the cap) | **CONDITIONAL GO**: key the orchestrator on cumulative `bytes`/text, never on token counts, and check `tokens_predicted`; re-test with real code before relying |
+| Qwen2.5-Coder FIM tokens | `<|fim_prefix|> <|fim_suffix|> <|fim_middle|>` tokenize (parse_special) to single ids 151659 / 151661 / 151660; 3/3 test holes filled correctly (`return a + b`; `return Math.min(Math.max(x, lo), hi);`; `reduce((a, b) => a + b, 0);`). 2 stopped cleanly on EOS; the third ran past the hole until the 48-token limit | **GO** (needs an `n_predict` cap and a stop strategy for the middle) |
+| not tested | placeholder-stream orchestration, n_probs cost at scale, FIM through the chat endpoint (it is `/completion` only) | |
