@@ -279,8 +279,9 @@ def _mode(a):
     if a.tdd:
         k, flt = getattr(a, "tdd_k", 4), getattr(a, "tdd_filter", False)
         fast = getattr(a, "tdd_fast", False)
-        if k != 4 or flt or fast:
-            return (f"tdd k{k}" + ("+filter" if flt else "") + ("+fast" if fast else "")
+        ljf = getattr(a, "tdd_ljf", False)
+        if k != 4 or flt or fast or ljf:
+            return (f"tdd k{k}" + ("+filter" if flt else "") + ("+fast" if fast else "") + (f"+ljf np{a.tdd_np}" if ljf else "")
                     + ("+repair" if a.tdd_repair else ""))
         return "tdd+repair" if a.tdd_repair else "tdd"
     return "stream" if a.stream else "plain"
@@ -327,6 +328,8 @@ def main(argv=None):
     ap.add_argument("--tdd", action="store_true", help="blind TDD: 4 candidates + self-tests, pick the best")
     ap.add_argument("--tdd-repair", action="store_true", help="--tdd plus one repair turn on the pick")
     ap.add_argument("--tdd-k", type=int, default=4, help="--tdd: candidates per task (cand0 temp 0, rest temp 0.7 + seeds)")
+    ap.add_argument("--tdd-ljf", action="store_true", help="--tdd: longest-job-first: suites pinned to slots 0,1, candidates through a slot queue on slots 2..np-1")
+    ap.add_argument("--tdd-np", type=int, default=4, help="--tdd-ljf: the server's -np (slot count)")
     ap.add_argument("--tdd-fast", action="store_true", help="--tdd: candidates use fence prefill + stop + 1536-token cap + 'No JSDoc comments.'")
     ap.add_argument("--tdd-filter", action="store_true", help="--tdd: drop tsc-error/missing-export/bad-import candidates first")
     a = ap.parse_args(argv)

@@ -9,6 +9,7 @@ Type-only tasks (types, no runtime code) use `.typecheck.ts` files graded by tsc
 """
 import json
 import os
+import queue
 import re
 import shutil
 import signal
@@ -660,15 +661,15 @@ def cand_messages(t, fast: bool = False) -> list:
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
-def gen_candidate(model, t, base: list, temp, seed, fast: bool = False) -> dict:
+def gen_candidate(model, t, base: list, temp, seed, fast: bool = False, id_slot=None) -> dict:
     """One candidate request. fast: prefill the opening code fence, stop at the closing fence, cap tokens.
     The returned text always has both fences again, so extract_code works as before.
     out['capped'] is True when the reply hit the token cap (finish_reason == 'length')."""
     if not fast or llm.is_thinking(model):  # thinking modes: no fence prefill/stop (llm.chat raises the cap)
-        o = _chat(model, base, 2048, temp, seed)
+        o = _chat(model, base, 2048, temp, seed, id_slot=id_slot)
     else:
         fence = f"```{'tsx' if t['topic'] == 'react' else 'ts'}\n"
-        o = _chat(model, base, CAND_CAP, temp, seed, stop=["\n```"], prefill=fence)
+        o = _chat(model, base, CAND_CAP, temp, seed, stop=["\n```"], prefill=fence, id_slot=id_slot)
         if "error" not in o:
             # this llama-server build returns the prefill as part of the content; add it only if it is missing
             o["text"] = (o["text"] if o["text"].startswith(fence) else fence + o["text"]) + "\n```"
@@ -933,10 +934,10 @@ def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = Fal
         shutil.rmtree(run, ignore_errors=True)
 
 
-def _chat(model, msgs, max_tokens, temperature, seed=None, stop=None, prefill=None) -> dict:
+def _chat(model, msgs, max_tokens, temperature, seed=None, stop=None, prefill=None, id_slot=None) -> dict:
     try:
         return llm.chat(model, msgs, max_tokens=max_tokens, temperature=temperature, seed=seed,
-                        stop=stop, prefill=prefill)
+                        stop=stop, prefill=prefill, id_slot=id_slot)
     except Exception as e:  # one failed request must not kill the whole run
         return {"text": "", "seconds": 0, "completion_tokens": 0, "error": str(e)[:100]}
 
@@ -968,14 +969,34 @@ def solve(t, a):
     type_only, hook = is_type_only(t), is_hook_task(t)
     base = cand_messages(t, fast)
     t_llm = t_tsc = t_vitest = 0.0
+    ljf = bool(getattr(a, "tdd_ljf", False))
+    n_slots = int(getattr(a, "tdd_np", 4))
     with ThreadPoolExecutor(k_n + len(SUITES)) as ex:
-        sf = {s: ex.submit(_chat, a.model, suite_messages(t, s, type_only), 1536, 0) for s in SUITES}
-        cf = [ex.submit(gen_candidate, a.model, t, base, temps[k], seeds[k], fast) for k in range(k_n)]
+        if ljf:   # Run 24 longest-job-first: suites pinned to slots 0,1; candidates share the remaining slots through a slot queue,
+            #       so cand2/cand3 take whichever candidate slot frees first (and reuse its prompt cache: same prompt prefix)
+            free = queue.Queue()
+            for sl in range(len(SUITES), n_slots):
+                free.put(sl)
+            cand_pool = ThreadPoolExecutor(max(1, n_slots - len(SUITES)))
+
+            def _cand(k):
+                sl = free.get()
+                try:
+                    return gen_candidate(a.model, t, base, temps[k], seeds[k], fast, id_slot=sl)
+                finally:
+                    free.put(sl)
+            sf = {s: ex.submit(_chat, a.model, suite_messages(t, s, type_only), 1536, 0, id_slot=i) for i, s in enumerate(SUITES)}
+            cf = [cand_pool.submit(_cand, k) for k in range(k_n)]
+        else:
+            sf = {s: ex.submit(_chat, a.model, suite_messages(t, s, type_only), 1536, 0) for s in SUITES}
+            cf = [ex.submit(gen_candidate, a.model, t, base, temps[k], seeds[k], fast) for k in range(k_n)]
         souts = {s: f.result() for s, f in sf.items()}
         parsed = {s: parse_suite_n(o["text"], type_only, hook) for s, o in souts.items()}
         suite_capped = {s: f.result().get("finish_reason") == "length" for s, f in sf.items()}
         suites = {s: p[0] for s, p in parsed.items()}
         outs = [f.result() for f in cf]
+        if ljf:
+            cand_pool.shutdown(wait=True)
     gen_secs = t_llm = time.time() - t0
     t_rep_llm = t_rep_vit = 0.0
     codes = [extract_code(o["text"]) for o in outs]
