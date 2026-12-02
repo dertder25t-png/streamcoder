@@ -11,6 +11,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
 import time
 from pathlib import Path
@@ -18,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from . import llm, telemetry
 from .config import cfg
-from .eval import (KIT, SYSTEM, _run, _write_tsconfig, build_prompt, compile_alone, ext, extract_code,
+from .eval import (KIT, SYSTEM, _NODE_ENV, _NODE_SLOTS, _run, _write_tsconfig, build_prompt, compile_alone, ext, extract_code,
                    missing_exports, required_exports, run_tests_cat, vram_used_mb)
 
 N_CAND, CAND_TEMP, SUITES = 4, 0.7, "ab"
@@ -283,6 +284,10 @@ def test_header(t, counts_path: str, body: str = "") -> str:
                  else 'import * as S from "./solution";')
     lines.append("afterEach(() => { cleanup(); vi.useRealTimers(); });" if react
                  else "afterEach(() => { vi.useRealTimers(); });")
+    # Run 23: after 2 timed-out tests in a file the rest of the file fails fast (a stuck server / endless promise otherwise burns 3 s per test)
+    lines += ["let __to = 0;",
+              'beforeEach((ctx: any) => { if (__to >= 2) throw new Error("sc-skip: this file already had 2 timed-out tests"); '
+              'ctx.onTestFailed((r: any) => { if ((r.errors ?? []).some((e: any) => /timed out/i.test(String(e?.message)))) __to++; }); });']
     # Counters for the tie-break; written at the end, never allowed to break a test.
     lines += ['import { writeFileSync as __wf } from "node:fs";',
               "const __c = { err: 0, warn: 0, unhandled: 0 };",
@@ -726,7 +731,6 @@ SELFTEST_FILE_TIMEOUT = 8    # seconds per self-test file; a hang counts as a fa
 # overnight step 3: was 15 s. One hung candidate cost 70 s (35 s batch timeout + 35 s per-candidate rerun). Per-test timeouts of 3 s
 # turn most hangs into fast failures inside the batch; self-test files normally finish in 1-3 s. Hidden grading is untouched.
 SELFTEST_FLAGS = ["--testTimeout=3000", "--hookTimeout=3000"]
-VITEST_WORKERS = 4           # matches evalkit/vitest.config.ts maxForks default
 
 
 def unbalanced(code: str) -> bool:
@@ -737,47 +741,123 @@ def unbalanced(code: str) -> bool:
     return any(c.count(o) > c.count(x) for o, x in ("{}", "[]", "()"))
 
 
-def _vitest_selftests(run, n: int) -> dict:
-    """Self-test vitest for all candK/ folders. One batched run with 15 s per file (spread over the workers);
-    if that times out, each candidate folder runs alone with 15 s per file and only the ones that hang fail
-    (no results -> every self-test counts as failed)."""
+# Run 23: batch watchdog replaces the batch-timeout + per-candidate-rerun fallback (see FIM/ROADMAP notes)
+STALL_FIRST_S = 12.0   # grace before the first test file of a batch finishes
+STALL_GAP_S = 10.0     # no file finished for this long -> the unfinished, started files are hung: kill the batch
+BATCH_HARD_S = 45.0    # absolute cap on one batch
+
+
+def _progress_lines(path: Path, pos: int):
+    """New complete JSON lines appended to the progress file since byte offset pos -> (events, new pos)."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(pos)
+            raw = f.read()
+    except OSError:
+        return [], pos
+    end = raw.rfind(b"\n") + 1
+    ev_ = []
+    for line in raw[:end].splitlines():
+        try:
+            ev_.append(json.loads(line))
+        except ValueError:
+            pass
+    return ev_, pos + end
+
+
+def _fkey(p: str) -> str:
+    """'<run dir>/candK/selftest_a.test.ts' from any path form."""
+    return p.split("/.runs/")[-1] if "/.runs/" in p else p.split(".runs/")[-1]
+
+
+def _watch_vitest(run, targets: list, n_files: int, tag: str):
+    """One vitest run over `targets` with the progress reporter and a stall watchdog.
+    -> (json data or None, {file key: reporter entry} finished, set of started file keys, info).
+    data is the normal json-reporter output when vitest exited by itself; None when the watchdog killed it."""
     bin_ = KIT / "node_modules" / ".bin"
+    prog, out = run / f"progress_{tag}.jsonl", run / f"result_{tag}.json"
+    prog.write_text("")
+    env = {**_NODE_ENV, "SC_PROGRESS": str(prog), "SC_VITEST_FORKS": str(max(4, min(n_files, 12)))}   # all files start at once
+    cmd = [str(bin_ / "vitest"), "run", *targets, "--reporter=json", f"--outputFile={out}", "--reporter=./progress-reporter.mjs",
+           *SELFTEST_FLAGS]
+    started, finished, pos = set(), {}, 0
+    t0 = last = time.time()
+    killed = None
+    with _NODE_SLOTS:
+        p = subprocess.Popen(cmd, cwd=KIT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True, env=env)
+        try:
+            while p.poll() is None:
+                time.sleep(0.1)
+                evs, pos = _progress_lines(prog, pos)
+                for e in evs:
+                    if e.get("e") == "start" and e.get("file"):
+                        started.add(_fkey(e["file"]))
+                    elif e.get("e") == "finish":
+                        finished[_fkey(e["file"])] = e
+                        started.add(_fkey(e["file"]))
+                        last = time.time()
+                now = time.time()
+                if now - t0 > BATCH_HARD_S:
+                    killed = "hard"
+                elif now - (last if finished else t0) > (STALL_GAP_S if finished else STALL_FIRST_S):
+                    killed = "stall"
+                if killed:
+                    os.killpg(p.pid, signal.SIGKILL)
+                    p.wait()
+                    break
+        finally:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+    evs, pos = _progress_lines(prog, pos)   # anything flushed right before the exit / kill
+    for e in evs:
+        if e.get("e") == "start" and e.get("file"):
+            started.add(_fkey(e["file"]))
+        elif e.get("e") == "finish":
+            finished[_fkey(e["file"])] = e
+            started.add(_fkey(e["file"]))
+    data = None
+    if not killed:
+        try:
+            data = json.loads(out.read_text())
+        except (OSError, ValueError):
+            killed = "no-output"
+    return data, finished, started, dict(killed=killed, secs=round(time.time() - t0, 2))
+
+
+def _vitest_selftests(run, n: int) -> dict:
+    """Self-test vitest for all candK/ folders: ONE batched run, all files starting in parallel (SC_VITEST_FORKS = file count).
+    A stall watchdog (no file finished for STALL_GAP_S, or STALL_FIRST_S before the first) kills a batch that has hung files;
+    files that finished keep their results, started-but-unfinished files count as hung (all their tests failed), and only files
+    that never started are rerun (alone). No per-candidate rerun of the whole batch."""
     files = sorted(run.glob("cand*/*.test.ts*"))
     if not files:
         return {}, {"batch_timeout": False, "hung": [], "t_first": 0.0, "n_files": 0}
-    out = run / "result.json"
-    batch_t = SELFTEST_FILE_TIMEOUT * -(-len(files) // VITEST_WORKERS) + 5   # +5 s vitest start-up
-    tb = time.time()
-    try:
-        _run([str(bin_ / "vitest"), "run", f".runs/{run.name}", "--reporter=json", f"--outputFile={out}", *SELFTEST_FLAGS], batch_t)
-        data = json.loads(out.read_text())
+    keys = {f"{run.name}/{f.parent.name}/{f.name}": f for f in files}
+    data, fin, started, info = _watch_vitest(run, [f".runs/{run.name}"], len(files), "b")
+    if data is not None:
         fl = sorted(([f["name"].split("/.runs/")[-1][-60:], round((f.get("endTime", 0) - f.get("startTime", 0)) / 1000, 2), f.get("status")]
                      for f in data.get("testResults", [])), key=lambda x: -x[1])[:4]
-        return parse_vitest_batch(data), {"batch_timeout": False, "hung": [], "t_first": round(time.time() - tb, 2),
-                                          "n_files": len(files), "batch_budget": batch_t, "slow_files": fl}
-    except (subprocess.TimeoutExpired, OSError, ValueError):
-        pass
-    t_first = round(time.time() - tb, 2)
-    per, hung = {}, []
-
-    def one(k):
-        d = run / f"cand{k}"
-        nf = len(list(d.glob("*.test.ts*")))
-        if not nf:
-            return {}
-        o = d / "result.json"
-        try:
-            _run([str(bin_ / "vitest"), "run", f".runs/{run.name}/cand{k}/", "--reporter=json", f"--outputFile={o}", *SELFTEST_FLAGS],
-                 SELFTEST_FILE_TIMEOUT * nf + 5)
-            return parse_vitest_batch(json.loads(o.read_text())).get(k, {})
-        except (subprocess.TimeoutExpired, OSError, ValueError):
-            hung.append(k)
-            return {}   # hang or crash: no passes
-    with ThreadPoolExecutor(min(n, 3)) as ex:
-        for k, r in enumerate(ex.map(one, range(n))):
-            if r:
-                per[k] = r
-    return per, {"batch_timeout": True, "hung": sorted(hung), "t_first": t_first, "n_files": len(files), "batch_budget": batch_t}
+        return parse_vitest_batch(data), {"batch_timeout": False, "hung": [], "t_first": info["secs"], "n_files": len(files),
+                                          "slow_files": fl}
+    unstarted = [k for k in keys if k not in fin and k not in started]
+    rerun = 0
+    if unstarted:   # never started before the kill: run them alone (never mark an unstarted file hung)
+        rerun = len(unstarted)
+        data2, fin2, started2, _ = _watch_vitest(run, [f".runs/{k}" for k in unstarted], len(unstarted), "r")
+        if data2 is not None:
+            for f in data2.get("testResults", []):
+                fin[_fkey(f["name"])] = {"results": f.get("assertionResults", []), "file": f["name"], "state": f.get("status")}
+        else:
+            fin.update(fin2)
+            started |= started2
+    unfinished = [k for k in keys if k not in fin]
+    hung = sorted({int(re.search(r"/cand(\d+)/", k).group(1)) for k in unfinished})
+    tr = [{"name": k, "assertionResults": e.get("results", [])} for k, e in fin.items() if k in keys]
+    return parse_vitest_batch({"testResults": tr}), {"batch_timeout": True, "hung": hung, "t_first": info["secs"], "n_files": len(files),
+                                                      "stall_kill": info["killed"], "unfinished": [k.split("/", 1)[1] for k in unfinished],
+                                                      "rerun": rerun}
 
 
 def batch_score(t, codes: list, suites: dict, type_only: bool, smoke: bool = False):
