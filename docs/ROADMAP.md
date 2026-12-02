@@ -172,3 +172,14 @@ suites 642 tokens at 39.2 tok/s, so the 2 self-test suites end last (selftest_ge
 GPU util 74% mean, peak VRAM 6,308 MB, sc-gen host RAM peak 752 MB (`-cram 512` is safe). Tools: `src/telemetry.py`, `tools/phase_report.py`, `tools/paired.py`.
 Vitest tail: 7/100 tasks hit the 21 s batch timeout + per-candidate reruns (35-63 s); the top 10 vitest phases are 63% of all vitest seconds.
 Plan from here: Run 23 = fix the vitest hang tail (hung folders saved in logs/run22/hung), Run 24 = `-np 6` single wave keeping both suites. Skipped: tsc overlap, prefill/stops, repair gate.
+
+## Run 23 (2026-12-02): self-test vitest tail
+Replay of the 34 saved "hung" folders (logs/run22/hung): the 42-63 s phases were (A) real infinite loops in 5 candidates (effects that list the state they set; a double
+`runWorker()`), (B) stacked 3 s test timeouts (node-06's generated self-test never gets a response; node-21 5 x 3 s = 15 s), (C) a 21 s batch timeout followed by 21 s
+per-candidate reruns. Not fake timers, not keep-alive, not hook/teardown timeouts. Changes (self-test harness only; hidden grading untouched, token caps unchanged):
+incremental reporter + start markers (`evalkit/progress-*`), batch watchdog (12 s grace, 10 s stall, 45 s hard cap, no per-candidate rerun, only never-started files rerun),
+all batch files start in parallel (SC_VITEST_FORKS = file count), and a header rule that fails the rest of a file after 2 timed-out tests.
+Offline equivalence on the frozen 100 x 4 (`tools/harness_equiv.py`): picks changed 0/100, picked-passing 25 -> 25, harness 4.89 -> 2.60 s/task, 9 test results differ
+(2 hang, 4 skip rule on node-17, 3 react-19 flakiness that also differs between two runs of the new harness). Peak slice memory ~0.9 GB above idle.
+Live (stat row 28): 28% at 28.7 s/task vs Run 22's 31% at 32.4 s: vitest 5.6 -> 2.2 s/task (p95 42.0 -> 7.0 s), LLM time unchanged (26.3 s). Paired +1 fixed / -4 broken
+(3 of the 4 had no passing candidate this time = sampling; candidate-level hidden pass rate 20.8% -> 20.0%). Kept: time drops 11%, pass rate within seed noise, picks identical offline.
