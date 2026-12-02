@@ -55,3 +55,13 @@ So the 9.8 s average vitest time is a **hang tail**, not spawn overhead. A persi
 Expected effect on a --tdd-fast task: ~ -0.9 s tsc, ~ -2.6 s vitest (~ -3.5 s of ~34 s). Not a labeled 100-task run (no time budget tonight): **no stat-sheet row, so this is a measured harness speed-up, not a claimed score change**. Pass rates cannot drop from tsc (identical errors); the timeout change could mark a >3 s test as failed.
 **14B re-time on the faster harness: SKIPPED** (30 min, and the budget compare is dominated by the plain/tdd measurement mismatch from Step 2, not by harness speed; plain `seconds` never included tsc/vitest). The 15.2 s budget stands. Time-split gate for Steps 4+: LLM-bound.
 Gotcha found: installing the alias with `npm install` re-pointed `.bin/tsc` to TS 7 (both packages ship a `tsc` bin); I restored the 5.9.3 link. package.json/package-lock now list `typescript7`; run `ln -sfn ../typescript/bin/tsc evalkit/node_modules/.bin/tsc` after a fresh `npm install` if `.bin/tsc` points at typescript7.
+
+## Step 4: causal early-exit (offline, data/frozen k=4; diagnostic): NO-GO
+Rule: accept cand0 at once if tsc clean + required exports + all of its self-tests pass (>= 3 tests). No lookahead over cand1..3. Scored with the current harness (8 s cap, TS 7).
+| rule | early exits | cand0 hidden-pass among exits | overall pass vs current picker (25) | gen tokens saved |
+|---|---:|---:|---:|---:|
+| 100% of tests pass, >=3 tests | 9/100 | 7/9 (picker also 7/9) | 25 (delta 0) | ~1.5% |
+| >=80% pass | 12 | 8/12 | 24 (-1) | ~2.1% |
+| >=60% pass | 24 | 11/24 | 23 (-2) | ~5.3% |
+Why it can't pay: cand0 fails tsc on 35/100 tasks, has no usable self-tests on 13, and passes 0 of its own tests on 19. Self-tests are too often wrong to trust a single candidate. Projected sec/task: ~ -0.5 s of ~34 s at best (token estimate from frozen raw replies, ratios only).
+Runner concurrency: all k=4 candidates + 2 self-test suites go out at once (6 requests on `-np 4` slots, two queue). Measured aggregate throughput in --tdd runs is ~52.7 tok/s, about one single stream (llama-bench 58-63 tok/s), so on this GPU parallel slots give ~no extra throughput: generation time ~ total tokens / 53. Wave splitting (1->3 or 2->2) therefore saves only the tokens of skipped candidates, which is what the table above counts. Not implemented.
