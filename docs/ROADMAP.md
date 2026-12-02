@@ -191,3 +191,14 @@ Suites pinned to slots 0,1 (`id_slot`); the 4 candidates go through a 2-worker s
 (per-slot decode 42.4 -> 29.8 tok/s, candidate prefill ~2x; zero truncation, max 2,882 tokens vs 5,461/slot; peak VRAM 6,361 MB; sc-gen RAM ~800 MB). np4 LJF chosen.
 Full 100 (stat row 29): **28% at 24.9 s/task** vs Run 23's 28% at 28.7 s (paired +1 fixed / -1 broken). LLM-only 26.3 -> 22.1 s; wave1_all 25.9 -> 21.5 s; selftest_gen 24.5 -> 19.0 s.
 sc-gen host RAM peak 815 MB (Run 23's 2.0 GB did not recur; cause not isolated). Cumulative since Run 22: 32.4 -> 24.9 s/task, LLM-only 26.4 -> 22.1 s (14B plain: 15.2 s, LLM-only).
+
+### Same-model ceiling re-check, data/frozen8, current harness (2026-12-02, offline, diagnostic)
+`tools/pickers.py --frozen data/frozen8 --k 4|8` (picker cache reused; reports in logs/ceiling/). Oracle k=4 **31%**, k=8 **40%** (cand0 alone 19%).
+| Picker | k=4 | k=8 |
+|---|---|---|
+| nofilter + self-test C (what the live pipeline does) | 24% (77% capture) | 24% (60%) |
+| filter + self-test C | 25% | 25% |
+| filter + self-test B / D (cluster size as tie-break) | **26%** (84%) | **27%** (68%) |
+| MBR-Exec, no filter | 23% | **28%** (70%) |
+Doubling k lifts the ceiling 9 pts but the best picker only 1-2 pts; the live pipeline's picker (no zero-LLM filter) gains 0. Differences of 1-2 tasks are inside noise.
+Granite 4.2 8B GGUF is local (models/, 5.5 GB); data/frozen_granite has 30 tasks: Qwen k=4 oracle 9/30, Granite 9/30, union 14/30, Granite-only wins 5.
