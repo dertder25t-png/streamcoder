@@ -87,3 +87,17 @@ Trigger = 2+ top candidates tied on self-tests AND the tied candidates disagree 
 | k=4 | 15 | 9 | **0 / 6** | 0 | 2 | 0 | 4.4 |
 | k=8 | 22 | 9 | **0 / 13** | 0 | 6 | 1 | 4.9 |
 Upper bound for context: +6 pts at k=4 (24 -> 30), +13 at k=8. Findings: (1) the first 7B prompt made it call the function twice and compare inside one test (test files run separately per candidate); a corrected prompt fixed that (v2 is what is reported). (2) Even then 5 of 15 (k=4) / 11 of 22 (k=8) pairs gave NO-OUTPUT (test threw or hung: node/http/React-hook tasks) and 12-15 gave identical output (the model's input did not exercise the diff). (3) The 7B judge is position-biased: swapping A/B flipped its answer almost every time, so the consistency rule vetoed the change. Cost if it worked: ~4.5-5 s per triggered tie x 73% tie rate = ~3.5 s/task. Not implemented. Retry idea only if a stronger judge is used (the 14B, or Granite): the generation side works, the judging does not.
+
+## Time ledger and problems log (what the minutes went to, and what I lost to things not working)
+Wall-clock minutes from my own timestamps (approximate; "cap" = the plan's time cap).
+| Step | cap | actual | what the time was | extra time caused by problems (worst case, my mistakes marked *) |
+|---|---:|---:|---|---|
+| 1 React diag | 35 | ~55 | 35-task rerun ~33 min (React at 52 s/task), 5-task rerun + subagent ~10 | ~6 min: Python buffered stdout so the watchdog saw nothing, restart*; `pkill -f` killed my own shell*; per-task monitor spammed turns, stopped |
+| 2 audit | 20 | ~5 | code reading only | none |
+| 3 harness | 60 | ~123 | profiling + 4 parity/timing runs ~60 min of CPU work, tsc 7 parity ~3, reference+pytest ~8, edits | ~25 min idle: the pytest I started used the system Python (no pytest), failed instantly, my waiter never flagged it*; ~5 min: `npm install` of the TS 7 alias silently re-pointed `.bin/tsc` at TS 7, caught and restored* (one parity run's tsc timings partly used TS 7); hung self-tests (70 s each) made every offline re-score slow |
+| 4 early exit | 20 | ~17 | scoring 100 tasks x 4 candidates, twice | ~6 min: script crashed at its last line (undefined variable), data lost, rerun* |
+| 5 speculative | 45 | ~27 | 9 server restarts + 8 benches | none broken; each server restart ~20-30 s |
+| 6 differential | 50 | ~12 | 2 offline passes over 37 ties | ~5 min: first prompt made the 7B compare inside one test (my prompt bug*), rerun; `pkill -f` killed my shell again and left a duplicate process briefly* |
+| 7 Granite | 150 | in progress (baseline alone ~95) | Granite 8B plain run is ~55 s/task (4x the 7B's 12-15 s) | ~4 min: first launch used the system Python without `joblib`*, watchdog counting bug* (fixed); the real cost is Granite being slow, so only a 30-task freeze fits |
+Totals so far: ~170 min of that is real GPU/LLM runs (step 1 ~45, step 5 ~27, step 6 ~8, step 7 ~95), ~65 min is CPU harness measurement (step 3), ~45 min is mistakes/idle listed above, the rest is analysis and writing.
+No watchdog alerts all night: no OOM, no llama-server death, no 10-minute stall, VRAM peak 10.5 GB (Granite), 6.3-7.2 GB (Qwen 7B).
