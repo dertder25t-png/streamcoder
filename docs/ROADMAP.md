@@ -202,3 +202,17 @@ sc-gen host RAM peak 815 MB (Run 23's 2.0 GB did not recur; cause not isolated).
 | MBR-Exec, no filter | 23% | **28%** (70%) |
 Doubling k lifts the ceiling 9 pts but the best picker only 1-2 pts; the live pipeline's picker (no zero-LLM filter) gains 0. Differences of 1-2 tasks are inside noise.
 Granite 4.2 8B GGUF is local (models/, 5.5 GB); data/frozen_granite has 30 tasks: Qwen k=4 oracle 9/30, Granite 9/30, union 14/30, Granite-only wins 5.
+
+### Strategy-diverse Qwen freeze (data/frozen_strat, 2026-12-02, offline, diagnostic)
+100 tasks x 4 Qwen 7B candidates, plain generation, same plan as frozen8 (temps 0/.7/.7/.7, seeds None/1/2/3), cand0 unchanged; cand1-3 get a task-agnostic nudge appended at the END of the
+user message (tools/freeze_nudges.json; prefix byte-identical so the prompt cache is reused). `tools/oracle_pair.py data/frozen8 data/frozen_strat`.
+| | frozen8 k=4 | frozen_strat k=4 |
+|---|---|---|
+| oracle | 31% (TS 13, React 10, Node 8) | **38%** (TS 16, React 9, Node 13); paired +14 gained / -7 lost |
+| live-equivalent picker (no filter + self-test C) | 24% | **30%** |
+| filter + self-test B/D (cluster tie-break) | 26% | 30% |
+| MBR-Exec (no filter) | 23% | 26% |
+Caveats: sign test on the 21 flips p=0.19. Plain 4-subsets of frozen8 (cand0 + any 3 of the other 7) have oracle mean 34.8, sd 2.1, max 38, so frozen8's first four were a LOW draw;
+against that null the nudges are +3 oracle (about 1.5 sd, 6% of plain subsets reach 38). cand0 outcome changed on 4/100 tasks with identical prompt (nondeterminism floor).
+Per nudge vs the plain candidate with the same seed: cand1 "edge-case comments first" +12/-5 (single-candidate pass 14 -> 21), cand2 "state/cleanup" +5/-9, cand3 "minimal + validate" +9/-10.
+Mean candidate tokens/task 1,268 -> 1,419 (+12%). Granite frozen run was non-thinking (plain baseline) and 2 non-thinking + 2 low_effort (freeze); median 760 / p95 1,536 tokens vs Qwen 276 / 656.

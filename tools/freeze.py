@@ -34,8 +34,10 @@ def _chat(model, msgs, max_tokens, temperature, seed=None) -> dict:
 
 
 def freeze(t, model: str, n_cand: int = 4, out: Path = OUT, fast_gen: bool = False,
-           plan: list = None, suites_wanted: tuple = tuple(tdd.SUITES), drivers: bool = True) -> dict:
-    """plan: optional [(model, temperature, seed)] per candidate (mixed models/modes); default: cand_plan(n_cand)."""
+           plan: list = None, suites_wanted: tuple = tuple(tdd.SUITES), drivers: bool = True, nudges: list = None) -> dict:
+    """plan: optional [(model, temperature, seed)] per candidate (mixed models/modes); default: cand_plan(n_cand).
+    nudges: optional per-candidate task-agnostic text appended at the END of the user message ("" = none); the shared prefix stays
+    byte-identical so the prompt cache is still reused."""
     d = out / t["id"]
     if plan is None:
         temps, seeds = cand_plan(n_cand)
@@ -46,7 +48,9 @@ def freeze(t, model: str, n_cand: int = 4, out: Path = OUT, fast_gen: bool = Fal
     base = tdd.cand_messages(t, fast_gen)   # fast_gen=False: byte-identical to SYSTEM + build_prompt
     t0 = time.time()
     with ThreadPoolExecutor(n_cand + 3) as ex:
-        cf = [ex.submit(tdd.gen_candidate, m, t, base, tp, sd, fast_gen) for m, tp, sd in plan]
+        bases = [[base[0], dict(base[1], content=base[1]["content"] + "\n\n" + nudges[k])] if nudges and nudges[k] else base
+                 for k in range(n_cand)]
+        cf = [ex.submit(tdd.gen_candidate, m, t, bases[k], tp, sd, fast_gen) for k, (m, tp, sd) in enumerate(plan)]
         sf = {s: ex.submit(_chat, model, tdd.suite_messages(t, s, type_only), 1536, 0) for s in suites_wanted}
         df = ex.submit(_chat, model, tdd.driver_messages(t), 1536, 0) if drivers else None
         outs, suites = [f.result() for f in cf], {s: f.result() for s, f in sf.items()}
@@ -66,7 +70,7 @@ def freeze(t, model: str, n_cand: int = 4, out: Path = OUT, fast_gen: bool = Fal
     meta = {"id": t["id"], "topic": t["topic"], "cand_hidden": [bool(h[0]) for h in hidden],
             "cand_hidden_err": [(h[1] or "")[:100] if not h[0] else "" for h in hidden],
             "cand_tokens": [o.get("completion_tokens") or 0 for o in outs], "gen_seconds": gen,
-            "type_only": type_only, "fast_gen": fast_gen, "n_capped": sum(bool(o.get("capped")) for o in outs), "n_cand": n_cand, "plan": plan, "hook_tests_dropped": dropped,
+            "type_only": type_only, "fast_gen": fast_gen, "n_capped": sum(bool(o.get("capped")) for o in outs), "n_cand": n_cand, "plan": plan, "nudges": nudges, "hook_tests_dropped": dropped,
             "errors": [o["error"] for o in [*outs, *suites.values(), drv] if o.get("error")]}
     (d / "meta.json").write_text(json.dumps(meta, indent=1))
     return meta
@@ -82,6 +86,7 @@ def main():
     ap.add_argument("--plan", default="", help="per-candidate model:temp:seed, comma-separated (overrides --n-cand)")
     ap.add_argument("--suites", default=",".join(tdd.SUITES), help="self-test suites to freeze")
     ap.add_argument("--no-drivers", action="store_true")
+    ap.add_argument("--nudges", default="", help="JSON list of per-candidate tail nudges (tools/freeze_nudges.json)")
     a = ap.parse_args()
     out = Path(a.out)
     if not out.is_absolute():
@@ -90,12 +95,13 @@ def main():
     plan = None
     if a.plan:
         plan = [(m, float(tp), int(sd)) for m, tp, sd in (x.split(":") for x in a.plan.split(","))]
+    nudges = json.loads(Path(a.nudges).read_text()) if a.nudges else None
     tasks = [t for t in load_tasks() if t["status"] == "ready" and (not pre or t["id"].startswith(pre))]
     for i, t in enumerate(tasks, 1):
         if (out / t["id"] / "meta.json").exists():
             print(f"[{i}/{len(tasks)}] {t['id']}: already frozen, skipped")
             continue
-        m = freeze(t, a.model, a.n_cand, out, a.fast_gen, plan, tuple(x for x in a.suites.split(",") if x), not a.no_drivers)
+        m = freeze(t, a.model, a.n_cand, out, a.fast_gen, plan, tuple(x for x in a.suites.split(",") if x), not a.no_drivers, nudges)
         print(f"[{i}/{len(tasks)}] {t['id']}: gen {m['gen_seconds']}s hidden {''.join('P' if h else '-' for h in m['cand_hidden'])}"
               f" tokens {m['cand_tokens']}" + (f" ERRORS {m['errors']}" if m["errors"] else ""), flush=True)
 
