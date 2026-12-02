@@ -1,0 +1,29 @@
+- Copies only own enumerable properties from source whose value is not undefined.
+- Retains falsy defined values including 0, "", false, and null.
+- Never includes inherited prototype properties such as toString even if listed in keys.
+
+```ts
+import { pickDefinedKeys } from './path-to-your-module';
+
+test("copies only own enumerable properties", () => {
+  const source = { a: 1, b: 2, c: 3 };
+  const keys = ['a', 'b', 'c'] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({ a: 1, b: 2, c: 3 });
+});
+
+test("retains falsy defined values", () => {
+  const source = { a: 0, b: "", c: false, d: null };
+  const keys = ['a', 'b', 'c', 'd'] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({ a: 0, b: "", c: false, d: null });
+});
+
+test("does not include inherited prototype properties", () => {
+  const source = Object.create({ toString: () => 'inherited' });
+  source.a = 1;
+  const keys = ['a', 'toString'] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({ a: 1 });
+});
+```

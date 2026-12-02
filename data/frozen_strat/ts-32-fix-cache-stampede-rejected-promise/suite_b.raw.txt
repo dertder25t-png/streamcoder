@@ -1,0 +1,70 @@
+- Concurrent calls for the same key share the exact same pending promise.
+- If fn rejects, the key is evicted immediately so subsequent calls retry fresh.
+- Resolved values expire after ttlMs and evict oldest entries when maxEntries is exceeded.
+- Empty or invalid input is handled gracefully.
+- Boundaries of ttlMs and maxEntries are respected.
+- Repeated calls with the same key return the same promise.
+- Timers, listeners, files, or other resources are cleaned up.
+
+```ts
+test("concurrent calls share the same promise", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+  const promise1 = memoized("key");
+  const promise2 = memoized("key");
+  expect(promise1).toBe(promise2);
+  expect(fn).toBeCalledTimes(1);
+  await promise1;
+  expect(fn).toBeCalledTimes(1);
+});
+
+test("rejected key is evicted immediately", async () => {
+  const fn = vi.fn(async () => Promise.reject(new Error("rejected")));
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+  await expect(memoized("key")).rejects.toThrow("rejected");
+  expect(memoized("key")).not.toBeUndefined();
+  await expect(memoized("key")).rejects.toThrow("rejected");
+  expect(fn).toBeCalledTimes(2);
+});
+
+test("resolved values expire after ttlMs", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoized = memoizeAsync(fn, { ttlMs: 100, maxEntries: 10 });
+  const promise = memoized("key");
+  await new Promise(resolve => setTimeout(resolve, 150));
+  await expect(promise).rejects.toThrow("Promise was rejected");
+  expect(fn).toBeCalledTimes(2);
+});
+
+test("empty or invalid input is handled gracefully", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+  await expect(memoized("")).rejects.toThrow("Invalid key");
+  await expect(memoized(undefined)).rejects.toThrow("Invalid key");
+  await expect(memoized(null)).rejects.toThrow("Invalid key");
+  expect(fn).toBeCalledTimes(0);
+});
+
+test("boundaries of ttlMs and maxEntries are respected", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoized = memoizeAsync(fn, { ttlMs: 100, maxEntries: 2 });
+  await memoized("key1");
+  await memoized("key2");
+  await memoized("key3");
+  expect(fn).toBeCalledTimes(3);
+  await new Promise(resolve => setTimeout(resolve, 200));
+  await memoized("key1");
+  expect(fn).toBeCalledTimes(4);
+});
+
+test("repeated calls with the same key return the same promise", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoized = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+  const promise1 = memoized("key");
+  const promise2 = memoized("key");
+  expect(promise1).toBe(promise2);
+  expect(fn).toBeCalledTimes(1);
+  await promise1;
+  expect(fn).toBeCalledTimes(1);
+});
+```

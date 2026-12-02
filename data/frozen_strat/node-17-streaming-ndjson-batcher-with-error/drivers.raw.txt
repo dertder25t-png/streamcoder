@@ -1,0 +1,52 @@
+```ts
+probe("empty input", async () => {
+  const stream = createNdjsonBatchStream({ maxBatchSize: 10 });
+  const result: any[] = [];
+  stream.on('data', (batch) => result.push(batch));
+  stream.end();
+  return result;
+});
+
+probe("single valid line", async () => {
+  const stream = createNdjsonBatchStream({ maxBatchSize: 10 });
+  const result: any[] = [];
+  stream.on('data', (batch) => result.push(batch));
+  stream.write('{"key":"value"}\n');
+  stream.end();
+  return result;
+});
+
+probe("multiple valid lines", async () => {
+  const stream = createNdjsonBatchStream({ maxBatchSize: 2 });
+  const result: any[] = [];
+  stream.on('data', (batch) => result.push(batch));
+  stream.write('{"key":"value1"}\n{"key":"value2"}\n{"key":"value3"}\n');
+  stream.end();
+  return result;
+});
+
+probe("invalid JSON line", async () => {
+  const stream = createNdjsonBatchStream({ maxBatchSize: 10, onInvalidLine: (line, lineNumber) => `Invalid line ${lineNumber}: ${line}` });
+  const result: any[] = [];
+  stream.on('data', (batch) => result.push(batch));
+  stream.write('{"key":"value"}\n{"key":"value"\n{"key":"value"}\n');
+  stream.end();
+  return result;
+});
+
+probe("non-integer maxBatchSize", async () => {
+  try {
+    createNdjsonBatchStream({ maxBatchSize: '10' });
+  } catch (error) {
+    return error instanceof RangeError;
+  }
+});
+
+probe("negative maxBatchSize", async () => {
+  try {
+    createNdjsonBatchStream({ maxBatchSize: -1 });
+  } catch (error) {
+    return error instanceof RangeError;
+  }
+});
+```

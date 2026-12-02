@@ -1,0 +1,40 @@
+```tsx
+probe("initial step is 0", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  return result.current.step;
+});
+
+probe("next step increments", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  result.current.next();
+  return result.current.step;
+});
+
+probe("prev step decrements", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  result.current.prev();
+  return result.current.step;
+});
+
+probe("goTo sets step", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  result.current.goTo(2);
+  return result.current.step;
+});
+
+probe("next clamps to totalSteps - 1", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  result.current.next();
+  result.current.next();
+  result.current.next();
+  return result.current.step;
+});
+
+probe("prev clamps to 0", async () => {
+  const { result } = renderHook(() => useWizard(3));
+  result.current.prev();
+  result.current.prev();
+  result.current.prev();
+  return result.current.step;
+});
+```

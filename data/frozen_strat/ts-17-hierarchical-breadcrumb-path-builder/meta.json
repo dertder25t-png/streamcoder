@@ -1,0 +1,60 @@
+{
+ "id": "ts-17-hierarchical-breadcrumb-path-builder",
+ "topic": "typescript",
+ "cand_hidden": [
+  true,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "type error: .runs/ts-17-hierarchical-breadcrumb-path-builder/solution.test.ts(2,35): error TS2306: F",
+  "test failed: returns the partial path when an ancestor is missing",
+  "type error: .runs/ts-17-hierarchical-breadcrumb-path-builder/solution.ts(22,5): error TS2322: Type '"
+ ],
+ "cand_tokens": [
+  194,
+  200,
+  232,
+  171
+ ],
+ "gen_seconds": 16.0,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

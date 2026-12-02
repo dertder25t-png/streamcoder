@@ -1,0 +1,40 @@
+- Fires `handler` when a `mousedown` or `touchstart` event occurs outside the referenced DOM element.
+- Does not fire when clicking inside the referenced element.
+- Cleans up event listeners on unmount.
+
+```tsx
+import { renderHook, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import { useClickOutside } from './useClickOutside';
+
+test('fires handler when clicking outside the referenced element', () => {
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside(screen.getByRole('button'), handler));
+
+  fireEvent.mouseDown(document.body);
+  expect(handler).toHaveBeenCalled();
+
+  unmount();
+});
+
+test('does not fire handler when clicking inside the referenced element', () => {
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside(screen.getByRole('button'), handler));
+
+  fireEvent.mouseDown(screen.getByRole('button'));
+  expect(handler).not.toHaveBeenCalled();
+
+  unmount();
+});
+
+test('cleans up event listeners on unmount', () => {
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside(screen.getByRole('button'), handler));
+
+  fireEvent.mouseDown(document.body);
+  expect(handler).toHaveBeenCalled();
+
+  unmount();
+  fireEvent.mouseDown(document.body);
+  expect(handler).not.toHaveBeenCalled();
+});
+```

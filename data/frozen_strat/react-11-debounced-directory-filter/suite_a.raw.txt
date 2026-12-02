@@ -1,0 +1,53 @@
+- The search input updates immediately on keystrokes while list filtering waits until delayMs elapses after the last keystroke.
+- Matches against either name or department, and displays "No matching people" when zero entries match.
+- Clears any pending debounce timer on unmount and when the user clicks a "Clear" button (which resets immediately without waiting for debounce).
+
+```ts
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { FilterableDirectory } from './FilterableDirectory'; // Adjust the import path as necessary
+
+afterEach(cleanup);
+
+test("search input updates immediately on keystrokes while list filtering waits until delayMs elapses after the last keystroke", async () => {
+  vi.useFakeTimers();
+  render(<FilterableDirectory entries={[{ id: '1', name: 'Alice', department: 'HR' }, { id: '2', name: 'Bob', department: 'Engineering' }]} delayMs={250} />);
+  const searchInput = screen.getByRole('textbox');
+  fireEvent.change(searchInput, { target: { value: 'al' } });
+  expect(screen.getByText('Alice')).toBeInTheDocument();
+  expect(screen.queryByText('Bob')).not.toBeInTheDocument();
+  vi.advanceTimersByTime(250);
+  expect(screen.getByText('Bob')).toBeInTheDocument();
+  vi.useRealTimers();
+});
+
+test("matches against either name or department, and displays 'No matching people' when zero entries match", async () => {
+  render(<FilterableDirectory entries={[{ id: '1', name: 'Alice', department: 'HR' }, { id: '2', name: 'Bob', department: 'Engineering' }]} />);
+  const searchInput = screen.getByRole('textbox');
+  fireEvent.change(searchInput, { target: { value: 'xyz' } });
+  await waitFor(() => expect(screen.getByText('No matching people')).toBeInTheDocument());
+});
+
+test("clears any pending debounce timer on unmount", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<FilterableDirectory entries={[{ id: '1', name: 'Alice', department: 'HR' }, { id: '2', name: 'Bob', department: 'Engineering' }]} delayMs={250} />);
+  const searchInput = screen.getByRole('textbox');
+  fireEvent.change(searchInput, { target: { value: 'al' } });
+  vi.advanceTimersByTime(100);
+  unmount();
+  vi.advanceTimersByTime(250);
+  expect(screen.queryByText('Alice')).not.toBeInTheDocument();
+  vi.useRealTimers();
+});
+
+test("clicking 'Clear' button resets immediately without waiting for debounce", async () => {
+  vi.useFakeTimers();
+  render(<FilterableDirectory entries={[{ id: '1', name: 'Alice', department: 'HR' }, { id: '2', name: 'Bob', department: 'Engineering' }]} delayMs={250} />);
+  const searchInput = screen.getByRole('textbox');
+  fireEvent.change(searchInput, { target: { value: 'al' } });
+  vi.advanceTimersByTime(100);
+  const clearButton = screen.getByRole('button', { name: 'Clear' });
+  fireEvent.click(clearButton);
+  expect(screen.queryByText('Alice')).not.toBeInTheDocument();
+  vi.useRealTimers();
+});
+```

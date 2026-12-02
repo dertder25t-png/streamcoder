@@ -1,0 +1,60 @@
+{
+ "id": "ts-19-strongly-typed-event-bus-with-once",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(2,10): error TS2305: Mod",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(35,70): error TS2731: Implici",
+  "type error:     Type 'undefined' is not assignable to type 'Events[keyof Events]'. |       'undefine",
+  "type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.test.ts(2,32): error TS2306: Fil"
+ ],
+ "cand_tokens": [
+  317,
+  419,
+  481,
+  463
+ ],
+ "gen_seconds": 41.3,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

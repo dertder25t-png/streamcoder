@@ -1,0 +1,49 @@
+// Trickiest edge cases:
+// - Handling the case where the ref changes multiple times before the observer can be disconnected.
+// - Ensuring the observer is disconnected when the component unmounts.
+// - Handling the case where the sentinel is removed from the DOM.
+
+// Boundary inputs:
+// - `onIntersect` function should be provided and called when the sentinel enters the viewport.
+// - `options` should be optional and allow customization of the IntersectionObserver.
+
+// Cleanup requirements:
+// - Disconnect the observer when the component unmounts.
+// - Disconnect the observer when the ref changes.
+
+```tsx
+import { useEffect, useRef } from 'react';
+
+export function useInfiniteScroll(onIntersect: () => void, options?: IntersectionObserverInit): React.RefCallback<Element> {
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const targetRef = useRef<Element | null>(null);
+
+  useEffect(() => {
+    if (targetRef.current) {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+
+      observerRef.current = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            onIntersect();
+          }
+        });
+      }, options);
+
+      observerRef.current.observe(targetRef.current);
+    }
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
+  }, [onIntersect, options]);
+
+  return (node: Element | null) => {
+    targetRef.current = node;
+  };
+}
+```

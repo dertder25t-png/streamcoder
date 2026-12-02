@@ -1,0 +1,68 @@
+- on and once return idempotent unsubscribe functions; calling unsubscribe twice does not affect other listeners.
+- A listener added or removed during emit does not disrupt or skip already-registered listeners for that same emission cycle.
+- Events typed as void can be emitted with one argument (bus.emit("reset")), while payload events fail type-checking if the payload is omitted or wrong.
+
+```ts
+import { createTypedBus } from './createTypedBus';
+
+test("on and once return idempotent unsubscribe functions", () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const listener = vi.fn();
+  const onId = bus.on("click", listener);
+  const onceId = bus.once("click", listener);
+
+  bus.emit("click", 42);
+  expect(listener).toHaveBeenCalledTimes(1);
+
+  bus.off(onId);
+  bus.off(onId); // Should not affect
+  bus.emit("click", 43);
+  expect(listener).toHaveBeenCalledTimes(1);
+
+  bus.off(onceId);
+  bus.off(onceId); // Should not affect
+  bus.emit("click", 44);
+  expect(listener).toHaveBeenCalledTimes(1);
+});
+
+test("A listener added or removed during emit does not disrupt or skip already-registered listeners for that same emission cycle", () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const listener1 = vi.fn();
+  const listener2 = vi.fn();
+  const onId = bus.on("click", listener1);
+
+  bus.emit("click", 42);
+  expect(listener1).toHaveBeenCalledTimes(1);
+  expect(listener2).toHaveBeenCalledTimes(0);
+
+  bus.off(onId);
+  bus.emit("click", 43);
+  expect(listener1).toHaveBeenCalledTimes(1);
+  expect(listener2).toHaveBeenCalledTimes(0);
+
+  bus.on("click", listener2);
+  bus.emit("click", 44);
+  expect(listener1).toHaveBeenCalledTimes(1);
+  expect(listener2).toHaveBeenCalledTimes(1);
+});
+
+test("Events typed as void can be emitted with one argument (bus.emit('reset'))", () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const listener = vi.fn();
+
+  bus.on("reset", listener);
+  bus.emit("reset");
+  expect(listener).toHaveBeenCalledTimes(1);
+
+  bus.emit("reset", 42); // Should fail type-checking
+});
+
+test("Payload events fail type-checking if the payload is omitted or wrong", () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const listener = vi.fn();
+
+  bus.on("click", listener);
+  bus.emit("click"); // Should fail type-checking
+  bus.emit("click", "not a number"); // Should fail type-checking
+});
+```

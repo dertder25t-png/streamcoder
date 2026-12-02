@@ -1,0 +1,27 @@
+```ts
+probe("initial state", async () => {
+  const { result } = renderHook(() => useAsyncAction(() => Promise.resolve("success")));
+  return result.current;
+});
+
+probe("loading state", async () => {
+  const { result, rerender } = renderHook(() => useAsyncAction(() => new Promise(resolve => setTimeout(resolve, 1000, "success"))));
+  rerender();
+  await waitFor(() => expect(result.current.isLoading).toBe(true));
+  return result.current;
+});
+
+probe("error state", async () => {
+  const { result } = renderHook(() => useAsyncAction(() => Promise.reject(new Error("error"))));
+  return result.current;
+});
+
+probe("reset on subsequent execution", async () => {
+  const { result, rerender } = renderHook(() => useAsyncAction(() => Promise.resolve("success")));
+  rerender();
+  await waitFor(() => expect(result.current.isLoading).toBe(true));
+  rerender();
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  return result.current;
+});
+```

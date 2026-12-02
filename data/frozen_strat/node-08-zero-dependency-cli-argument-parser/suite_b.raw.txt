@@ -1,0 +1,39 @@
+- Parses both --key=value and --key value identically
+- Treats everything after -- as literal positional arguments even if prefixed with -
+- Throws an Error when a declared valued option has no value following it
+- Throws an Error when an unknown flag is passed
+- Returns declared default values for omitted options without mutating argv
+- Handles repeated calls correctly
+- Cleans up resources like timers, listeners, and files
+
+```ts
+test("Parses both --key=value and --key value identically", () => {
+  const result = parseCliArgs(["--port", "8080"], { port: { type: "number" } });
+  expect(result.options).toEqual({ port: 8080 });
+});
+
+test("Treats everything after -- as literal positional arguments", () => {
+  const result = parseCliArgs(["--", "arg1", "arg2"], {});
+  expect(result.positionals).toEqual(["arg1", "arg2"]);
+});
+
+test("Throws an Error when a declared valued option has no value following it", () => {
+  expect(() => parseCliArgs(["--port"], { port: { type: "number" } })).toThrowError("Missing value for option 'port'");
+});
+
+test("Throws an Error when an unknown flag is passed", () => {
+  expect(() => parseCliArgs(["--unknown"], {})).toThrowError("Unknown option 'unknown'");
+});
+
+test("Returns declared default values for omitted options", () => {
+  const result = parseCliArgs([], { verbose: { type: "boolean", default: true } });
+  expect(result.options).toEqual({ verbose: true });
+});
+
+test("Handles repeated calls correctly", () => {
+  const result1 = parseCliArgs(["--port", "8080"], { port: { type: "number" } });
+  const result2 = parseCliArgs(["--port", "8081"], { port: { type: "number" } });
+  expect(result1.options).toEqual({ port: 8080 });
+  expect(result2.options).toEqual({ port: 8081 });
+});
+```

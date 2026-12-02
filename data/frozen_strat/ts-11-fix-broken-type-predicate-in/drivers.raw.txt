@@ -1,0 +1,53 @@
+```ts
+probe("null", async () => {
+  return isPaymentWebhook(null);
+});
+
+probe("undefined", async () => {
+  return isPaymentWebhook(undefined);
+});
+
+probe("string", async () => {
+  return isPaymentWebhook("not an object");
+});
+
+probe("array", async () => {
+  return isPaymentWebhook([]);
+});
+
+probe("empty object", async () => {
+  return isPaymentWebhook({});
+});
+
+probe("missing type", async () => {
+  return isPaymentWebhook({ id: "123", amountCents: 100 });
+});
+
+probe("missing id", async () => {
+  return isPaymentWebhook({ type: "payment.settled", amountCents: 100 });
+});
+
+probe("missing amountCents", async () => {
+  return isPaymentWebhook({ type: "payment.settled", id: "123" });
+});
+
+probe("invalid type", async () => {
+  return isPaymentWebhook({ type: "payment.failed", id: "123", amountCents: 100 });
+});
+
+probe("non-string id", async () => {
+  return isPaymentWebhook({ type: "payment.settled", id: 123, amountCents: 100 });
+});
+
+probe("negative amountCents", async () => {
+  return isPaymentWebhook({ type: "payment.settled", id: "123", amountCents: -100 });
+});
+
+probe("fractional amountCents", async () => {
+  return isPaymentWebhook({ type: "payment.settled", id: "123", amountCents: 100.5 });
+});
+
+probe("valid payload", async () => {
+  return isPaymentWebhook({ type: "payment.settled", id: "123", amountCents: 100 });
+});
+```

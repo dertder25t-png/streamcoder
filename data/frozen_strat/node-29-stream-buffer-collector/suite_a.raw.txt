@@ -1,0 +1,57 @@
+- Collects all chunks into a unified Buffer.
+
+```ts
+import { Readable } from 'node:stream';
+import { streamToBuffer } from './streamToBuffer'; // Adjust the import path as necessary
+
+test("Collects all chunks into a unified Buffer", async () => {
+  const stream = new Readable({
+    read() {
+      this.push('Hello');
+      this.push(' ');
+      this.push('World');
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(stream);
+  expect(buffer.toString()).toBe('Hello World');
+});
+
+test("Handles empty stream", async () => {
+  const stream = new Readable({
+    read() {
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(stream);
+  expect(buffer.toString()).toBe('');
+});
+
+test("Handles stream with single chunk", async () => {
+  const stream = new Readable({
+    read() {
+      this.push('Single chunk');
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(stream);
+  expect(buffer.toString()).toBe('Single chunk');
+});
+
+test("Handles stream with multiple chunks", async () => {
+  const stream = new Readable({
+    read() {
+      this.push('First chunk');
+      this.push('Second chunk');
+      this.push('Third chunk');
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(stream);
+  expect(buffer.toString()).toBe('First chunkSecond chunkThird chunk');
+});
+```

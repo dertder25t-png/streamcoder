@@ -1,0 +1,48 @@
+```ts
+probe("opens and closes", async () => {
+  const { getByRole, getByText, queryByRole } = render(<AccessibleModal isOpen onClose={() => {}} title="Test" children={<div>Content</div>} />);
+  fireEvent.click(getByText("Test"));
+  await waitFor(() => expect(queryByRole("dialog")).toBeInTheDocument());
+  fireEvent.click(queryByRole("button", { name: "Close" }));
+  await waitFor(() => expect(queryByRole("dialog")).not.toBeInTheDocument());
+  return snap();
+});
+
+probe("traps focus", async () => {
+  const { getByRole, getByText, queryByRole } = render(<AccessibleModal isOpen onClose={() => {}} title="Test" children={<div>Content</div>} />);
+  fireEvent.click(getByText("Test"));
+  await waitFor(() => expect(queryByRole("dialog")).toBeInTheDocument());
+  fireEvent.tab();
+  await waitFor(() => expect(queryByRole("dialog")).toHaveFocus());
+  return snap();
+});
+
+probe("wraps focus", async () => {
+  const { getByRole, getByText, queryByRole } = render(<AccessibleModal isOpen onClose={() => {}} title="Test" children={<div>First</div><div>Second</div>} />);
+  fireEvent.click(getByText("Test"));
+  await waitFor(() => expect(queryByRole("dialog")).toBeInTheDocument());
+  fireEvent.tab();
+  await waitFor(() => expect(queryByRole("dialog")).toHaveFocus());
+  fireEvent.tab();
+  await waitFor(() => expect(queryByRole("dialog")).toHaveFocus());
+  return snap();
+});
+
+probe("closes on Escape", async () => {
+  const { getByRole, getByText, queryByRole } = render(<AccessibleModal isOpen onClose={() => {}} title="Test" children={<div>Content</div>} />);
+  fireEvent.click(getByText("Test"));
+  await waitFor(() => expect(queryByRole("dialog")).toBeInTheDocument());
+  fireEvent.keyDown(document.activeElement, { key: "Escape" });
+  await waitFor(() => expect(queryByRole("dialog")).not.toBeInTheDocument());
+  return snap();
+});
+
+probe("closes on backdrop click", async () => {
+  const { getByRole, getByText, queryByRole } = render(<AccessibleModal isOpen onClose={() => {}} title="Test" children={<div>Content</div>} />);
+  fireEvent.click(getByText("Test"));
+  await waitFor(() => expect(queryByRole("dialog")).toBeInTheDocument());
+  fireEvent.click(queryByRole("dialog"));
+  await waitFor(() => expect(queryByRole("dialog")).not.toBeInTheDocument());
+  return snap();
+});
+```

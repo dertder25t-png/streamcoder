@@ -1,0 +1,47 @@
+```ts
+probe("compare equal versions", async () => {
+  return compareSemverCore("1.2.3", "1.2.3");
+});
+
+probe("compare different versions", async () => {
+  return compareSemverCore("1.2.3", "1.2.4");
+});
+
+probe("compare with leading v", async () => {
+  return compareSemverCore("v1.2.3", "1.2.3");
+});
+
+probe("compare with different major versions", async () => {
+  return compareSemverCore("2.0.0", "1.0.0");
+});
+
+probe("compare with different minor versions", async () => {
+  return compareSemverCore("1.3.0", "1.2.0");
+});
+
+probe("compare with different patch versions", async () => {
+  return compareSemverCore("1.2.4", "1.2.3");
+});
+
+probe("compare with leading zero in minor", async () => {
+  return compareSemverCore("1.02.0", "1.2.0");
+});
+
+probe("compare with leading zero in patch", async () => {
+  return compareSemverCore("1.2.01", "1.2.1");
+});
+
+probe("compare with missing patch", async () => {
+  return compareSemverCore("1.2", "1.2.0");
+});
+
+probe("compare with invalid version", async () => {
+  try {
+    return compareSemverCore("1.2.x", "1.2.0");
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+```

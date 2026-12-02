@@ -1,0 +1,75 @@
+```ts
+probe("on and once return unsubscribe functions", async () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const clickHandler = () => {};
+  const resetHandler = () => {};
+
+  const clickUnsubscribe = bus.on("click", clickHandler);
+  const resetUnsubscribe = bus.once("reset", resetHandler);
+
+  clickUnsubscribe();
+  resetUnsubscribe();
+
+  return { clickUnsubscribe, resetUnsubscribe };
+});
+
+probe("listeners are called with correct payloads", async () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const clickHandler = vi.fn();
+  const resetHandler = vi.fn();
+
+  bus.on("click", clickHandler);
+  bus.once("reset", resetHandler);
+
+  bus.emit("click", 42);
+  bus.emit("reset");
+
+  return { clickHandler, resetHandler };
+});
+
+probe("listeners are not called with incorrect payloads", async () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const clickHandler = vi.fn();
+  const resetHandler = vi.fn();
+
+  bus.on("click", clickHandler);
+  bus.once("reset", resetHandler);
+
+  bus.emit("click", "not a number"); // Should not call clickHandler
+  bus.emit("reset", 42); // Should not call resetHandler
+
+  return { clickHandler, resetHandler };
+});
+
+probe("listeners are called idempotently", async () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const clickHandler = vi.fn();
+  const resetHandler = vi.fn();
+
+  bus.on("click", clickHandler);
+  bus.once("reset", resetHandler);
+
+  bus.emit("click", 42);
+  bus.emit("click", 42);
+  bus.emit("reset");
+  bus.emit("reset");
+
+  return { clickHandler, resetHandler };
+});
+
+probe("listeners added or removed during emit do not disrupt", async () => {
+  const bus = createTypedBus<{ click: number; reset: void }>();
+  const clickHandler = vi.fn();
+  const resetHandler = vi.fn();
+
+  bus.on("click", clickHandler);
+  bus.once("reset", resetHandler);
+
+  bus.emit("click", 42);
+  bus.on("click", () => clickHandler(43)); // Should not call this handler
+  bus.emit("reset");
+  bus.once("reset", () => resetHandler(44)); // Should not call this handler
+
+  return { clickHandler, resetHandler };
+});
+```

@@ -1,0 +1,60 @@
+{
+ "id": "node-24-http-idempotency-key-deduplication",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(68,40): error TS2345: Argum",
+  "type error:     Type 'OutgoingHttpHeader | undefined' is not assignable to type 'string'. |       Ty",
+  "type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(82,29): error TS2339: Prope",
+  "type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(55,25): error TS2339: Prope"
+ ],
+ "cand_tokens": [
+  661,
+  798,
+  741,
+  608
+ ],
+ "gen_seconds": 62.8,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

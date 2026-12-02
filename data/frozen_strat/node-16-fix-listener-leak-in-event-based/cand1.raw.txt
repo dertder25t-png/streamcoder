@@ -1,0 +1,39 @@
+// This function uses a combination of `Promise`, `setTimeout`, and `once` to ensure that:
+// - The timer is cleared and all listeners are removed when the event fires before the timeout.
+// - The timer and listeners are cleared when the timeout elapses.
+// - The function rejects immediately with the emitted error if an "error" event is emitted before the eventName event.
+
+```ts
+import type { EventEmitter } from "node:events";
+
+export function waitForEventWithTimeout(emitter: EventEmitter, eventName: string, timeoutMs: number): Promise<unknown> {
+  return new Promise<unknown>((resolve, reject) => {
+    const eventHandler = (data: unknown) => {
+      clearTimeout(timeoutTimer);
+      emitter.removeListener(eventName, eventHandler);
+      emitter.removeListener("error", errorHandler);
+      resolve(data);
+    };
+
+    const errorHandler = (error: unknown) => {
+      clearTimeout(timeoutTimer);
+      emitter.removeListener(eventName, eventHandler);
+      emitter.removeListener("error", errorHandler);
+      if (error instanceof Error) {
+        reject(error);
+      } else {
+        reject(new Error("Unknown error"));
+      }
+    };
+
+    const timeoutTimer = setTimeout(() => {
+      emitter.removeListener(eventName, eventHandler);
+      emitter.removeListener("error", errorHandler);
+      reject(new Error("timeout"));
+    }, timeoutMs);
+
+    emitter.once(eventName, eventHandler);
+    emitter.once("error", errorHandler);
+  });
+}
+```

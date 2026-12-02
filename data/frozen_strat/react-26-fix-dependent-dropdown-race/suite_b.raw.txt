@@ -1,0 +1,79 @@
+- Switching regions clears the currently selected city immediately.
+- Switching regions disables the city select while loading.
+- Out-of-order responses from earlier region fetches are ignored completely.
+- If fetchCities rejects, displays an error state with a Retry button.
+- Clicking Retry re-fetches only the currently selected region.
+- Empty or invalid input for regions is handled gracefully.
+- Boundaries of region and city selection are respected.
+- Repeated calls to RegionCityPicker do not cause memory leaks or duplicate listeners.
+
+```tsx
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { RegionCityPicker } from './RegionCityPicker';
+import { vi } from 'vitest';
+
+describe('RegionCityPicker', () => {
+  afterEach(cleanup);
+
+  test('Switching regions clears the currently selected city immediately', async () => {
+    const regions = ['Region A', 'Region B'];
+    const fetchCities = vi.fn(() => Promise.resolve(['City A', 'City B']));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'City' }), { target: { value: 'City A' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region B' } });
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'City' }).value).toBe(''));
+  });
+
+  test('Switching regions disables the city select while loading', async () => {
+    const regions = ['Region A', 'Region B'];
+    const fetchCities = vi.fn(() => new Promise((resolve) => setTimeout(resolve, 1000, ['City A', 'City B'])));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+
+    expect(screen.getByRole('combobox', { name: 'City' }).disabled).toBe(true);
+  });
+
+  test('Out-of-order responses from earlier region fetches are ignored completely', async () => {
+    const regions = ['Region A', 'Region B'];
+    const fetchCities = vi.fn((region) => Promise.resolve([region + ' City A', region + ' City B']));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region B' } });
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('Region B City B'));
+  });
+
+  test('If fetchCities rejects, displays an error state with a Retry button', async () => {
+    const regions = ['Region A'];
+    const fetchCities = vi.fn(() => Promise.reject(new Error('Failed to fetch cities')));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+
+    await waitFor(() => expect(screen.getByRole('alert')).toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+  });
+
+  test('Empty or invalid input for regions is handled gracefully', async () => {
+    const regions = ['Region A'];
+    const fetchCities = vi.fn(() => Promise.resolve(['City A', 'City B']));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: '' } });
+
+    expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('');
+  });
+});
+```

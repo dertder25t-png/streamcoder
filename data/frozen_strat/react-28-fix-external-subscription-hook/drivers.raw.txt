@@ -1,0 +1,53 @@
+```ts
+probe("initial render", async () => {
+  const store = {
+    subscribe: vi.fn(),
+    getSnapshot: vi.fn(() => "initial")
+  };
+  const { result } = renderHook(() => useExternalSnapshot(store));
+  expect(store.subscribe).toHaveBeenCalled();
+  expect(result.current).toBe("initial");
+  return snap();
+});
+
+probe("store change", async () => {
+  const store1 = {
+    subscribe: vi.fn(),
+    getSnapshot: vi.fn(() => "initial")
+  };
+  const store2 = {
+    subscribe: vi.fn(),
+    getSnapshot: vi.fn(() => "updated")
+  };
+  const { result, rerender } = renderHook(({ store }) => useExternalSnapshot(store), { initialProps: { store: store1 } });
+  rerender({ store: store2 });
+  expect(store1.subscribe).toHaveBeenCalled();
+  expect(store2.subscribe).toHaveBeenCalled();
+  expect(result.current).toBe("updated");
+  return snap();
+});
+
+probe("unmount", async () => {
+  const store = {
+    subscribe: vi.fn(),
+    getSnapshot: vi.fn(() => "initial")
+  };
+  const { unmount } = renderHook(() => useExternalSnapshot(store));
+  unmount();
+  expect(store.subscribe).toHaveBeenCalled();
+  expect(store.unsubscribe).toHaveBeenCalled();
+  return snap();
+});
+
+probe("synchronous update", async () => {
+  const store = {
+    subscribe: vi.fn(),
+    getSnapshot: vi.fn(() => "initial")
+  };
+  const { result } = renderHook(() => useExternalSnapshot(store));
+  store.getSnapshot.mockReturnValue("updated");
+  act(() => {});
+  expect(result.current).toBe("updated");
+  return snap();
+});
+```

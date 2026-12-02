@@ -1,0 +1,77 @@
+// The rate limiter must handle concurrent requests and ensure that the sliding window
+// logic correctly accounts for time passing and removes expired entries.
+// The keyFn must be robust to produce consistent keys for the same client across requests.
+// The now() function should be precise and used consistently to calculate time differences.
+// The Retry-After header should be calculated correctly for blocked requests.
+// The X-RateLimit-Remaining header should reflect the number of allowed requests left.
+// The size() function should accurately report the number of active client keys.
+// The module should clean up expired entries automatically to prevent memory leaks.
+
+```typescript
+import { performance } from 'node:perf_hooks';
+
+interface RateLimiterOptions {
+    windowMs: number;
+    maxRequests: number;
+    keyFn: (req: any) => string;
+    now: () => number;
+}
+
+class RateLimiter {
+    private options: RateLimiterOptions;
+    private buckets: Map<string, { lastRequest: number; requests: number }> = new Map();
+
+    constructor(options: RateLimiterOptions) {
+        this.options = options;
+    }
+
+    public wrap(handler: (req: any, res: any) => void) {
+        return (req: any, res: any) => {
+            const key = this.options.keyFn(req);
+            const now = this.options.now();
+            const bucket = this.buckets.get(key);
+
+            if (bucket) {
+                if (now - bucket.lastRequest >= this.options.windowMs) {
+                    bucket.requests = 1;
+                    bucket.lastRequest = now;
+                } else if (bucket.requests < this.options.maxRequests) {
+                    bucket.requests++;
+                } else {
+                    res.statusCode = 429;
+                    const retryAfter = Math.ceil(
+                        (bucket.lastRequest + this.options.windowMs - now) / 1000
+                    );
+                    res.setHeader('Retry-After', retryAfter.toString());
+                    res.end();
+                    return;
+                }
+            } else {
+                this.buckets.set(key, { lastRequest: now, requests: 1 });
+            }
+
+            res.setHeader('X-RateLimit-Limit', this.options.maxRequests.toString());
+            res.setHeader('X-RateLimit-Remaining', Math.max(0, this.options.maxRequests - this.buckets.get(key)!.requests).toString());
+
+            handler(req, res);
+        };
+    }
+
+    public size() {
+        let count = 0;
+        const now = this.options.now();
+        for (const [key, bucket] of this.buckets) {
+            if (now - bucket.lastRequest < this.options.windowMs) {
+                count++;
+            } else {
+                this.buckets.delete(key);
+            }
+        }
+        return count;
+    }
+}
+
+export function createRateLimiter(options: RateLimiterOptions): { wrap(handler: (req: any, res: any) => void): (req: any, res: any) => void; size(): number } {
+    return new RateLimiter(options);
+}
+```

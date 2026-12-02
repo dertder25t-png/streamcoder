@@ -1,0 +1,33 @@
+- Resolves with the emitted payload if eventName fires before timeoutMs, clearing the timer and removing all attached listeners.
+- Rejects with a timeout Error when timeoutMs elapses and removes both eventName and error listeners from the emitter.
+- Rejects immediately with the emitted error if the emitter emits "error" before eventName, leaving zero listeners behind.
+
+```ts
+import { waitForEventWithTimeout } from './waitForEventWithTimeout'; // Adjust the import path as necessary
+
+test("resolves with the emitted payload if eventName fires before timeoutMs", async () => {
+  const emitter = new EventEmitter();
+  const result = await waitForEventWithTimeout(emitter, 'data', 1000);
+  expect(result).toBe('payload');
+  expect(emitter.listenerCount('data')).toBe(0);
+  expect(emitter.listenerCount('error')).toBe(0);
+});
+
+test("rejects with a timeout Error when timeoutMs elapses and removes both eventName and error listeners from the emitter", async () => {
+  const emitter = new EventEmitter();
+  const promise = waitForEventWithTimeout(emitter, 'data', 100);
+  setTimeout(() => emitter.emit('data', 'payload'), 200);
+  await expect(promise).rejects.toThrow('timeout');
+  expect(emitter.listenerCount('data')).toBe(0);
+  expect(emitter.listenerCount('error')).toBe(0);
+});
+
+test("rejects immediately with the emitted error if the emitter emits 'error' before eventName", async () => {
+  const emitter = new EventEmitter();
+  const promise = waitForEventWithTimeout(emitter, 'data', 1000);
+  emitter.emit('error', new Error('error occurred'));
+  await expect(promise).rejects.toThrow('error occurred');
+  expect(emitter.listenerCount('data')).toBe(0);
+  expect(emitter.listenerCount('error')).toBe(0);
+});
+```

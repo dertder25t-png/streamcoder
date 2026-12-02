@@ -1,0 +1,30 @@
+- Static type inference extracts `{ orgId: string; repoId: string }` from "/orgs/:orgId/repos/:repoId" and `Record<never, never>` when no params exist.
+- Returns null for mismatched segment counts, wrong static literals, or empty parameter segments.
+- Percent-encoded segments (e.g., "hello%20world") are decoded safely, and malformed percent encodings return null instead of throwing.
+
+```ts
+test("extracts parameters correctly", () => {
+  const match = createRouteMatcher("/orgs/:orgId/repos/:repoId");
+  expect(match("/orgs/123/repos/456")).toEqual({ orgId: "123", repoId: "456" });
+  expect(match("/orgs/123/repos/456?query=param")).toEqual({ orgId: "123", repoId: "456" });
+  expect(match("/orgs/123/repos/456#fragment")).toEqual({ orgId: "123", repoId: "456" });
+  expect(match("/orgs/123/repos/456/extra")).toBeNull();
+  expect(match("/orgs/123")).toBeNull();
+  expect(match("/orgs/123/repos")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839/404142")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839/404142/434445")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839/404142/434445/464748")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839/404142/434445/464748/495051")).toBeNull();
+  expect(match("/orgs/123/repos/456/extra/789/101112/131415/161718/192021/222324/252627/282930/313233/343536/373839/404142/434445/464748/495051/525

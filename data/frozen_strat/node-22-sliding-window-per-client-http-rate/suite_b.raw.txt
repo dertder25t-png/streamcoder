@@ -1,0 +1,57 @@
+- Test with empty or invalid input for `createRateLimiter`.
+- Test boundary conditions for `windowMs` and `maxRequests`.
+- Test repeated calls within and outside the rate limit window.
+- Test that expired client buckets are automatically evicted.
+- Test that the `size()` method returns the correct number of client keys.
+
+```ts
+test("createRateLimiter with empty or invalid input", () => {
+  expect(() => createRateLimiter({})).toThrow("windowMs is required");
+  expect(() => createRateLimiter({ windowMs: 1000 })).toThrow("maxRequests is required");
+  expect(() => createRateLimiter({ windowMs: 1000, maxRequests: 5 })).toThrow("keyFn is required");
+  expect(() => createRateLimiter({ windowMs: 1000, maxRequests: 5, keyFn: () => "" })).toThrow("now is required");
+});
+
+test("boundary conditions for windowMs and maxRequests", () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 1, keyFn: () => "client1", now: () => Date.now() });
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+});
+
+test("repeated calls within and outside the rate limit window", () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: () => "client1", now: () => Date.now() });
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  setTimeout(() => {
+    expect(size()).toBe(0);
+  }, 1500);
+});
+
+test("expired client buckets are automatically evicted", () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 1, keyFn: () => "client1", now: () => Date.now() });
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  setTimeout(() => {
+    expect(size()).toBe(0);
+  }, 1500);
+});
+
+test("the size() method returns the correct number of client keys", () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: () => "client1", now: () => Date.now() });
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  wrap(() => {}, () => {})();
+  expect(size()).toBe(1);
+  setTimeout(() => {
+    expect(size()).toBe(0);
+  }, 1500);
+});
+```

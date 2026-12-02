@@ -1,0 +1,29 @@
+- Returns parsed JSON or `fallback` if `ENOENT` occurs or JSON parsing fails.
+
+```ts
+test("returns parsed JSON if file exists", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.json");
+  await fs.promises.writeFile(filePath, JSON.stringify({ key: "value" }));
+
+  const result = await readJsonSafe<{ key: string }>(filePath, { key: "default" });
+  expect(result).toEqual({ key: "value" });
+});
+
+test("returns fallback if file does not exist", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "nonexistent.json");
+
+  const result = await readJsonSafe<{ key: string }>(filePath, { key: "default" });
+  expect(result).toEqual({ key: "default" });
+});
+
+test("returns fallback if JSON parsing fails", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "malformed.json");
+  await fs.promises.writeFile(filePath, "not valid JSON");
+
+  const result = await readJsonSafe<{ key: string }>(filePath, { key: "default" });
+  expect(result).toEqual({ key: "default" });
+});
+```

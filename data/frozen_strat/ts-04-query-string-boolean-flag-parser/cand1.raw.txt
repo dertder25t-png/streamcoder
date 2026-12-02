@@ -1,0 +1,27 @@
+// The function should handle leading '?' characters.
+// Case-insensitivity is required, so 'TRUE' and 'true' should both be true.
+// Repeated keys should use the last occurrence, so ?debug&debug=false should result in { debug: false }.
+// Unrecognized values should be omitted, so ?mode=fast should result in an empty object.
+
+```typescript
+export function parseBooleanFlags(query: string): Record<string, boolean> {
+    const flags: Record<string, boolean> = {};
+    const params = query.startsWith('?') ? query.slice(1) : query;
+    const pairs = params.split('&');
+
+    for (const pair of pairs) {
+        const [key, value] = pair.split('=');
+        if (key) {
+            const normalizedKey = key.toLowerCase();
+            const normalizedValue = value ? value.toLowerCase() : 'true';
+            if (['true', '1', 'yes'].includes(normalizedValue)) {
+                flags[normalizedKey] = true;
+            } else if (['false', '0', 'no'].includes(normalizedValue)) {
+                flags[normalizedKey] = false;
+            }
+        }
+    }
+
+    return flags;
+}
+```

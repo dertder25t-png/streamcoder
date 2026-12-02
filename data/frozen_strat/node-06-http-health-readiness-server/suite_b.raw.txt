@@ -1,0 +1,61 @@
+- GET /live always returns HTTP 200 with Content-Type: application/json and {"status":"ok"}.
+- GET /ready returns 200 when checkReady() resolves true, and 503 when it resolves false or rejects.
+- Non-GET methods on /live or /ready return 405 with an Allow: GET header; unknown paths return 404 JSON.
+
+```ts
+import { createHealthServer } from './createHealthServer'; // Adjust the import path as necessary
+import { test, expect, vi } from 'vitest';
+import { createServer, IncomingMessage, ServerResponse } from 'http';
+import { promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+
+async function createTestServer(checkReady: () => Promise<boolean>): Promise<[IncomingMessage, ServerResponse]> {
+  const server = createHealthServer(checkReady);
+  return new Promise<[IncomingMessage, ServerResponse]>((resolve, reject) => {
+    server.listen(0, '127.0.0.1', () => {
+      const port = (server.address() as { port: number }).port;
+      const req = new IncomingMessage({ url: '/live', method: 'GET', headers: { host: '127.0.0.1' } });
+      const res = new ServerResponse(req);
+      res.on('finish', () => resolve([req, res]));
+      req.pipe(res);
+    });
+  });
+}
+
+test('GET /live returns 200 with {"status":"ok"}', async () => {
+  const [req, res] = await createTestServer(() => Promise.resolve(true));
+  expect(res.statusCode).toBe(200);
+  expect(res.headers['content-type']).toBe('application/json');
+  expect(JSON.parse(res.readableStreamDefaultReader().read().value.toString())).toEqual({ status: 'ok' });
+});
+
+test('GET /ready returns 200 when checkReady resolves true', async () => {
+  const [req, res] = await createTestServer(() => Promise.resolve(true));
+  expect(res.statusCode).toBe(200);
+});
+
+test('GET /ready returns 503 when checkReady resolves false', async () => {
+  const [req, res] = await createTestServer(() => Promise.resolve(false));
+  expect(res.statusCode).toBe(503);
+});
+
+test('GET /ready returns 503 when checkReady rejects', async () => {
+  const [req, res] = await createTestServer(() => Promise.reject(new Error('Test error')));
+  expect(res.statusCode).toBe(503);
+});
+
+test('Non-GET methods on /live return 405 with Allow: GET', async () => {
+  const [req, res] = await createTestServer(() => Promise.resolve(true));
+  req.method = 'POST';
+  expect(res.statusCode).toBe(405);
+  expect(res.headers['allow']).toBe('GET');
+});
+
+test('Unknown paths return 404 JSON', async () => {
+  const [req, res] = await createTestServer(() => Promise.resolve(true));
+  req.url = '/unknown';
+  expect(res.statusCode).toBe(404);
+  expect(JSON.parse(res.readableStreamDefaultReader().read().value.toString())).toEqual({ error: 'Not Found' });
+});
+```

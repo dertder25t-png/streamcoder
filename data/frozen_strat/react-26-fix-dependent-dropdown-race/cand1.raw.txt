@@ -1,0 +1,105 @@
+// The trickiest edge cases are:
+// 1. Rapid switching between regions where the earlier fetch resolves after the later one.
+// 2. Handling out-of-order responses from the fetchCities function.
+// 3. Clearing the selected city when switching regions.
+// 4. Disabling the city select while loading.
+// 5. Only re-fetching the currently selected region when retrying.
+
+// Boundary inputs:
+// - regions: Array of strings
+// - fetchCities: Function that takes a region string and returns a Promise of an array of city strings
+// - onChange: Function that takes an object with region and city strings
+
+// Cleanup requirements:
+// - Clear the selected city when switching regions.
+// - Disable the city select while loading.
+// - Reset the error state when retrying.
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function RegionCityPicker({
+  regions,
+  fetchCities,
+  onChange,
+}: {
+  regions: string[];
+  fetchCities: (region: string) => Promise<string[]>;
+  onChange: (value: { region: string; city: string }) => void;
+}) {
+  const [region, setRegion] = useState("");
+  const [city, setCity] = useState("");
+  const [cities, setCities] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [currentRequest, setCurrentRequest] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!region) {
+      setCity("");
+      return;
+    }
+    setCurrentRequest(region);
+    setLoading(true);
+    setError(false);
+    fetchCities(region)
+      .then((list) => {
+        if (currentRequest === region) {
+          setCities(list);
+          setLoading(false);
+        }
+      })
+      .catch((error) => {
+        if (error instanceof Error) {
+          if (currentRequest === region) {
+            setError(true);
+            setLoading(false);
+          }
+        }
+      });
+  }, [region, attempt, currentRequest]);
+
+  return (
+    <div>
+      <label>
+        Region
+        <select value={region} onChange={(e) => setRegion(e.target.value)}>
+          <option value="">Select a region</option>
+          {regions.map((r) => (
+            <option key={r} value={r}>
+              {r}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        City
+        <select
+          value={city}
+          onChange={(e) => {
+            setCity(e.target.value);
+            onChange({ region, city: e.target.value });
+          }}
+          disabled={loading}
+        >
+          <option value="">Select a city</option>
+          {cities.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
+      </label>
+      {error && (
+        <div role="alert">
+          Could not load cities.
+          <button type="button" onClick={() => setAttempt((a) => a + 1)}>
+            Retry
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+```

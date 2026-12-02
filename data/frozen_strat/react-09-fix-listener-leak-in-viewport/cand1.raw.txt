@@ -1,0 +1,33 @@
+// The trickiest edge cases are handling initial render with the correct width, ensuring the resize listener is only added once, and properly cleaning up the listener on unmount.
+// Boundary inputs are the exact widths 640 and 1024, as well as edge cases like window resizing to widths just below or above these thresholds.
+// Cleanup requirements include removing the resize listener when the component unmounts to prevent memory leaks.
+
+```tsx
+import { useEffect, useState } from "react";
+
+export function ViewportBadge() {
+  const [kind, setKind] = useState("desktop");
+
+  useEffect(() => {
+    const handleResize = () => {
+      const w = window.innerWidth;
+      if (w <= 640) setKind("mobile");
+      else if (w <= 1024) setKind("tablet");
+      else setKind("desktop");
+    };
+
+    // Initialize with current window width
+    handleResize();
+
+    // Add resize listener
+    window.addEventListener("resize", handleResize);
+
+    // Cleanup on unmount
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  return <span>{kind}</span>;
+}
+```

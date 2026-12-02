@@ -1,0 +1,60 @@
+{
+ "id": "node-25-fix-stampede-stale-mtime-bug-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-25-fix-stampede-stale-mtime-bug-in/solution.ts(25,16): error TS2353: Object l",
+  "type error: .runs/node-25-fix-stampede-stale-mtime-bug-in/solution.ts(18,32): error TS18048: 'bStats",
+  "type error: .runs/node-25-fix-stampede-stale-mtime-bug-in/solution.ts(68,5): error TS1042: 'async' m",
+  "type error: .runs/node-25-fix-stampede-stale-mtime-bug-in/solution.ts(54,25): error TS2739: Type 'Bu"
+ ],
+ "cand_tokens": [
+  505,
+  609,
+  452,
+  460
+ ],
+ "gen_seconds": 47.5,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

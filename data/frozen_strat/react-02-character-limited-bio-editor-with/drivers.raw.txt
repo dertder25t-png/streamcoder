@@ -1,0 +1,46 @@
+```ts
+probe("renders textarea with counter and button", async () => {
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={() => {}} />);
+  await waitFor(() => screen.getByRole("textbox"));
+  await waitFor(() => screen.getByText("10 characters left"));
+  await waitFor(() => screen.getByRole("button", { name: "Submit" }));
+  return snap();
+});
+
+probe("updates counter as text is typed", async () => {
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={() => {}} />);
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "Hello" } });
+  await waitFor(() => screen.getByText("5 characters left"));
+  return snap();
+});
+
+probe("marks counter with warning state", async () => {
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={() => {}} />);
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "Hello World" } });
+  await waitFor(() => screen.getByText("0 characters left").closest("[data-state='warning']"));
+  return snap();
+});
+
+probe("disables submit button on empty input", async () => {
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={() => {}} />);
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "" } });
+  await waitFor(() => screen.getByRole("button", { name: "Submit" }).closest("button:disabled"));
+  return snap();
+});
+
+probe("disables submit button on over-limit input", async () => {
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={() => {}} />);
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: "Hello World!" } });
+  await waitFor(() => screen.getByRole("button", { name: "Submit" }).closest("button:disabled"));
+  return snap();
+});
+
+probe("calls onSubmit with trimmed value on submit", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.input(screen.getByRole("textbox"), { target: { value: " Hello " } });
+  fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(onSubmit).toHaveBeenCalledWith("Hello"));
+  return snap();
+});
+```

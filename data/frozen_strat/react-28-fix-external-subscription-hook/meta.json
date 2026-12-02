@@ -1,0 +1,60 @@
+{
+ "id": "react-28-fix-external-subscription-hook",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: switches stores: unsubscribes from the old one and follows the new one; under StrictMod",
+  "test failed: switches stores: unsubscribes from the old one and follows the new one; under StrictMod",
+  "type error: .runs/react-28-fix-external-subscription-hook/solution.tsx(20,26): error TS2345: Argumen",
+  "test failed: switches stores: unsubscribes from the old one and follows the new one; under StrictMod"
+ ],
+ "cand_tokens": [
+  130,
+  234,
+  154,
+  134
+ ],
+ "gen_seconds": 23.9,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 1,
+  "b": 0
+ },
+ "errors": []
+}

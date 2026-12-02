@@ -1,0 +1,43 @@
+- Every task appears in a wave strictly after all of its dependencies, with task IDs sorted lexicographically within each wave for determinism.
+- Missing dependency IDs or duplicate task IDs throw a descriptive Error.
+- Cyclic dependencies throw an Error whose message identifies at least one task participating in the cycle.
+
+```ts
+test("tasks with no dependencies are in the first wave", () => {
+  const tasks = [{ id: "a", dependsOn: [] }, { id: "b", dependsOn: [] }];
+  expect(planExecutionBatches(tasks)).toEqual([["a", "b"]]);
+});
+
+test("tasks with dependencies are ordered correctly", () => {
+  const tasks = [
+    { id: "a", dependsOn: [] },
+    { id: "b", dependsOn: ["a"] },
+    { id: "c", dependsOn: ["b"] },
+  ];
+  expect(planExecutionBatches(tasks)).toEqual([["a"], ["b"], ["c"]]);
+});
+
+test("missing dependency throws an error", () => {
+  const tasks = [
+    { id: "a", dependsOn: [] },
+    { id: "b", dependsOn: ["c"] },
+  ];
+  expect(() => planExecutionBatches(tasks)).toThrowError("Missing dependency ID: c");
+});
+
+test("duplicate task ID throws an error", () => {
+  const tasks = [
+    { id: "a", dependsOn: [] },
+    { id: "a", dependsOn: [] },
+  ];
+  expect(() => planExecutionBatches(tasks)).toThrowError("Duplicate task ID: a");
+});
+
+test("cyclic dependency throws an error", () => {
+  const tasks = [
+    { id: "a", dependsOn: ["b"] },
+    { id: "b", dependsOn: ["a"] },
+  ];
+  expect(() => planExecutionBatches(tasks)).toThrowError("Cyclic dependency involving task: a");
+});
+```

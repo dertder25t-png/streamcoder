@@ -1,0 +1,25 @@
+```ts
+probe("empty row", async () => {
+  return formatCsvRow([]);
+});
+
+probe("single string", async () => {
+  return formatCsvRow(["Hello, World"]);
+});
+
+probe("string with commas and quotes", async () => {
+  return formatCsvRow(["This is a \"quoted\" string, with commas"]);
+});
+
+probe("string starting with special character", async () => {
+  return formatCsvRow(["=This is a formula"]);
+});
+
+probe("number and boolean", async () => {
+  return formatCsvRow([123, true, null, undefined]);
+});
+
+probe("negative number", async () => {
+  return formatCsvRow([-42]);
+});
+```

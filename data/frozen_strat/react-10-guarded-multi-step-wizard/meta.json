@@ -1,0 +1,60 @@
+{
+ "id": "react-10-guarded-multi-step-wizard",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: shows Finish on the last step and calls onComplete once",
+  "test failed: Back is disabled on the first step; Next is disabled when the current step is invalid a",
+  "type error:     Types of property 'id' are incompatible. |       Type 'string' is not assignable to ",
+  "test failed: shows Finish on the last step and calls onComplete once; does not complete when the las"
+ ],
+ "cand_tokens": [
+  386,
+  488,
+  410,
+  408
+ ],
+ "gen_seconds": 40.4,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

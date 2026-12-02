@@ -1,0 +1,60 @@
+{
+ "id": "node-21-fix-symlink-escape-range-bug-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: answers HEAD with the same headers as GET and no body; returns 404 for missing files an",
+  "",
+  "test failed: serves files inside the root with an accurate Content-Length; answers HEAD with the sam",
+  "type error: .runs/node-21-fix-symlink-escape-range-bug-in/solution.ts(43,19): error TS2339: Property"
+ ],
+ "cand_tokens": [
+  305,
+  360,
+  333,
+  363
+ ],
+ "gen_seconds": 46.8,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

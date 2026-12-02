@@ -1,0 +1,68 @@
+- Test that `streamToBuffer` rejects with an error when given a non-Readable input.
+- Test that `streamToBuffer` resolves with an empty Buffer when given an empty Readable stream.
+- Test that `streamToBuffer` resolves with the correct Buffer when given a Readable stream with a single chunk.
+- Test that `streamToBuffer` resolves with the correct Buffer when given a Readable stream with multiple chunks.
+- Test that `streamToBuffer` cleans up resources when the stream ends.
+- Test that `streamToBuffer` cleans up resources when the stream errors.
+
+```ts
+import { streamToBuffer } from './streamToBuffer'; // Adjust the import path as necessary
+import { Readable } from 'stream';
+import { promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+
+test('rejects with an error when given a non-Readable input', async () => {
+  await expect(streamToBuffer('not a stream')).rejects.toThrowError('Input must be a Readable stream');
+});
+
+test('resolves with an empty Buffer when given an empty Readable stream', async () => {
+  const stream = new Readable();
+  const buffer = await streamToBuffer(stream);
+  expect(buffer).toEqual(Buffer.alloc(0));
+});
+
+test('resolves with the correct Buffer when given a Readable stream with a single chunk', async () => {
+  const stream = new Readable();
+  const chunk = Buffer.from('test');
+  stream.push(chunk);
+  stream.push(null);
+  const buffer = await streamToBuffer(stream);
+  expect(buffer).toEqual(chunk);
+});
+
+test('resolves with the correct Buffer when given a Readable stream with multiple chunks', async () => {
+  const stream = new Readable();
+  const chunk1 = Buffer.from('test');
+  const chunk2 = Buffer.from('1234');
+  stream.push(chunk1);
+  stream.push(chunk2);
+  stream.push(null);
+  const buffer = await streamToBuffer(stream);
+  expect(buffer).toEqual(Buffer.concat([chunk1, chunk2]));
+});
+
+test('cleans up resources when the stream ends', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), "st-"));
+  const filePath = join(dir, 'test.txt');
+  const fileStream = fs.createWriteStream(filePath);
+  fileStream.write('test');
+  fileStream.end();
+
+  const stream = fs.createReadStream(filePath);
+  await streamToBuffer(stream);
+  await fs.promises.access(filePath, fs.constants.F_OK);
+});
+
+test('cleans up resources when the stream errors', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), "st-"));
+  const filePath = join(dir, 'test.txt');
+  const fileStream = fs.createWriteStream(filePath);
+  fileStream.write('test');
+  fileStream.end();
+
+  const stream = fs.createReadStream(filePath);
+  stream.on('error', () => {});
+  await expect(streamToBuffer(stream)).rejects.toThrowError();
+});
+```

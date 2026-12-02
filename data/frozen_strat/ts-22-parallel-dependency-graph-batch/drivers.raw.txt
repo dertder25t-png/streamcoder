@@ -1,0 +1,47 @@
+```ts
+probe("empty input", async () => {
+  return planExecutionBatches([]);
+});
+
+probe("single task", async () => {
+  return planExecutionBatches([{ id: "a", dependsOn: [] }]);
+});
+
+probe("two independent tasks", async () => {
+  return planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "b", dependsOn: [] }]);
+});
+
+probe("two tasks with one dependency", async () => {
+  return planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "b", dependsOn: ["a"] }]);
+});
+
+probe("cyclic dependency", async () => {
+  try {
+    await planExecutionBatches([{ id: "a", dependsOn: ["b"] }, { id: "b", dependsOn: ["a"] }]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("missing dependency", async () => {
+  try {
+    await planExecutionBatches([{ id: "a", dependsOn: ["b"] }]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("duplicate task ID", async () => {
+  try {
+    await planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "a", dependsOn: [] }]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+```

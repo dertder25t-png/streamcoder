@@ -1,0 +1,47 @@
+// Trickiest edge cases:
+// - If a key is not present in an item, consider it as undefined for sorting purposes.
+// - If no specs are provided, return the original array.
+// - Handle cases where the same key appears multiple times in specs with different directions.
+
+// Boundary inputs:
+// - Empty array of items should return an empty array.
+// - Empty array of specs should return the original array of items.
+
+// Cleanup requirements:
+// - Ensure that the original array is not mutated.
+// - The sorting should be stable, preserving the original order of records with equal keys.
+
+```typescript
+export function sortRecordsByKeys<T>(items: readonly T[], specs: readonly { key: keyof T; direction?: "asc" | "desc" }[]): T[] {
+    if (specs.length === 0) return [...items];
+
+    return [...items].sort((a, b) => {
+        for (const { key, direction = 'asc' } of specs) {
+            const valueA = a[key] as unknown;
+            const valueB = b[key] as unknown;
+
+            if (valueA === valueB) continue;
+
+            if (typeof valueA === 'string' && typeof valueB === 'string') {
+                const comparison = valueA.localeCompare(valueB);
+                if (direction === 'desc') return -comparison;
+                return comparison;
+            }
+
+            if (typeof valueA === 'number' && typeof valueB === 'number') {
+                const comparison = valueA - valueB;
+                if (direction === 'desc') return -comparison;
+                return comparison;
+            }
+
+            if (typeof valueA === 'boolean' && typeof valueB === 'boolean') {
+                const comparison = valueA - valueB;
+                if (direction === 'desc') return -comparison;
+                return comparison;
+            }
+        }
+
+        return 0;
+    });
+}
+```

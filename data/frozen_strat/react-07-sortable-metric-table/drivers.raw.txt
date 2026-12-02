@@ -1,0 +1,35 @@
+```ts
+probe("sort ascending", async () => {
+  const { getByRole, getByText } = render(<SortableTable rows={rows} columns={columns} />);
+  fireEvent.click(getByText("Name"));
+  return snap();
+});
+
+probe("sort descending", async () => {
+  const { getByRole, getByText } = render(<SortableTable rows={rows} columns={columns} />);
+  fireEvent.click(getByText("Name"));
+  fireEvent.click(getByText("Name"));
+  return snap();
+});
+
+probe("sort none", async () => {
+  const { getByRole, getByText } = render(<SortableTable rows={rows} columns={columns} />);
+  fireEvent.click(getByText("Name"));
+  fireEvent.click(getByText("Name"));
+  fireEvent.click(getByText("Name"));
+  return snap();
+});
+
+probe("sort different column", async () => {
+  const { getByRole, getByText } = render(<SortableTable rows={rows} columns={columns} />);
+  fireEvent.click(getByText("Name"));
+  fireEvent.click(getByText("Age"));
+  return snap();
+});
+
+probe("sort numeric column", async () => {
+  const { getByRole, getByText } = render(<SortableTable rows={rows} columns={numericColumns} />);
+  fireEvent.click(getByText("Age"));
+  return snap();
+});
+```

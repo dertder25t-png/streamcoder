@@ -1,0 +1,60 @@
+{
+ "id": "node-20-graceful-http-server-shutdown",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(30,20): error TS2339: Property '",
+  "test failed: lets in-flight requests finish with their full response, and refuses new connections; c",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(24,28): error TS2339: Property '",
+  "test failed: force-closes stalled sockets after drainTimeoutMs; returns the same promise for concurr"
+ ],
+ "cand_tokens": [
+  249,
+  438,
+  248,
+  215
+ ],
+ "gen_seconds": 33.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

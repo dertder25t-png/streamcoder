@@ -1,0 +1,41 @@
+// Trickiest edge cases:
+// - What if windowSize is 0? Should it return the array itself?
+// - What if windowSize is 1? Should it return the array itself?
+// - What if windowSize is larger than the array? Should it return an empty array?
+// - What if the array contains non-numeric values? Should it throw an error?
+
+// Boundary inputs:
+// - Empty array should return an empty array.
+// - Single element array should return an array with the same single element.
+// - Array with fewer elements than windowSize should return an empty array.
+// - Array with identical elements should return an array with the same elements.
+
+// Cleanup requirements:
+// - No need to clean up any resources.
+
+```ts
+export function movingWindowMean(values: readonly number[], windowSize: number): number[] {
+    if (!Number.isInteger(windowSize) || windowSize <= 0) {
+        throw new RangeError('windowSize must be a positive integer');
+    }
+    if (values.length < windowSize) {
+        return [];
+    }
+
+    const result: number[] = [];
+    let windowSum = 0;
+    let windowStart = 0;
+
+    for (let windowEnd = 0; windowEnd < values.length; windowEnd++) {
+        windowSum += values[windowEnd];
+
+        if (windowEnd - windowStart + 1 === windowSize) {
+            result.push(windowSum / windowSize);
+            windowSum -= values[windowStart];
+            windowStart++;
+        }
+    }
+
+    return result;
+}
+```

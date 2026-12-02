@@ -1,0 +1,60 @@
+{
+ "id": "node-01-recursive-file-size-summary-by",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: groups extensionless files and dotfiles under (no-ext)",
+  "",
+  "test failed: aggregates nested directories with lowercase extension keys; groups extensionless files",
+  "type error: .runs/node-01-recursive-file-size-summary-by/solution.ts(32,45): error TS2339: Property "
+ ],
+ "cand_tokens": [
+  331,
+  348,
+  311,
+  329
+ ],
+ "gen_seconds": 26.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

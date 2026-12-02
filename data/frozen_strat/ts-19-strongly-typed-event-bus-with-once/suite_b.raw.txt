@@ -1,0 +1,69 @@
+- Test that `createTypedBus` returns an object with `on`, `once`, `off`, and `emit` methods.
+- Test that `on` and `once` return idempotent unsubscribe functions.
+- Test that listeners added or removed during `emit` do not disrupt or skip already-registered listeners for that same emission cycle.
+- Test that events typed as `void` can be emitted with one argument (`bus.emit("reset")`).
+- Test that payload events fail type-checking if the payload is omitted or wrong.
+- Test that calling `off` with an invalid id does not throw an error.
+- Test that calling `once` with an invalid event name does not throw an error.
+- Test that calling `on` with an invalid event name does not throw an error.
+- Test that calling `emit` with an invalid event name does not throw an error.
+- Test that calling `off` with an id that was never returned by `on` or `once` does not throw an error.
+- Test that calling `once` with an event name that was already emitted does not call the listener.
+- Test that calling `on` with an event name that was already emitted calls the listener immediately with the last payload.
+- Test that calling `emit` with an event name that was already emitted calls all listeners with the payload.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `off` with an id that was returned by `on` or `once` removes the listener.
+- Test that calling `once` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `on` with an event name that was already emitted removes the listener after calling it.
+- Test that calling `emit` with

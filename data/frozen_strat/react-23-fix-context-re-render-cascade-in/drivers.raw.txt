@@ -1,0 +1,43 @@
+```ts
+probe("increment unread count", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useUnreadCount());
+  fireEvent.click(getByText("Increment Unread"));
+  rerender();
+  return getByRole("status").textContent;
+});
+
+probe("update user name", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useUserName());
+  fireEvent.change(getByRole("textbox"), { target: { value: "New Name" } });
+  rerender();
+  return getByRole("textbox").value;
+});
+
+probe("increment unread count without re-rendering user name", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useUserName());
+  fireEvent.click(getByText("Increment Unread"));
+  rerender();
+  return getByRole("textbox").value;
+});
+
+probe("update user name without re-rendering unread count", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useUnreadCount());
+  fireEvent.change(getByRole("textbox"), { target: { value: "New Name" } });
+  rerender();
+  return getByRole("status").textContent;
+});
+
+probe("useStoreActions increment unread count", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useStoreActions());
+  fireEvent.click(getByText("Increment Unread"));
+  rerender();
+  return getByRole("status").textContent;
+});
+
+probe("useStoreActions update user name", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => useStoreActions());
+  fireEvent.change(getByRole("textbox"), { target: { value: "New Name" } });
+  rerender();
+  return getByRole("textbox").value;
+});
+```

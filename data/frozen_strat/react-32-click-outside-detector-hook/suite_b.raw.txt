@@ -1,0 +1,56 @@
+- Test with empty ref
+- Test with invalid ref
+- Test with repeated calls
+- Test with cleanup on unmount
+- Test with click inside the element
+- Test with click outside the element
+
+```ts
+import { renderHook, act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { useClickOutside } from './useClickOutside';
+
+afterEach(cleanup);
+
+test('Test with empty ref', () => {
+  const { result } = renderHook(() => useClickOutside(null, () => {}));
+  expect(result.current).toBeUndefined();
+});
+
+test('Test with invalid ref', () => {
+  const { result } = renderHook(() => useClickOutside({} as React.RefObject<HTMLElement>, () => {}));
+  expect(result.current).toBeUndefined();
+});
+
+test('Test with repeated calls', () => {
+  const handler = vi.fn();
+  const { rerender } = renderHook(() => useClickOutside({ current: document.createElement('div') } as React.RefObject<HTMLElement>, handler));
+  rerender();
+  rerender();
+  fireEvent.click(document.createElement('div'));
+  expect(handler).not.toHaveBeenCalled();
+});
+
+test('Test with cleanup on unmount', () => {
+  const handler = vi.fn();
+  const { unmount } = renderHook(() => useClickOutside({ current: document.createElement('div') } as React.RefObject<HTMLElement>, handler));
+  unmount();
+  fireEvent.click(document.createElement('div'));
+  expect(handler).not.toHaveBeenCalled();
+});
+
+test('Test with click inside the element', () => {
+  const handler = vi.fn();
+  const ref = { current: document.createElement('div') } as React.RefObject<HTMLElement>;
+  renderHook(() => useClickOutside(ref, handler));
+  fireEvent.click(ref.current);
+  expect(handler).not.toHaveBeenCalled();
+});
+
+test('Test with click outside the element', () => {
+  const handler = vi.fn();
+  const ref = { current: document.createElement('div') } as React.RefObject<HTMLElement>;
+  renderHook(() => useClickOutside(ref, handler));
+  fireEvent.click(document.createElement('div'));
+  expect(handler).toHaveBeenCalled();
+});
+```

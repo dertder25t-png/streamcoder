@@ -1,0 +1,49 @@
+```ts
+probe("empty array", async () => {
+  return normalizeArchivePaths([]);
+});
+
+probe("single valid path", async () => {
+  return normalizeArchivePaths(["/path/to/file"]);
+});
+
+probe("multiple valid paths", async () => {
+  return normalizeArchivePaths(["/path/to/file", "/another/path"]);
+});
+
+probe("backslashes and leading slashes", async () => {
+  return normalizeArchivePaths(["C:\\path\\to\\file", "/path/to/file"]);
+});
+
+probe("duplicate slashes", async () => {
+  return normalizeArchivePaths(["/path//to//file"]);
+});
+
+probe("leading ./", async () => {
+  return normalizeArchivePaths(["./path/to/file"]);
+});
+
+probe("parent traversal", async () => {
+  try {
+    normalizeArchivePaths(["/path/../to/file"]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("Windows drive prefix", async () => {
+  try {
+    normalizeArchivePaths(["C:\\path\\to\\file"]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("duplicate entries", async () => {
+  return normalizeArchivePaths(["/path/to/file", "/path/to/file"]);
+});
+```

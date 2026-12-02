@@ -1,0 +1,30 @@
+// Handling ENOENT (file not found) errors specifically and re-throwing other errors
+// is crucial to distinguish between missing files and other issues like permission errors.
+// We need to ensure that the function does not swallow these errors, as they can indicate
+// deeper issues that need to be addressed.
+// Additionally, we should avoid creating a map entry for paths that fail with ENOENT,
+// as the requirement is to silently omit those paths.
+
+```ts
+import { promises as fs } from "node:fs";
+
+export async function readExistingFiles(paths: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  await Promise.all(
+    paths.map(async (p) => {
+      try {
+        const content = await fs.readFile(p, "utf8");
+        out.set(p, content);
+      } catch (error: unknown) {
+        if (error instanceof Error && error.code === "ENOENT") {
+          // Ignore ENOENT errors, as the file is not present
+        } else {
+          // Re-throw other errors
+          throw error;
+        }
+      }
+    }),
+  );
+  return out;
+}
+```

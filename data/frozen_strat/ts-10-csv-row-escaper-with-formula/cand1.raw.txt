@@ -1,0 +1,28 @@
+// CSV serialization for RFC 4180 requires handling special characters and quoting.
+// Leading =, +, -, @ in strings need to be prefixed with a single quote.
+// Numbers and booleans should be converted to strings.
+// null and undefined should be represented as empty cells.
+// Commas, quotes, and newlines within strings should be escaped with double quotes.
+
+```ts
+export function formatCsvRow(cells: readonly (string | number | boolean | null | undefined)[]): string {
+    const formatCell = (cell: string | number | boolean | null | undefined): string => {
+        if (cell === null || cell === undefined) {
+            return '';
+        }
+        if (typeof cell === 'number' || typeof cell === 'boolean') {
+            return String(cell);
+        }
+        if (cell.startsWith('=', '+', '-', '@')) {
+            cell = `'${cell}`;
+        }
+        if (cell.includes(',') || cell.includes('"') || cell.includes('\n')) {
+            cell = cell.replace(/"/g, '""').replace(/\r?\n/g, '\r\n');
+            cell = `"${cell}"`;
+        }
+        return cell;
+    };
+
+    return cells.map(formatCell).join(',');
+}
+```

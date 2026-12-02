@@ -1,0 +1,42 @@
+// This function is designed to normalize archive paths, ensuring they are in a format suitable for Unix-like systems (forward slashes) and to reject any paths that could lead to parent directory traversal or contain Windows drive prefixes.
+// Key edge cases:
+// - Windows backslashes need to be converted to forward slashes.
+// - Leading './' or '/' should be removed.
+// - Duplicate slashes should be collapsed.
+// - Paths containing '..' segments should be rejected.
+// - Paths with Windows drive prefixes like 'C:' should be rejected.
+// - Duplicates should be removed while preserving the order of first-seen entries.
+
+```ts
+export function normalizeArchivePaths(rawPaths: readonly string[]): string[] {
+  const normalized: Set<string> = new Set();
+  const result: string[] = [];
+
+  for (const p of rawPaths) {
+    try {
+      let normalizedPath = p.replace(/\\/g, '/').replace(/^\.\//, '');
+      while (normalizedPath.includes('//')) {
+        normalizedPath = normalizedPath.replace('//', '/');
+      }
+      if (normalizedPath.startsWith('/')) {
+        normalizedPath = normalizedPath.substring(1);
+      }
+      if (normalizedPath.includes('../') || normalizedPath.match(/^[A-Za-z]:\//)) {
+        throw new Error('Invalid path');
+      }
+      if (!normalized.has(normalizedPath)) {
+        normalized.add(normalizedPath);
+        result.push(normalizedPath);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        console.error(`Error normalizing path: ${error.message}`);
+      } else {
+        console.error('An unknown error occurred during path normalization.');
+      }
+    }
+  }
+
+  return result;
+}
+```

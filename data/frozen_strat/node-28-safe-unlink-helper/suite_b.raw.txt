@@ -1,0 +1,43 @@
+- Test that `removeFileSafe` returns `false` if the file does not exist.
+- Test that `removeFileSafe` deletes the file and returns `true` if the file exists.
+- Test that `removeFileSafe` handles `ENOENT` error gracefully.
+- Test that `removeFileSafe` handles empty file path.
+- Test that `removeFileSafe` handles invalid file path.
+- Test that `removeFileSafe` can be called multiple times without throwing errors.
+
+```ts
+test("returns false if the file does not exist", async () => {
+  const filePath = path.join(await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-")), "nonexistent.txt");
+  expect(await removeFileSafe(filePath)).toBe(false);
+});
+
+test("deletes the file and returns true if the file exists", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "test content");
+  expect(await removeFileSafe(filePath)).toBe(true);
+  await expect(fs.promises.readFile(filePath)).rejects.toThrow("ENOENT");
+});
+
+test("handles ENOENT error gracefully", async () => {
+  const filePath = path.join(await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-")), "nonexistent.txt");
+  expect(await removeFileSafe(filePath)).toBe(false);
+});
+
+test("handles empty file path", async () => {
+  expect(await removeFileSafe("")).toBe(false);
+});
+
+test("handles invalid file path", async () => {
+  expect(await removeFileSafe("/invalid/path")).toBe(false);
+});
+
+test("can be called multiple times without throwing errors", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fs.promises.writeFile(filePath, "test content");
+  expect(await removeFileSafe(filePath)).toBe(true);
+  await expect(fs.promises.readFile(filePath)).rejects.toThrow("ENOENT");
+  expect(await removeFileSafe(filePath)).toBe(false);
+});
+```

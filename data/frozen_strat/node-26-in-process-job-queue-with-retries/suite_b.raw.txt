@@ -1,0 +1,118 @@
+- Processes up to concurrency jobs in parallel and retries failing jobs up to maxRetries times before routing permanently failed jobs to onDeadLetter.
+- drain() resolves only after all queued, in-flight, and retried jobs have reached a terminal completed or dead-lettered state.
+- stats() accurately reports { queued, active, completed, deadLettered } at any point without ever leaking negative counts.
+- Handles empty or invalid input gracefully.
+- Repeated calls to enqueue() and drain() are handled correctly.
+- Ensures that timers, listeners, and files are cleaned up after tests.
+
+```ts
+test("processes up to concurrency jobs in parallel and retries failing jobs", async () => {
+  const concurrency = 2;
+  const maxRetries = 1;
+  const processor = vi.fn(async (job) => {
+    if (job === 1) throw new Error("Failed");
+    return job;
+  });
+  const onDeadLetter = vi.fn();
+  const jobQueue = createJobQueue({ concurrency, maxRetries, processor, onDeadLetter });
+
+  await Promise.all([
+    jobQueue.enqueue(1),
+    jobQueue.enqueue(2),
+    jobQueue.enqueue(3),
+  ]);
+
+  await jobQueue.drain();
+
+  expect(processor).toHaveBeenCalledTimes(3);
+  expect(onDeadLetter).toHaveBeenCalledWith(1, expect.any(Error));
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 2, deadLettered: 1 });
+});
+
+test("drain() resolves only after all queued, in-flight, and retried jobs have reached a terminal state", async () => {
+  const concurrency = 1;
+  const maxRetries = 0;
+  const processor = vi.fn(async (job) => {
+    if (job === 1) throw new Error("Failed");
+    return job;
+  });
+  const onDeadLetter = vi.fn();
+  const jobQueue = createJobQueue({ concurrency, maxRetries, processor, onDeadLetter });
+
+  await Promise.all([
+    jobQueue.enqueue(1),
+    jobQueue.enqueue(2),
+  ]);
+
+  await jobQueue.drain();
+
+  expect(processor).toHaveBeenCalledTimes(2);
+  expect(onDeadLetter).toHaveBeenCalledWith(1, expect.any(Error));
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 1, deadLettered: 1 });
+});
+
+test("stats() accurately reports job counts", async () => {
+  const concurrency = 2;
+  const maxRetries = 1;
+  const processor = vi.fn(async (job) => {
+    if (job === 1) throw new Error("Failed");
+    return job;
+  });
+  const onDeadLetter = vi.fn();
+  const jobQueue = createJobQueue({ concurrency, maxRetries, processor, onDeadLetter });
+
+  jobQueue.enqueue(1);
+  jobQueue.enqueue(2);
+  jobQueue.enqueue(3);
+
+  expect(jobQueue.stats()).toEqual({ queued: 3, active: 0, completed: 0, deadLettered: 0 });
+
+  await jobQueue.drain();
+
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 2, deadLettered: 1 });
+});
+
+test("handles empty or invalid input gracefully", async () => {
+  const concurrency = 2;
+  const maxRetries = 1;
+  const processor = vi.fn();
+  const onDeadLetter = vi.fn();
+  const jobQueue = createJobQueue({ concurrency, maxRetries, processor, onDeadLetter });
+
+  await jobQueue.enqueue(null);
+  await jobQueue.enqueue(undefined);
+  await jobQueue.enqueue({});
+
+  await jobQueue.drain();
+
+  expect(processor).not.toHaveBeenCalled();
+  expect(onDeadLetter).not.toHaveBeenCalled();
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 0, deadLettered: 0 });
+});
+
+test("repeated calls to enqueue() and drain() are handled correctly", async () => {
+  const concurrency = 2;
+  const maxRetries = 1;
+  const processor = vi.fn(async (job) => {
+    if (job === 1) throw new Error("Failed");
+    return job;
+  });
+  const onDeadLetter = vi.fn();
+  const jobQueue = createJobQueue({ concurrency, maxRetries, processor, onDeadLetter });
+
+  await jobQueue.enqueue(1);
+  await jobQueue.enqueue(2);
+  await jobQueue.drain();
+
+  expect(processor).toHaveBeenCalledTimes(2);
+  expect(onDeadLetter).toHaveBeenCalledWith(1, expect.any(Error));
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 2, deadLettered: 1 });
+
+  await jobQueue.enqueue(3);
+  await jobQueue.drain();
+
+  expect(processor).toHaveBeenCalledTimes(3);
+  expect(onDeadLetter).toHaveBeenCalledWith(1, expect.any(Error));
+  expect(jobQueue.stats()).toEqual({ queued: 0, active: 0, completed: 3, deadLettered: 2 });
+});
+```

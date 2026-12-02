@@ -1,0 +1,62 @@
+- Compresses srcPath into valid gzip output at destPath that decompresses byte-for-byte back to the original file.
+- On read error, write error, or AbortSignal cancellation, destroys all streams, rejects with the cause, and removes any partial file at destPath.
+- Never overwrites a pre-existing valid file at destPath if compression aborts partway through.
+
+```ts
+import { compressFileSafe } from "./compressFileSafe"; // Adjust the import path as necessary
+import { createReadStream, createWriteStream } from "node:fs";
+import { createGzip } from "node:zlib";
+import { mkdtemp, promises as fs } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { AbortController } from "node:events";
+
+test("compresses srcPath into valid gzip output at destPath", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+  await compressFileSafe(srcPath, destPath);
+  const decompressed = await fs.readFile(destPath);
+  const gunzip = createGzip();
+  const result = await new Promise<Buffer>((resolve, reject) => {
+    gunzip.on("data", (chunk) => resolve(chunk));
+    gunzip.on("error", reject);
+    gunzip.end(decompressed);
+  });
+  expect(result.toString()).toBe("Hello, world!");
+});
+
+test("destroys all streams and removes partial file on read error", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+  const controller = new AbortController();
+  controller.abort();
+  await expect(compressFileSafe(srcPath, destPath, { signal: controller.signal })).rejects.toThrow("aborted");
+  expect(await fs.promises.stat(destPath)).not.toBeDefined();
+});
+
+test("destroys all streams and removes partial file on write error", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+  const out = createWriteStream(destPath);
+  out.on("error", () => {});
+  out.destroy();
+  await expect(compressFileSafe(srcPath, destPath)).rejects.toThrow("aborted");
+  expect(await fs.promises.stat(destPath)).not.toBeDefined();
+});
+
+test("never overwrites a pre-existing valid file at destPath", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+  await fs.writeFile(destPath, "Existing content");
+  await expect(compressFileSafe(srcPath, destPath)).rejects.toThrow("aborted");
+  expect(await fs.readFile(destPath)).toBe("Existing content");
+});
+```

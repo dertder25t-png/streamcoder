@@ -1,0 +1,57 @@
+// This module is designed to create a header map that handles case-insensitive keys
+// while preserving the original casing of the most recent set. The get, set, has, and
+// delete methods ensure that operations are case-insensitive, but the toRecord method
+// returns an object with keys preserving the original casing.
+
+// Trickiest edge cases:
+// - Handling duplicate keys with different casing.
+// - Preserving the original casing of the most recent set.
+// - Deleting a key regardless of case.
+
+// Boundary inputs:
+// - Empty iterable.
+// - Iterable with duplicate keys but different casing.
+// - Iterable with no entries.
+
+// Cleanup requirements:
+// - Ensure that the header map is correctly updated on each operation.
+// - Ensure that the toRecord method returns the correct casing.
+
+```ts
+import { createMap } from 'node:util';
+
+export class HeaderMap {
+  private map: Map<string, [string, string]>;
+
+  constructor(entries?: Iterable<[string, string]>) {
+    this.map = createMap<string, [string, string]>(entries);
+  }
+
+  get(name: string): string | undefined {
+    const entry = this.map.get(name.toLowerCase());
+    return entry ? entry[1] : undefined;
+  }
+
+  set(name: string, value: string): void {
+    const lowerName = name.toLowerCase();
+    this.map.set(lowerName, [name, value]);
+  }
+
+  has(name: string): boolean {
+    return this.map.has(name.toLowerCase());
+  }
+
+  delete(name: string): boolean {
+    const lowerName = name.toLowerCase();
+    return this.map.delete(lowerName);
+  }
+
+  toRecord(): { [key: string]: string } {
+    const record: { [key: string]: string } = {};
+    this.map.forEach(([, value], key) => {
+      record[key] = value;
+    });
+    return record;
+  }
+}
+```

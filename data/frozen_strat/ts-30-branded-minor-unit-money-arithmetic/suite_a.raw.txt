@@ -1,0 +1,46 @@
+- `money(minorUnits, currency)` returns a branded object with `minorUnits` and `currency`.
+- `addMoney(a, b)` throws a `RangeError` if the currencies are different.
+- `allocateMoney(total, ratios)` returns an array of `Money` objects summing to the total.
+- `allocateMoney` throws a `RangeError` for non-integer minor units.
+- `allocateMoney` throws a `RangeError` for all-zero or negative ratios.
+
+```ts
+import * as S from './module'; // Adjust the import path as necessary
+
+test("money(minorUnits, currency) returns a branded object", () => {
+  const money = S.money(100, "USD");
+  expect(money).toEqual({ minorUnits: 100, currency: "USD" as const });
+  expect(typeof money).toBe("object");
+  expect(money).toHaveProperty("minorUnits");
+  expect(money).toHaveProperty("currency");
+});
+
+test("addMoney(a, b) throws a RangeError if the currencies are different", () => {
+  const money1 = S.money(100, "USD");
+  const money2 = S.money(100, "EUR");
+  expect(() => S.addMoney(money1, money2)).toThrow(RangeError);
+});
+
+test("allocateMoney returns an array of Money objects summing to the total", () => {
+  const total = S.money(100, "USD");
+  const ratios = [1, 1, 1];
+  const shares = S.allocateMoney(total, ratios);
+  expect(shares).toHaveLength(3);
+  expect(shares.reduce((acc, share) => acc + share.minorUnits, 0)).toBe(100);
+  shares.forEach(share => expect(share.currency).toBe("USD" as const));
+});
+
+test("allocateMoney throws a RangeError for non-integer minor units", () => {
+  const total = S.money(100.5, "USD"); // This should throw a RangeError
+  const ratios = [1, 1, 1];
+  expect(() => S.allocateMoney(total, ratios)).toThrow(RangeError);
+});
+
+test("allocateMoney throws a RangeError for all-zero or negative ratios", () => {
+  const total = S.money(100, "USD");
+  const ratios = [0, 0, 0];
+  expect(() => S.allocateMoney(total, ratios)).toThrow(RangeError);
+  const negativeRatios = [-1, -1, -1];
+  expect(() => S.allocateMoney(total, negativeRatios)).toThrow(RangeError);
+});
+```

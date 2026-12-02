@@ -1,0 +1,91 @@
+- Test that flattenTree returns an empty array for an empty input.
+- Test that flattenTree preserves sibling order in a nested tree.
+- Test that flattenTree sets parentId to null for root nodes.
+- Test that rebuildTree returns an empty array for an empty input.
+- Test that rebuildTree correctly reconstructs a multi-root tree.
+- Test that rebuildTree handles child records appearing earlier than their parent records.
+- Test that rebuildTree throws an Error for duplicate node IDs.
+- Test that rebuildTree throws an Error for orphan references to nonexistent parent IDs.
+
+```ts
+test("flattenTree returns an empty array for an empty input", () => {
+  expect(flattenTree([])).toEqual([]);
+});
+
+test("flattenTree preserves sibling order in a nested tree", () => {
+  const tree = [
+    { id: "1", value: "A", children: [
+      { id: "2", value: "B", children: [] },
+      { id: "3", value: "C", children: [] }
+    ]}
+  ];
+  const flat = flattenTree(tree);
+  expect(flat).toEqual([
+    { id: "1", parentId: null, value: "A" },
+    { id: "2", parentId: "1", value: "B" },
+    { id: "3", parentId: "1", value: "C" }
+  ]);
+});
+
+test("flattenTree sets parentId to null for root nodes", () => {
+  const tree = [
+    { id: "1", value: "A", children: [] },
+    { id: "2", value: "B", children: [] }
+  ];
+  const flat = flattenTree(tree);
+  expect(flat).toEqual([
+    { id: "1", parentId: null, value: "A" },
+    { id: "2", parentId: null, value: "B" }
+  ]);
+});
+
+test("rebuildTree returns an empty array for an empty input", () => {
+  expect(rebuildTree([])).toEqual([]);
+});
+
+test("rebuildTree correctly reconstructs a multi-root tree", () => {
+  const flat = [
+    { id: "1", parentId: null, value: "A" },
+    { id: "2", parentId: "1", value: "B" },
+    { id: "3", parentId: "1", value: "C" }
+  ];
+  const tree = rebuildTree(flat);
+  expect(tree).toEqual([
+    { id: "1", value: "A", children: [
+      { id: "2", value: "B", children: [] },
+      { id: "3", value: "C", children: [] }
+    ]}
+  ]);
+});
+
+test("rebuildTree handles child records appearing earlier than their parent records", () => {
+  const flat = [
+    { id: "2", parentId: "1", value: "B" },
+    { id: "1", parentId: null, value: "A" },
+    { id: "3", parentId: "1", value: "C" }
+  ];
+  const tree = rebuildTree(flat);
+  expect(tree).toEqual([
+    { id: "1", value: "A", children: [
+      { id: "2", value: "B", children: [] },
+      { id: "3", value: "C", children: [] }
+    ]}
+  ]);
+});
+
+test("rebuildTree throws an Error for duplicate node IDs", () => {
+  const flat = [
+    { id: "1", parentId: null, value: "A" },
+    { id: "1", parentId: null, value: "B" }
+  ];
+  expect(() => rebuildTree(flat)).toThrowError("Duplicate node ID: 1");
+});
+
+test("rebuildTree throws an Error for orphan references to nonexistent parent IDs", () => {
+  const flat = [
+    { id: "2", parentId: "1", value: "B" },
+    { id: "1", parentId: null, value: "A" }
+  ];
+  expect(() => rebuildTree(flat)).toThrowError("Orphan reference to nonexistent parent ID: 1");
+});
+```

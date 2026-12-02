@@ -1,0 +1,41 @@
+```ts
+probe("Initial state", async () => {
+  render(<FilterableDirectory entries={[]} />);
+  return snap();
+});
+
+probe("Filtering with matches", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "al" } });
+  await waitFor(() => screen.getByText("Alice"));
+  return snap();
+});
+
+probe("Filtering with no matches", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "xyz" } });
+  await waitFor(() => screen.getByText("No matching people"));
+  return snap();
+});
+
+probe("Clear button resets filter", async () => {
+  const entries = [
+    { id: "1", name: "Alice", department: "HR" },
+    { id: "2", name: "Bob", department: "Engineering" },
+  ];
+  render(<FilterableDirectory entries={entries} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "al" } });
+  await waitFor(() => screen.getByText("Alice"));
+  fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+  await waitFor(() => screen.getByText("No matching people"));
+  return snap();
+});
+```

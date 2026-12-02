@@ -1,0 +1,60 @@
+{
+ "id": "ts-31-bi-directional-tree-flattener",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(60,36): error TS1205: Re-exporting",
+  "type error: .runs/ts-31-bi-directional-tree-flattener/solution.ts(60,4): error TS1160: Unterminated ",
+  "",
+  "test failed: rebuildTree works when children come before parents and keeps array order; rebuildTree "
+ ],
+ "cand_tokens": [
+  379,
+  454,
+  339,
+  382
+ ],
+ "gen_seconds": 34.9,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

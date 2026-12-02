@@ -1,0 +1,38 @@
+// This function assumes the input array is sorted by hourMs and contains UTC hour-aligned data points.
+// Empty or single-point arrays return a shallow copy without throwing.
+// Missing 3,600,000 ms intervals between the first and last point are filled with fillValue (default 0).
+// Original point values (including 0 or negative numbers) are never overwritten, and the input array is not mutated.
+
+```ts
+import { cloneDeep } from 'lodash';
+
+export function fillMissingHours(
+  points: readonly { hourMs: number; value: number }[],
+  fillValue: number = 0
+): { hourMs: number; value: number }[] {
+  if (points.length <= 1) {
+    return cloneDeep(points);
+  }
+
+  const filledPoints: { hourMs: number; value: number }[] = [];
+  let currentPointIndex = 0;
+  const totalDuration = points[points.length - 1].hourMs - points[0].hourMs;
+
+  for (let time = points[0].hourMs; time <= points[points.length - 1].hourMs; time += 3600000) {
+    if (time === points[currentPointIndex].hourMs) {
+      filledPoints.push(points[currentPointIndex]);
+      currentPointIndex++;
+    } else {
+      filledPoints.push({ hourMs: time, value: fillValue });
+    }
+  }
+
+  return filledPoints;
+}
+```
+
+// Tricky edge cases:
+// - Empty array: Return a shallow copy without throwing.
+// - Single-point array: Return a shallow copy without throwing.
+// - Missing intervals: Fill with the specified fillValue.
+// - No mutation of the input array.

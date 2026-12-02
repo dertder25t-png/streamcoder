@@ -1,0 +1,60 @@
+{
+ "id": "react-22-accessible-modal-dialog-with-focus",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: Escape calls onClose and restores focus to the trigger; backdrop click calls onClose an",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(41,75): error TS2339: Pro",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(28,49): error TS2339: Pro",
+  "test failed: moves focus into the dialog on open; Escape calls onClose and restores focus to the tri"
+ ],
+ "cand_tokens": [
+  652,
+  822,
+  706,
+  858
+ ],
+ "gen_seconds": 42.5,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

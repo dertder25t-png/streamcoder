@@ -1,0 +1,41 @@
+// Edge cases/boundary inputs:
+// - `filePath` is a directory or does not exist
+// - `data` is not serializable (e.g., circular object)
+// - `writeJsonAtomic` is called concurrently with the same `filePath`
+// - `writeJsonAtomic` is called concurrently with different `filePath`s that resolve to the same file on the filesystem
+
+// Cleanup requirements:
+// - Ensure no leftover temporary files on success
+// - Ensure the original file at `filePath` remains untouched on failure
+
+```ts
+import { writeFile, rename, unlink, stat } from 'node:fs/promises';
+
+export async function writeJsonAtomic(filePath: string, data: unknown): Promise<void> {
+    const tempFilePath = `${filePath}.tmp`;
+
+    try {
+        // Serialize data to JSON with pretty-printing and a trailing newline
+        const jsonString = JSON.stringify(data, null, 2) + '\n';
+
+        // Write JSON string to temporary file
+        await writeFile(tempFilePath, jsonString, 'utf8');
+
+        // Atomically rename temporary file to target file
+        await rename(tempFilePath, filePath);
+    } catch (error) {
+        if (error instanceof Error) {
+            console.error(`Error writing JSON atomically: ${error.name}: ${error.message}`);
+        } else {
+            console.error('Unknown error writing JSON atomically');
+        }
+
+        // If an error occurs, remove the temporary file if it exists
+        try {
+            await unlink(tempFilePath);
+        } catch {
+            // Ignore error if temporary file does not exist
+        }
+    }
+}
+```

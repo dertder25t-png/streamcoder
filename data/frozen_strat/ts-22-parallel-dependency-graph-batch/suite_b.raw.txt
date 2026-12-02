@@ -1,0 +1,54 @@
+- Test that an empty array returns an empty array.
+- Test that an array with a single task returns an array with a single wave containing that task.
+- Test that an array with tasks that have no dependencies returns an array with a single wave containing all tasks sorted lexicographically.
+- Test that an array with tasks that have dependencies returns an array with waves where tasks are ordered correctly.
+- Test that an array with missing dependency IDs throws an Error.
+- Test that an array with duplicate task IDs throws an Error.
+- Test that an array with cyclic dependencies throws an Error.
+- Test that repeated calls with the same input return the same result.
+- Test that repeated calls with different inputs return different results.
+
+```ts
+test("returns an empty array for an empty input", () => {
+  expect(planExecutionBatches([])).toEqual([]);
+});
+
+test("returns an array with a single wave for a single task", () => {
+  expect(planExecutionBatches([{ id: "a", dependsOn: [] }])).toEqual([["a"]]);
+});
+
+test("returns an array with a single wave for tasks with no dependencies", () => {
+  expect(planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "b", dependsOn: [] }])).toEqual([["a", "b"]]);
+});
+
+test("returns an array with waves where tasks are ordered correctly", () => {
+  expect(planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "b", dependsOn: ["a"] }])).toEqual([["a"], ["b"]]);
+});
+
+test("throws an Error for missing dependency IDs", () => {
+  expect(() => planExecutionBatches([{ id: "a", dependsOn: ["b"] }])).toThrow("Missing dependency ID: b");
+});
+
+test("throws an Error for duplicate task IDs", () => {
+  expect(() => planExecutionBatches([{ id: "a", dependsOn: [] }, { id: "a", dependsOn: [] }])).toThrow("Duplicate task ID: a");
+});
+
+test("throws an Error for cyclic dependencies", () => {
+  expect(() => planExecutionBatches([{ id: "a", dependsOn: ["b"] }, { id: "b", dependsOn: ["a"] }])).toThrow("Cyclic dependency detected involving task: a");
+});
+
+test("returns the same result for repeated calls with the same input", () => {
+  const input = [{ id: "a", dependsOn: [] }];
+  const result1 = planExecutionBatches(input);
+  const result2 = planExecutionBatches(input);
+  expect(result1).toEqual(result2);
+});
+
+test("returns different results for repeated calls with different inputs", () => {
+  const input1 = [{ id: "a", dependsOn: [] }];
+  const input2 = [{ id: "b", dependsOn: [] }];
+  const result1 = planExecutionBatches(input1);
+  const result2 = planExecutionBatches(input2);
+  expect(result1).not.toEqual(result2);
+});
+```

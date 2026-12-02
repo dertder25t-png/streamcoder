@@ -1,0 +1,33 @@
+// Trickiest edge cases:
+// - Multiple components using the same hook on the same DOM node.
+// - The referenced element changing (e.g., through a state update).
+// - The component unmounting while the event listener is still active.
+
+// Boundary inputs:
+// - `ref` can be null or undefined.
+// - `handler` can be an empty function or a function that throws an error.
+
+// Cleanup requirements:
+// - Remove event listeners when the component unmounts to prevent memory leaks.
+
+```tsx
+import { useEffect } from 'react';
+
+export function useClickOutside(ref: React.RefObject<HTMLElement | null>, handler: () => void): void {
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) {
+        handler();
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [ref, handler]);
+}
+```

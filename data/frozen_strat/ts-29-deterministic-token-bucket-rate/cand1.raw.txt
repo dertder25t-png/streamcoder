@@ -1,0 +1,37 @@
+// Handling clock regressions gracefully requires checking if the new time is less than the last recorded time.
+// If so, the bucket should not be refilled, and the last recorded time should be updated to the new time.
+// When refilling the bucket, it's important to calculate the number of tokens added based on the elapsed time.
+// The refillPerSecond rate should be used to determine how many tokens are added per millisecond.
+// When a token is consumed, the remaining tokens should be decremented by the cost, but not below zero.
+// The retryAfterMs should be calculated based on the remaining tokens and the refill rate.
+// If the cost is not provided, it should default to 1.
+
+```typescript
+export function createTokenBucket({ capacity, refillPerSecond, now }: { capacity: number; refillPerSecond: number; now: () => number }) {
+  let tokens = capacity;
+  let lastRefillTime = now();
+
+  function refill() {
+    const currentTime = now();
+    if (currentTime < lastRefillTime) {
+      lastRefillTime = currentTime; // Handle clock regression
+    }
+    const timeDelta = Math.max(currentTime - lastRefillTime, 0);
+    tokens = Math.min(capacity, tokens + timeDelta * refillPerSecond);
+    lastRefillTime = currentTime;
+  }
+
+  function tryConsume(cost: number = 1): { allowed: boolean; remaining: number; retryAfterMs: number } {
+    refill();
+    if (tokens >= cost) {
+      tokens -= cost;
+      return { allowed: true, remaining: tokens, retryAfterMs: 0 };
+    } else {
+      const timeToRefill = Math.ceil((cost - tokens) / refillPerSecond);
+      return { allowed: false, remaining: tokens, retryAfterMs: timeToRefill };
+    }
+  }
+
+  return tryConsume;
+}
+```

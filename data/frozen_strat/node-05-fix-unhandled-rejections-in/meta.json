@@ -1,0 +1,60 @@
+{
+ "id": "node-05-fix-unhandled-rejections-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(10,45): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(11,45): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(11,45): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(11,19): error TS2339: Property 'co"
+ ],
+ "cand_tokens": [
+  129,
+  243,
+  134,
+  122
+ ],
+ "gen_seconds": 17.3,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Use explicit state transitions and deterministic resource cleanup; avoid hidden side effects, stale captured state, or unclosed handles.",
+  "Prefer a minimal, direct implementation using standard primitives, validating empty, invalid, and out-of-order inputs explicitly up front."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

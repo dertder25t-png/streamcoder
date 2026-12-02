@@ -1,0 +1,82 @@
+- Handles JSON lines and multi-byte UTF-8 characters split across arbitrary Buffer boundaries as well as \n and \r\n endings.
+- Emits full batches immediately when filled and flushes any partial batch (including a final line lacking a trailing newline) on stream end.
+- Invalid JSON invokes onInvalidLine(rawLine, lineNumber) with 1-based line numbers without crashing the stream; blank lines are ignored.
+- Non-integer or < 1 values for maxBatchSize throw a RangeError.
+
+```ts
+import { createNdjsonBatchStream } from './createNdjsonBatchStream'; // Adjust the import path as necessary
+import { test, expect, vi } from 'vitest';
+import fs from 'fs/promises';
+import path from 'path';
+import os from 'os';
+
+test("Emits full batches immediately when filled", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.ndjson");
+  const maxBatchSize = 2;
+  const onInvalidLine = vi.fn();
+  const stream = createNdjsonBatchStream({ maxBatchSize, onInvalidLine });
+
+  const writeStream = fs.createWriteStream(filePath);
+  writeStream.pipe(stream);
+
+  writeStream.write('{"name":"Alice"}\n');
+  writeStream.write('{"name":"Bob"}\n');
+  writeStream.write('{"name":"Charlie"}\n');
+  writeStream.end();
+
+  await new Promise(resolve => stream.on('end', resolve));
+
+  expect(stream.read()).toEqual([{"name":"Alice"}, {"name":"Bob"}]);
+  expect(stream.read()).toEqual([{"name":"Charlie"}]);
+  expect(stream.read()).toBeNull();
+});
+
+test("Flushes any partial batch on stream end", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.ndjson");
+  const maxBatchSize = 2;
+  const onInvalidLine = vi.fn();
+  const stream = createNdjsonBatchStream({ maxBatchSize, onInvalidLine });
+
+  const writeStream = fs.createWriteStream(filePath);
+  writeStream.pipe(stream);
+
+  writeStream.write('{"name":"Alice"}\n');
+  writeStream.end();
+
+  await new Promise(resolve => stream.on('end', resolve));
+
+  expect(stream.read()).toEqual([{"name":"Alice"}]);
+  expect(stream.read()).toBeNull();
+});
+
+test("Invalid JSON invokes onInvalidLine", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.ndjson");
+  const maxBatchSize = 2;
+  const onInvalidLine = vi.fn();
+  const stream = createNdjsonBatchStream({ maxBatchSize, onInvalidLine });
+
+  const writeStream = fs.createWriteStream(filePath);
+  writeStream.pipe(stream);
+
+  writeStream.write('{"name":"Alice"}\n');
+  writeStream.write('{"name":"Bob"\n');
+  writeStream.write('{"name":"Charlie"}\n');
+  writeStream.end();
+
+  await new Promise(resolve => stream.on('end', resolve));
+
+  expect(onInvalidLine).toHaveBeenCalledWith('{"name":"Bob"\n', 2);
+  expect(stream.read()).toEqual([{"name":"Alice"}]);
+  expect(stream.read()).toEqual([{"name":"Charlie"}]);
+  expect(stream.read()).toBeNull();
+});
+
+test("Non-integer or < 1 values for maxBatchSize throw a RangeError", () => {
+  expect(() => createNdjsonBatchStream({ maxBatchSize: 0, onInvalidLine: vi.fn() })).toThrow(RangeError);
+  expect(() => createNdjsonBatchStream({ maxBatchSize: -1, onInvalidLine: vi.fn() })).toThrow(RangeError);
+  expect(() => createNdjsonBatchStream({ maxBatchSize: '2', onInvalidLine: vi.fn() })).toThrow(RangeError);
+});
+```

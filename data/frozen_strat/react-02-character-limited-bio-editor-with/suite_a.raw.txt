@@ -1,0 +1,50 @@
+- Displays "{remaining} characters left" accurately as the user types, including negative counts if pasted text exceeds maxLength.
+- Marks the counter with data-state="warning" when remaining characters are at or below warnAt, and data-state="error" when below zero.
+- Disables the submit button when the trimmed value is empty or exceeds maxLength, and calls onSubmit(value) otherwise.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import LimitedTextArea from './LimitedTextArea';
+
+test("displays remaining characters accurately", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello' } });
+  expect(screen.getByText('5 characters left')).toBeInTheDocument();
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello World' } });
+  expect(screen.getByText('-1 characters left')).toBeInTheDocument();
+});
+
+test("marks counter with data-state when at or below warnAt", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello' } });
+  expect(screen.getByText('5 characters left')).toHaveAttribute('data-state', 'warning');
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello World' } });
+  expect(screen.getByText('-1 characters left')).toHaveAttribute('data-state', 'error');
+});
+
+test("disables submit button when trimmed value is empty", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("disables submit button when trimmed value exceeds maxLength", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello World' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("calls onSubmit with trimmed value when valid", async () => {
+  const onSubmit = vi.fn();
+  render(<LimitedTextArea maxLength={10} warnAt={5} onSubmit={onSubmit} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+  expect(onSubmit).toHaveBeenCalledWith('Hello');
+});
+```

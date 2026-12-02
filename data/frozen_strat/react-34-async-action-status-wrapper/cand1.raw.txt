@@ -1,0 +1,37 @@
+// The trickiest edge cases are handling concurrent clicks, ensuring the error state resets correctly,
+// and properly resetting the loading state when a new execution starts.
+// Boundary inputs include the `action` function itself, which must be a valid asynchronous function.
+// Cleanup requirements involve resetting the state on component unmount and ensuring the promise chain is not left hanging.
+
+```tsx
+import { useState, useEffect } from 'react';
+
+export function useAsyncAction<T>(action: () => Promise<T>) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    return () => {
+      // Cleanup: Resetting states to their initial values when the component unmounts
+      setIsLoading(false);
+      setError(null);
+    };
+  }, []);
+
+  const execute = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await action();
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { execute, isLoading, error };
+}
+```

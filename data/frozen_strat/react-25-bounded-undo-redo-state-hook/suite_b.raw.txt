@@ -1,0 +1,118 @@
+- Test that `useUndoableState` returns the correct initial state.
+- Test that `set` updates the state correctly with a direct value.
+- Test that `set` updates the state correctly with a functional updater.
+- Test that `set` discards any redo branch after an undo.
+- Test that `set` skips pushing a history entry when `Object.is(prev, next)` is true.
+- Test that past history never exceeds `maxHistory` entries.
+- Test that `undo` correctly restores the previous state.
+- Test that `redo` correctly restores the next state.
+- Test that `undo` and `redo` maintain stable function identities across renders.
+- Test that `reset` resets the state to the initial value.
+- Test that `reset` maintains stable function identities across renders.
+- Test that `useUndoableState` handles empty or invalid input gracefully.
+- Test that `useUndoableState` handles repeated calls correctly.
+- Test that `useUndoableState` cleans up resources when unmounted.
+
+```tsx
+import { renderHook, act, screen } from '@testing-library/react-hooks';
+import { useUndoableState } from './useUndoableState';
+
+test('returns the correct initial state', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  expect(result.current.state).toBe('initial');
+});
+
+test('set updates the state correctly with a direct value', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  expect(result.current.state).toBe('new');
+});
+
+test('set updates the state correctly with a functional updater', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set(prev => prev + ' updated'));
+  expect(result.current.state).toBe('initial updated');
+});
+
+test('set discards any redo branch after an undo', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  act(() => result.current.undo());
+  act(() => result.current.set('another'));
+  expect(result.current.state).toBe('another');
+});
+
+test('set skips pushing a history entry when Object.is(prev, next) is true', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('initial'));
+  expect(result.current.history.length).toBe(0);
+});
+
+test('past history never exceeds maxHistory entries', () => {
+  const { result } = renderHook(() => useUndoableState('initial', 2));
+  act(() => result.current.set('new1'));
+  act(() => result.current.set('new2'));
+  act(() => result.current.set('new3'));
+  expect(result.current.history.length).toBe(2);
+});
+
+test('undo correctly restores the previous state', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  act(() => result.current.undo());
+  expect(result.current.state).toBe('initial');
+});
+
+test('redo correctly restores the next state', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  act(() => result.current.undo());
+  act(() => result.current.redo());
+  expect(result.current.state).toBe('new');
+});
+
+test('undo and redo maintain stable function identities across renders', () => {
+  const { result, rerender } = renderHook(() => useUndoableState('initial'));
+  const undo1 = result.current.undo;
+  rerender();
+  const undo2 = result.current.undo;
+  expect(undo1).toBe(undo2);
+  const redo1 = result.current.redo;
+  rerender();
+  const redo2 = result.current.redo;
+  expect(redo1).toBe(redo2);
+});
+
+test('reset resets the state to the initial value', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  act(() => result.current.reset());
+  expect(result.current.state).toBe('initial');
+});
+
+test('reset maintains stable function identities across renders', () => {
+  const { result, rerender } = renderHook(() => useUndoableState('initial'));
+  const reset1 = result.current.reset;
+  rerender();
+  const reset2 = result.current.reset;
+  expect(reset1).toBe(reset2);
+});
+
+test('useUndoableState handles empty or invalid input gracefully', () => {
+  const { result } = renderHook(() => useUndoableState(undefined));
+  expect(result.current.state).toBe(undefined);
+});
+
+test('useUndoableState handles repeated calls correctly', () => {
+  const { result } = renderHook(() => useUndoableState('initial'));
+  act(() => result.current.set('new'));
+  act(() => result.current.set('new'));
+  expect(result.current.state).toBe('new');
+});
+
+test('useUndoableState cleans up resources when unmounted', () => {
+  const { unmount } = renderHook(() => useUndoableState('initial'));
+  unmount();
+  // No assertion needed, just ensure no errors are thrown
+});
+```

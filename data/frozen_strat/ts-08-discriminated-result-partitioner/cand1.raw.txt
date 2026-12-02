@@ -1,0 +1,28 @@
+// The function should handle an array of Result<T, E> objects.
+// It should partition these into two arrays: one for values (where ok: true) and one for errors (where ok: false).
+// Falsy payloads should be preserved in both arrays.
+// TypeScript should be able to narrow the types of values and errors at the call site without needing any type assertions.
+
+// Edge cases:
+// - An empty array should return { values: [], errors: [] }
+// - An array with only ok: true results should return { values: [...], errors: [] }
+// - An array with only ok: false results should return { values: [], errors: [...] }
+// - An array with mixed ok: true and ok: false results should return { values: [...], errors: [...] }
+// - An array with falsy payloads should return { values: [...], errors: [...] }
+
+```ts
+export function partitionResults<T, E>(results: readonly Result<T, E>[]): { values: T[]; errors: E[] } {
+    const values: T[] = [];
+    const errors: E[] = [];
+
+    for (const result of results) {
+        if (result.ok) {
+            values.push(result.value);
+        } else {
+            errors.push(result.error);
+        }
+    }
+
+    return { values, errors };
+}
+```

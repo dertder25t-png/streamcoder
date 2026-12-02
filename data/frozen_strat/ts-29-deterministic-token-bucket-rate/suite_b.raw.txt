@@ -1,0 +1,61 @@
+- Starts full at capacity, refills continuously based on elapsed time from now(), and never exceeds capacity.
+- When insufficient tokens exist, does not deduct any tokens and returns accurate retryAfterMs rounded up to the nearest millisecond.
+- Handles clock regressions (if now() moves backwards) gracefully without generating negative tokens or NaN.
+- Empty or invalid input (capacity, refillPerSecond, now) results in an error.
+- Repeated calls to tryConsume() with varying costs.
+- Cleanup of resources (timers, listeners, files) after tests.
+
+```ts
+import { createTokenBucket } from './createTokenBucket';
+
+test("starts full at capacity", () => {
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now: () => 0 });
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 10, retryAfterMs: 0 });
+});
+
+test("refills continuously based on elapsed time", () => {
+  const now = vi.fn(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+  now.mockReturnValue(1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+  now.mockReturnValue(2000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 8, retryAfterMs: 0 });
+});
+
+test("when insufficient tokens exist, does not deduct any tokens and returns accurate retryAfterMs", () => {
+  const now = vi.fn(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+  now.mockReturnValue(1000);
+  expect(bucket.tryConsume(11)).toEqual({ allowed: false, remaining: 10, retryAfterMs: 1001 });
+});
+
+test("handles clock regressions gracefully", () => {
+  const now = vi.fn(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+  now.mockReturnValue(1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+  now.mockReturnValue(500); // Clock regression
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+});
+
+test("empty or invalid input results in an error", () => {
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: null })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: undefined })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: () => "not a number" })).toThrowError("Invalid input");
+});
+
+test("repeated calls to tryConsume() with varying costs", () => {
+  const now = vi.fn(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+  expect(bucket.tryConsume(5)).toEqual({ allowed: true, remaining: 5, retryAfterMs: 0 });
+  expect(bucket.tryConsume(3)).toEqual({ allowed: true, remaining: 2, retryAfterMs: 0 });
+  expect(bucket.tryConsume(10)).toEqual({ allowed: false, remaining: 2, retryAfterMs: 1001 });
+});
+
+test("cleanup of resources after tests", () => {
+  const now = vi.fn(() => 0);
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+  // No need to explicitly clean up as vitest handles it
+});
+```

@@ -1,0 +1,45 @@
+```ts
+probe("empty array", async () => {
+  return sortRecordsByKeys([], [{ key: "name" }]);
+});
+
+probe("single item", async () => {
+  return sortRecordsByKeys([{ name: "Alice" }], [{ key: "name" }]);
+});
+
+probe("multiple items ascending", async () => {
+  return sortRecordsByKeys(
+    [{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }],
+    [{ key: "name" }]
+  );
+});
+
+probe("multiple items descending", async () => {
+  return sortRecordsByKeys(
+    [{ name: "Alice" }, { name: "Bob" }, { name: "Charlie" }],
+    [{ key: "name", direction: "desc" }]
+  );
+});
+
+probe("multiple items with secondary key", async () => {
+  return sortRecordsByKeys(
+    [
+      { name: "Alice", age: 30 },
+      { name: "Bob", age: 25 },
+      { name: "Alice", age: 20 },
+    ],
+    [{ key: "name" }, { key: "age" }]
+  );
+});
+
+probe("multiple items with secondary key descending", async () => {
+  return sortRecordsByKeys(
+    [
+      { name: "Alice", age: 30 },
+      { name: "Bob", age: 25 },
+      { name: "Alice", age: 20 },
+    ],
+    [{ key: "name" }, { key: "age", direction: "desc" }]
+  );
+});
+```

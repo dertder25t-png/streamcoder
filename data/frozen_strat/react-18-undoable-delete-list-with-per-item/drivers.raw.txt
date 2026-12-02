@@ -1,0 +1,60 @@
+```ts
+probe("basic deletion", async () => {
+  vi.useFakeTimers();
+  const { result } = renderHook(() => DeferredActionList({ items: [{ id: "1", label: "Alpha" }], onCommitDelete: vi.fn() }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Alpha" }));
+  expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+  vi.advanceTimersByTime(3000);
+  expect(result.current.onCommitDelete).toHaveBeenCalledWith("1");
+  return snap();
+});
+
+probe("undo deletion", async () => {
+  vi.useFakeTimers();
+  const { result } = renderHook(() => DeferredActionList({ items: [{ id: "1", label: "Alpha" }], onCommitDelete: vi.fn() }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Alpha" }));
+  expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Undo" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(screen.getByRole("button", { name: "Delete Alpha" })).toBeInTheDocument();
+  expect(result.current.onCommitDelete).not.toHaveBeenCalled();
+  return snap();
+});
+
+probe("staggered deletions", async () => {
+  vi.useFakeTimers();
+  const { result } = renderHook(() => DeferredActionList({ items: [{ id: "1", label: "Alpha" }, { id: "2", label: "Beta" }], onCommitDelete: vi.fn() }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Alpha" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Beta" }));
+  expect(screen.getByText("Deleting... Alpha")).toBeInTheDocument();
+  expect(screen.getByText("Deleting... Beta")).toBeInTheDocument();
+  vi.advanceTimersByTime(3000);
+  expect(result.current.onCommitDelete).toHaveBeenCalledWith("1");
+  expect(result.current.onCommitDelete).toHaveBeenCalledWith("2");
+  return snap();
+});
+
+probe("onCommitDelete identity change", async () => {
+  vi.useFakeTimers();
+  const onCommitDelete = vi.fn();
+  const { rerender } = renderHook(() => DeferredActionList({ items: [{ id: "1", label: "Alpha" }], onCommitDelete }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Alpha" }));
+  expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  rerender({ items: [{ id: "1", label: "Alpha" }], onCommitDelete: vi.fn() });
+  vi.advanceTimersByTime(3000);
+  expect(onCommitDelete).not.toHaveBeenCalled();
+  return snap();
+});
+
+probe("external item removal", async () => {
+  vi.useFakeTimers();
+  const { rerender } = renderHook(() => DeferredActionList({ items: [{ id: "1", label: "Alpha" }], onCommitDelete: vi.fn() }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete Alpha" }));
+  expect(screen.getByText("Deleting...")).toBeInTheDocument();
+  rerender({ items: [], onCommitDelete: vi.fn() });
+  vi.advanceTimersByTime(3000);
+  expect(screen.queryByText("Deleting...")).not.toBeInTheDocument();
+  return snap();
+});
+```

@@ -1,0 +1,78 @@
+- Each rule item updates its data-passed="true" | "false" attribute immediately as the password changes.
+- onValidChange(boolean) fires whenever overall validity transitions between invalid and valid, without firing redundantly on every keystroke when validity did not change.
+- Whitespace-only characters do not count as symbols.
+- Edge case: empty input.
+- Edge case: input with only whitespace.
+- Edge case: input with exactly 10 characters, no uppercase, no digit, no symbol.
+- Edge case: input with exactly 10 characters, no uppercase, no digit, but with a symbol.
+- Edge case: input with exactly 10 characters, no uppercase, but with a digit and a symbol.
+- Edge case: input with exactly 10 characters, but with an uppercase and a digit, no symbol.
+- Edge case: input with exactly 10 characters, but with an uppercase, a digit, and a symbol.
+- Edge case: repeated calls to the component.
+- Cleanup: timers, listeners, files or other resources are cleaned up.
+
+```tsx
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import PasswordPolicyMeter from './PasswordPolicyMeter';
+
+afterEach(cleanup);
+
+test("Each rule item updates its data-passed attribute immediately as the password changes", async () => {
+  render(<PasswordPolicyMeter onValidChange={() => {}} />);
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+  await waitFor(() => {
+    expect(screen.getByText('At least 10 characters')).toHaveAttribute('data-passed', 'true');
+    expect(screen.getByText('An uppercase letter')).toHaveAttribute('data-passed', 'true');
+    expect(screen.getByText('A digit')).toHaveAttribute('data-passed', 'true');
+    expect(screen.getByText('A symbol')).toHaveAttribute('data-passed', 'true');
+  });
+});
+
+test("onValidChange(boolean) fires whenever overall validity transitions between invalid and valid", async () => {
+  const onValidChange = vi.fn();
+  render(<PasswordPolicyMeter onValidChange={onValidChange} />);
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+  await waitFor(() => {
+    expect(onValidChange).toHaveBeenCalledWith(true);
+  });
+  fireEvent.change(passwordInput, { target: { value: 'a1!12345' } });
+  await waitFor(() => {
+    expect(onValidChange).toHaveBeenCalledWith(false);
+  });
+});
+
+test("Whitespace-only characters do not count as symbols", async () => {
+  render(<PasswordPolicyMeter onValidChange={() => {}} />);
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1! 123456' } });
+  await waitFor(() => {
+    expect(screen.getByText('A symbol')).toHaveAttribute('data-passed', 'false');
+  });
+});
+
+test("Edge case: empty input", async () => {
+  render(<PasswordPolicyMeter onValidChange={() => {}} />);
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: '' } });
+  await waitFor(() => {
+    expect(screen.getByText('At least 10 characters')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('An uppercase letter')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('A digit')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('A symbol')).toHaveAttribute('data-passed', 'false');
+  });
+});
+
+test("Edge case: input with only whitespace", async () => {
+  render(<PasswordPolicyMeter onValidChange={() => {}} />);
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: '   ' } });
+  await waitFor(() => {
+    expect(screen.getByText('At least 10 characters')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('An uppercase letter')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('A digit')).toHaveAttribute('data-passed', 'false');
+    expect(screen.getByText('A symbol')).toHaveAttribute('data-passed', 'false');
+  });
+});
+```
