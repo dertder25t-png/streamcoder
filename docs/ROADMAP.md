@@ -235,3 +235,28 @@ Mean candidate tokens/task 1,268 -> 1,419 (+12%). Granite frozen run was non-thi
   sampling is not reproducible here (likely batch-dependent float differences), so "same seed" is not a true pairing.
 - Granite length (data/frozen_granite, all 120 candidates vs Qwen on the same 30 tasks): text outside the fence is ~9 chars (the fence itself), so fence prefill/stop saves
   nothing. Code is 2.5x longer (2,714 vs 1,083 chars; 82 vs 37 lines), comments are 27% of it (Qwen 1%), and Granite needs 1.27x more tokens per char.
+
+## Night 3 (2026-12-02): single-slot core shootout (`-np 1`, temp 0, no TDD harness)
+**Phase 0** (llama.cpp `0ac39e4`, not rebuilt): `--spec-type` has draft-simple/mtp/dflash/dflash2/dspark/lilicorr/eagle3 and ngram modes; `--slot-save-path` with
+`/slots/{id}?action=save|restore`, per-request `lora`/`id_slot`, `--lora-init-without-apply`; archs `qwen35`, `gemma4`(+`-assistant`), `mellum2`. All planned candidates were runnable.
+GGUFs fetched (size + sha256 checked, 718 GB disk free): Qwen3.5-9B UD-Q4_K_XL with MTP heads 6.1 GB + DFlash Q4_K_M 0.8 GB, Gemma 4 12B QAT q4_0 7.0 GB + MTP drafter 0.25 GB, Mellum 2.1 Thinking Q4_K_M 8.1 GB.
+
+**Phase 1, 20-task stratified slice** (logs/run24/slice.txt; same pipeline as the 14B baseline: format rules + one tsc-error repair; s/task = LLM seconds; diagnostic, no stat rows;
+an arm is aborted if its first 5 tasks average > 20 s). Arms: `setup/arm_server.sh`.
+| arm | pass/20 | mean / p50 / p95 s | TTFT ms | decode tok/s | draft accept | median out tok | peak VRAM MB | sc-gen own RAM MB |
+|---|---:|---|---:|---:|---:|---:|---:|---:|
+| 14B -np 1 | 9 | 17.0 / 13.0 / 45.7 | 582 | 32.9 | n/a | 309 | 10,031 | not sampled |
+| 14B + 0.5B draft (n6, p-min 0.4) | 8 | 11.8 / 9.2 / 33.8 | 616 | 50.5 | 75% | 307 | 10,684 | 694 |
+| Qwen3.5-9B plain | aborted (1/5, 33.0 s) | | | | | | | |
+| Qwen3.5-9B + MTP | aborted (1/5, 21.0 s) | | | | | | | |
+| Qwen3.5-9B + DFlash | 5 | 15.6 / 7.9 / 51.6 | 610 | 78.8 | 80% | 608 | 7,931 | 961 |
+| Gemma 4 12B QAT plain | aborted (3/5, 21.3 s) | | | | | | | |
+| **Gemma 4 12B QAT + MTP** | **12** | 17.3 / 11.7 / 45.2 | 711 | 67.3 | 78% | 609 | 7,904 | 1,926 |
+| Mellum 2.1 12B-A2.5B Thinking | aborted (3/5, 57.6 s; two answers hit the 6,144-token cap) | | | | | | | |
+Draft length on Gemma (6-task speed bench, `tools/spec_bench.py`): plain 35 tok/s (98 s wall), n-max 3 default **71** (50 s), n-max 6 61, n-max 8 + p-min 0.4 45.
+Drafting is NOT bit-identical here: plain repeats itself 6/6 and drafted repeats itself 6/6, but drafted matches plain on only 2/6 at temp 0 (cause not isolated).
+The sc-gen cgroup reads up to 4 GB because it counts reclaimable GGUF file cache; the process's own memory is the last column.
+
+**Phase 1, full 100** (stat sheet, gemma4 `baseline`): **63% at 14.3 s/task** (p50 10.6, p95 35.1), TS 24/35, React 25/35, Node 14/30; TTFT 763 ms, 69.2 tok/s, draft accept 80%,
+median 588 output tokens, VRAM 7.9 GB, own RAM 1.9 GB. Paired vs 14B plain (43% at 15.2 s): **+27 fixed / -7 broken** (TS +10/-1, React +11/-1, Node +6/-5).
+First answer only (no repair turn): 53/100 at 10.5 s. The 14B's first-answer score was 39/100 (43 minus the 4 tasks its repair fixed).
