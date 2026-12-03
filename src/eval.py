@@ -332,6 +332,7 @@ def main(argv=None):
     ap.add_argument("--tdd-np", type=int, default=4, help="--tdd-ljf: the server's -np (slot count)")
     ap.add_argument("--tdd-fast", action="store_true", help="--tdd: candidates use fence prefill + stop + 1536-token cap + 'No JSDoc comments.'")
     ap.add_argument("--tdd-filter", action="store_true", help="--tdd: drop tsc-error/missing-export/bad-import candidates first")
+    ap.add_argument("--abort-slow", type=float, default=0, help="stop (no stats row) if the first 5 tasks average more than this many seconds")
     a = ap.parse_args(argv)
     a.tdd = a.tdd or a.tdd_repair
     if a.tdd and a.stream:
@@ -369,7 +370,8 @@ def main(argv=None):
             from . import tdd
             code, info = tdd.solve(t, a)
         else:
-            from . import pipeline
+            from . import pipeline, runmetrics, telemetry
+            telemetry.get()
             prompt = build_prompt(t)
             if a.stream:
                 msgs, route, _ = pipeline.build_messages(prompt, system=SYSTEM)
@@ -377,10 +379,13 @@ def main(argv=None):
             else:
                 msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
             out = llm.chat(a.model, msgs, max_tokens=2048, temperature=0)  # greedy: repeatable runs
-            info.update(seconds=out["seconds"], tokens_per_sec=out["tokens_per_sec"], vram_mb=vram_used_mb())
+            info.update(seconds=out["seconds"], tokens_per_sec=out["tokens_per_sec"])
+            outs, metas = [out], [runmetrics.call(out)]
             code = extract_code(out["text"])
             if cfg()["eval"].get("repair_retry", False):
+                t_c = time.time()
                 errors = compile_alone(t, code)
+                info["t_tsc_repair"] = round(time.time() - t_c, 2)
                 if cfg()["eval"].get("export_check", False):  # names come from the prompt text only
                     missing = "\n".join(f"Missing required export: {n}" for n in missing_exports(t, code))
                     errors = "\n".join(x for x in (missing, errors) if x)
@@ -395,12 +400,21 @@ def main(argv=None):
                     code = extract_code(out2["text"])
                     info["seconds"] = round(info["seconds"] + out2["seconds"], 2)
                     info["repaired"] = True
+                    outs.append(out2)
+                    metas.append(runmetrics.call(out2))
+            info.update(runmetrics.task(outs, metas))
+            if info.get("vram_mb") is None:
+                info["vram_mb"] = vram_used_mb()
         ok, err, cat = run_tests_cat(t, code)
         if a.tdd and not a.reference:
             tdd.add_miss_reason(info, ok)
+        if not a.reference and not a.tdd:  # a repaired task had compiler errors, so its first answer could not pass
+            info["first_pass"] = ok and not info.get("repaired")
         results.append(dict(id=t["id"], topic=t["topic"], difficulty=t["difficulty"], passed=ok, error=err,
                             category=cat, **info))
-        print(f"{'PASS' if ok else 'FAIL'}  {t['id']:<46} {err}")
+        print(f"{'PASS' if ok else 'FAIL'}  {t['id']:<46} {info.get('seconds', 0):6.1f}s {err}")
+        if a.abort_slow and len(results) == 5 and sum(r["seconds"] for r in results) / 5 > a.abort_slow:
+            sys.exit(f"ARM ABORTED: first 5 tasks average {sum(r['seconds'] for r in results) / 5:.1f}s > {a.abort_slow}s")
 
     n = len(results)
     if not n:
@@ -431,6 +445,10 @@ def main(argv=None):
         if a.tdd:
             extra = {"tdd": tdd.summarize(results)}
             print("  tdd: " + json.dumps(extra["tdd"]))
+        else:
+            from . import runmetrics
+            extra = {"speed": runmetrics.summarize(results)}
+            print("  speed: " + json.dumps(extra["speed"]))
         if os.environ.get("SC_NO_STATS"):
             print("  SC_NO_STATS set: diagnostic run, no stat-sheet row")
         else:

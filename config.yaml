@@ -26,6 +26,21 @@ models:
     top_p: 0.95
     min_max_tokens: 6144   # card says 8192; 6144 fits an 8k slot with the prompt (-np 4, -c 32768)
 
+  # 2026-12-02 core shootout (setup/arm_server.sh starts each with its drafter)
+  qwen35:             # Qwen3.5-9B, non-thinking
+    url: http://127.0.0.1:8080/v1
+    name: qwen35-9b
+    template_kwargs: {enable_thinking: false}
+  gemma4:             # Gemma 4 12B QAT q4_0, non-thinking
+    url: http://127.0.0.1:8080/v1
+    name: gemma4-12b
+    template_kwargs: {enable_thinking: false}
+  mellum:             # Mellum 2.1 12B-A2.5B Thinking (thinking on = template default)
+    url: http://127.0.0.1:8080/v1
+    name: mellum-2.1
+    template_kwargs: {enable_thinking: true}
+    min_max_tokens: 6144
+
 router:
   model_path: data/router/router.joblib
   confidence_threshold: 0.60   # below this, don't trust the pack guess: search all packs

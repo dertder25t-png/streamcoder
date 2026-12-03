@@ -68,12 +68,14 @@ class Sampler:
         while not self.stop:
             busy, used = _read(d / "gpu_busy_percent"), _read(d / "mem_info_vram_used")
             mem = _read(self.mem_file) if self.mem_file else None
-            row = (time.time(), int(busy or 0), int(used or 0) // 2**20, int(mem) // 2**20 if mem else None)
+            stat = _read(self.mem_file.with_name("memory.stat")) if self.mem_file else None
+            anon = next((int(l.split()[1]) // 2**20 for l in (stat or "").splitlines() if l.startswith("anon ")), None)
+            row = (time.time(), int(busy or 0), int(used or 0) // 2**20, int(mem) // 2**20 if mem else None, anon)
             with self.lock:
                 self.samples.append(row)
-            if row[3] and row[3] > WARN_HOST_MB and not self.warned:
+            if row[4] and row[4] > WARN_HOST_MB and not self.warned:   # anon only: file cache is reclaimable
                 self.warned = True
-                print(f"WARNING: sc-gen host RAM {row[3]} MB > {WARN_HOST_MB} MB (cap 4096): fall back to CRAM=0", flush=True)
+                print(f"WARNING: sc-gen host RAM (anon) {row[4]} MB > {WARN_HOST_MB} MB (cap 4096): fall back to CRAM=0", flush=True)
             time.sleep(self.period)
 
     def window(self, t0: float, t1: float) -> dict:
@@ -83,7 +85,8 @@ class Sampler:
             return {}
         mem = [r[3] for r in rows if r[3] is not None]
         return dict(gpu_util_mean=round(sum(r[1] for r in rows) / len(rows), 1), gpu_util_max=max(r[1] for r in rows),
-                    vram_peak_mb=max(r[2] for r in rows), host_mb_peak=max(mem) if mem else None, n_samples=len(rows))
+                    vram_peak_mb=max(r[2] for r in rows), host_mb_peak=max(mem) if mem else None,
+                    host_anon_mb_peak=max((r[4] for r in rows if r[4] is not None), default=None), n_samples=len(rows))
 
 
 _S = None
