@@ -260,3 +260,41 @@ The sc-gen cgroup reads up to 4 GB because it counts reclaimable GGUF file cache
 **Phase 1, full 100** (stat sheet, gemma4 `baseline`): **63% at 14.3 s/task** (p50 10.6, p95 35.1), TS 24/35, React 25/35, Node 14/30; TTFT 763 ms, 69.2 tok/s, draft accept 80%,
 median 588 output tokens, VRAM 7.9 GB, own RAM 1.9 GB. Paired vs 14B plain (43% at 15.2 s): **+27 fixed / -7 broken** (TS +10/-1, React +11/-1, Node +6/-5).
 First answer only (no repair turn): 53/100 at 10.5 s. The 14B's first-answer score was 39/100 (43 minus the 4 tasks its repair fixed).
+
+**Phase 2: auto/manual router + warm domain brains** (`--brains auto|ts|react|node|general`, default off).
+- Router (`src.router.route_domain`, CLI `python -m src.router route`): regex signals, TF-IDF fallback, CPU only. `tools/route_check.py` on the 100 dev prompts
+  (user text only, not the harness's ```ts/```tsx line): **96/100, 0.5 ms mean, 3.1 ms max**. Rules written blind scored 84/100; signals were then added after looking at the misses, so 96% is optimistic.
+- Brains: `prompts/brains/{ts,react,node,general}.md` (277-308 words, written by a subagent told to read nothing in the repo) + `registry.yaml` (`lora_path`/`lora_scale` hook,
+  `python -m src.brains lora-flags`; no adapters exist yet). The system prompt in src/eval.py is unchanged; the playbook is appended after it.
+- Warm-KV probes: `/slots/0?action=save|restore` to /dev/shm works with the drafter, but restore takes ~280-330 ms (target < 150) and each state is ~300 MB. `-np 4` id_slot pinning
+  keeps drafting active at 9.7 GB VRAM with no restore cost. On Gemma a cached playbook did not buy a faster first token: ~1.2-1.45 s to process the ~260 remaining tokens
+  vs 0.57-0.8 s for the same task with no playbook (cause not isolated).
+- **Pinned-slot 100-task run: killed at task 97** when sc-gen hit its 4 GB host-RAM cap (own memory 4.18 GB; context checkpoints of ~140 MB each pile up in 4 slots). The fence
+  killed only the server; no stats row. Partial, 97 tasks: 58 vs 60 baseline (+11 / -13), 17.6 vs 14.6 s/task. `--ctx-checkpoints 3` still reached ~3.0 GB and evicted the prefix on 4 of 24 requests.
+
+Full 100 paired A/B (stat sheet; B = `-np 1`, tmpfs restore, `CRAM=0`, `--ctx-checkpoints 4`):
+| | A: gemma4 + MTP | B: A + router + warm brains |
+|---|---:|---:|
+| pass (TS / React / Node) | **63** (24 / 25 / 14) | 62 (23 / 25 / 14) |
+| first answer, before repair | 53 | 47 |
+| paired flips | | +10 / -11 (TS +2/-3, React +5/-5, Node +3/-3) |
+| s/task mean / p50 / p95 | 14.3 / 10.6 / 35.1 | 16.1 / 12.5 / 33.8 |
+| time to first token mean | 763 ms | 1,721 ms (restore 329 ms) |
+| decode tok/s / draft accept | 69.2 / 80% | 66.8 / 80% |
+| peak VRAM MB / server own RAM MB | 7,908 / 1,885 | 7,908 / 1,384 (+1.2 GB saved states in tmpfs) |
+Server settings differ besides the brains (B has no RAM prompt cache, which removes ~0.23 s per request of overhead that A pays), so B's true cost is not smaller than +1.8 s.
+**Not kept** (gate was >= +4 pts at <= +0.5 s, or faster first token with no accuracy loss). Code stays as an off-by-default option.
+
+**Phase 3 gate: FAIL; EvalPlus HumanEval+ not run.** Best system = Gemma 4 12B QAT + MTP: 63% at 14.3 s. Gate A needs >= 50% (met) and <= 8.0 s (missed by 6.3 s); B needs <= 5.0 s.
+Without the repair turn: 53% at 10.5 s, still 2.5 s over A. Bottleneck is output length at ~69 tok/s: first answers average 648 tokens (median 588; about twice the 14B's on the slice),
+and 31/100 tasks pay a second ~12 s repair call that rescues 10. About 18% of output characters are comments (6-answer sample).
+
+## Morning summary (night 3)
+| | pass | s/task | VRAM |
+|---|---:|---:|---:|
+| 14B plain (old best, stat row "baseline (re-timed)") | 43% | 15.2 | 10.0 GB |
+| **Gemma 4 12B QAT + MTP drafter, -np 1 (new best)** | **63%** | **14.3** | **7.9 GB** |
+| same + router + warm brains | 62% | 16.1 | 7.9 GB |
+Run the new best: `setup/arm_server.sh gemma4-mtp` then `python -m src.eval --model gemma4 --label "..."`.
+Open items: not-bit-identical drafting; Mellum 2.1 Instruct and its MTP drafter untested; Qwen3.5-9B / Mellum / DFlash GGUFs (~15 GB) can be deleted if unwanted.
+Possible next one-change runs: ask for no comments in the user message (cuts output length); try a newer llama.cpp build (would need a re-baseline).
