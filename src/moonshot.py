@@ -551,6 +551,8 @@ def grade_stages(t, info: dict, final_ok: bool, final_code: str):
     """Reporting only, after the answer is fixed: would the earlier drafts have passed? (paired rescues / regressions, oracle)"""
     for name, code in (info.get("stage_codes") or {}).items():
         info[f"{name}_passed"] = final_ok if code == final_code else run_tests_cat(t, code)[0]
+    if "base_passed" in info:                      # passed on the very first answer (no compile retry, no later turn)
+        info["first_pass"] = bool(info["base_passed"] and not info.get("repaired"))
 
 
 def summarize(results: list) -> dict:

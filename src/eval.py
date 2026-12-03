@@ -376,7 +376,13 @@ def main(argv=None):
         from . import telemetry
         print(telemetry.get().describe() + "\n")
     results, warm_info = [], {}
+    partial = os.environ.get("SC_PARTIAL")  # long runs: each result is appended here; a restarted run reuses them
+    done = ({r["id"]: r for r in map(json.loads, Path(partial).read_text().splitlines())}
+            if partial and not a.reference and Path(partial).exists() else {})
     for t in tasks:
+        if t["id"] in done:
+            results.append(done[t["id"]])
+            continue
         info = {}
         if not a.reference:
             llm.require_up(a.model)  # server gone (e.g. killed at its memory cap) -> stop, log nothing
@@ -451,6 +457,9 @@ def main(argv=None):
             info["first_pass"] = ok and not info.get("repaired")
         results.append(dict(id=t["id"], topic=t["topic"], difficulty=t["difficulty"], passed=ok, error=err,
                             category=cat, **info))
+        if partial and not a.reference:
+            with open(partial, "a") as f:
+                f.write(json.dumps(results[-1]) + "\n")
         print(f"{'PASS' if ok else 'FAIL'}  {t['id']:<46} {info.get('seconds', 0):6.1f}s {err}")
         if a.abort_slow and len(results) == 5 and sum(r["seconds"] for r in results) / 5 > a.abort_slow:
             sys.exit(f"ARM ABORTED: first 5 tasks average {sum(r['seconds'] for r in results) / 5:.1f}s > {a.abort_slow}s")
