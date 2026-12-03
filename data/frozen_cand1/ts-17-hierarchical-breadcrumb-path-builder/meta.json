@@ -1,0 +1,60 @@
+{
+ "id": "ts-17-hierarchical-breadcrumb-path-builder",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-17-hierarchical-breadcrumb-path-builder/solution.ts(35,31): error TS2345: Argum",
+  "timeout",
+  "",
+  "timeout"
+ ],
+ "cand_tokens": [
+  293,
+  548,
+  285,
+  304
+ ],
+ "gen_seconds": 22.0,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

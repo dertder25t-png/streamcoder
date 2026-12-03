@@ -1,0 +1,60 @@
+{
+ "id": "node-02-atomic-json-file-writer",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: keeps the existing file and leaves no temp file when serialization fails; keeps the exi",
+  "test failed: concurrent writes to the same path never corrupt the file or leave temps",
+  "",
+  "test failed: keeps the existing file and leaves no temp file when serialization fails; keeps the exi"
+ ],
+ "cand_tokens": [
+  374,
+  382,
+  292,
+  328
+ ],
+ "gen_seconds": 34.5,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

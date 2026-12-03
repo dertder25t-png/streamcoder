@@ -1,0 +1,147 @@
+- Test that clicking on an item header expands the panel and sets `aria-expanded` to `true`.
+- Test that clicking on an open item header collapses the panel and sets `aria-expanded` to `false`.
+- Test that when `allowMultiple` is `false`, opening one item closes any previously open item.
+- Test that when `allowMultiple` is `true`, multiple panels can remain open simultaneously.
+- Test that each trigger button sets accurate `aria-expanded` and links to its panel via `aria-controls`.
+- Test that the component handles empty or invalid input gracefully.
+- Test that the component cleans up resources properly, such as event listeners, when unmounted.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import AccordionGroup from './AccordionGroup';
+
+afterEach(cleanup);
+
+test('clicking on an item header expands the panel and sets aria-expanded to true', async () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  render(<AccordionGroup items={items} />);
+
+  const header = screen.getByRole('button', { name: 'Item 1' });
+  fireEvent.click(header);
+
+  await waitFor(() => {
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible();
+  });
+});
+
+test('clicking on an open item header collapses the panel and sets aria-expanded to false', async () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  render(<AccordionGroup items={items} />);
+
+  const header = screen.getByRole('button', { name: 'Item 1' });
+  fireEvent.click(header);
+
+  await waitFor(() => {
+    expect(header).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible();
+  });
+
+  fireEvent.click(header);
+
+  await waitFor(() => {
+    expect(header).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('region', { name: 'Content 1' })).not.toBeVisible();
+  });
+});
+
+test('when allowMultiple is false, opening one item closes any previously open item', async () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  render(<AccordionGroup items={items} allowMultiple={false} />);
+
+  const header1 = screen.getByRole('button', { name: 'Item 1' });
+  fireEvent.click(header1);
+
+  await waitFor(() => {
+    expect(header1).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible();
+  });
+
+  const header2 = screen.getByRole('button', { name: 'Item 2' });
+  fireEvent.click(header2);
+
+  await waitFor(() => {
+    expect(header1).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('region', { name: 'Content 1' })).not.toBeVisible();
+    expect(header2).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 2' })).toBeVisible();
+  });
+});
+
+test('when allowMultiple is true, multiple panels can remain open simultaneously', async () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  render(<AccordionGroup items={items} allowMultiple={true} />);
+
+  const header1 = screen.getByRole('button', { name: 'Item 1' });
+  fireEvent.click(header1);
+
+  await waitFor(() => {
+    expect(header1).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible();
+  });
+
+  const header2 = screen.getByRole('button', { name: 'Item 2' });
+  fireEvent.click(header2);
+
+  await waitFor(() => {
+    expect(header1).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 1' })).toBeVisible();
+    expect(header2).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('region', { name: 'Content 2' })).toBeVisible();
+  });
+});
+
+test('each trigger button sets accurate aria-expanded and links to its panel via aria-controls', async () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  render(<AccordionGroup items={items} />);
+
+  const header1 = screen.getByRole('button', { name: 'Item 1' });
+  expect(header1).toHaveAttribute('aria-expanded', 'false');
+  expect(header1).toHaveAttribute('aria-controls', 'panel-1');
+
+  const header2 = screen.getByRole('button', { name: 'Item 2' });
+  expect(header2).toHaveAttribute('aria-expanded', 'false');
+  expect(header2).toHaveAttribute('aria-controls', 'panel-2');
+});
+
+test('the component handles empty or invalid input gracefully', () => {
+  render(<AccordionGroup items={[]} />);
+  expect(screen.queryByRole('button')).toBeNull();
+
+  render(<AccordionGroup items={[{ id: '1', title: 'Item 1', content: 'Content 1' }]} />);
+  expect(screen.getByRole('button')).toBeInTheDocument();
+});
+
+test('the component cleans up resources properly, such as event listeners, when unmounted', () => {
+  const items = [
+    { id: '1', title: 'Item 1', content: 'Content 1' },
+    { id: '2', title: 'Item 2', content: 'Content 2' },
+  ];
+
+  const { unmount } = render(<AccordionGroup items={items} />);
+  unmount();
+
+  // No specific cleanup needed for this test, as cleanup is handled by afterEach
+});
+```

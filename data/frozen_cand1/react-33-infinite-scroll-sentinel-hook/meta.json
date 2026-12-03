@@ -1,0 +1,60 @@
+{
+ "id": "react-33-infinite-scroll-sentinel-hook",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "test failed: disconnects when the ref element is removed",
+  "",
+  "test failed: disconnects when the ref element is removed"
+ ],
+ "cand_tokens": [
+  237,
+  332,
+  271,
+  278
+ ],
+ "gen_seconds": 22.2,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

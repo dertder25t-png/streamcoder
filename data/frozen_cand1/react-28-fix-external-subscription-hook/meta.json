@@ -1,0 +1,60 @@
+{
+ "id": "react-28-fix-external-subscription-hook",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: switches stores: unsubscribes from the old one and follows the new one; under StrictMod",
+  "type error: .runs/react-28-fix-external-subscription-hook/solution.tsx(11,13): error TS2345: Argumen",
+  "type error: .runs/react-28-fix-external-subscription-hook/solution.tsx(18,12): error TS2349: This ex",
+  ""
+ ],
+ "cand_tokens": [
+  183,
+  260,
+  159,
+  207
+ ],
+ "gen_seconds": 30.6,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

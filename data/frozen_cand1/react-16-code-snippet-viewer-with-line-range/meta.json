@@ -1,0 +1,60 @@
+{
+ "id": "react-16-code-snippet-viewer-with-line-range",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and",
+  "test failed: highlights single lines and inclusive ranges, numbered from 1; highlights the first and"
+ ],
+ "cand_tokens": [
+  322,
+  312,
+  317,
+  513
+ ],
+ "gen_seconds": 24.5,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

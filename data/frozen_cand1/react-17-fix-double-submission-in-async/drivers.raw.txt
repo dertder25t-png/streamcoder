@@ -1,0 +1,41 @@
+```ts
+probe("Single click", async () => {
+  const { getByRole } = render(<SubmitOnceButton onAction={vi.fn()} label="Submit" />);
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  return snap();
+});
+
+probe("Rapid double clicks", async () => {
+  const onAction = vi.fn();
+  const { getByRole } = render(<SubmitOnceButton onAction={onAction} label="Submit" />);
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+  return snap();
+});
+
+probe("Pending state", async () => {
+  const onAction = vi.fn().mockImplementation(() => new Promise(() => {}));
+  const { getByRole } = render(<SubmitOnceButton onAction={onAction} label="Submit" />);
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(getByRole("button", { name: "Submit" })).toBeDisabled());
+  return snap();
+});
+
+probe("Pending state after rejection", async () => {
+  const onAction = vi.fn().mockImplementation(() => Promise.reject(new Error("Failed")));
+  const { getByRole } = render(<SubmitOnceButton onAction={onAction} label="Submit" />);
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  await waitFor(() => expect(getByRole("button", { name: "Submit" })).toBeDisabled());
+  return snap();
+});
+
+probe("Component unmounts before promise settles", async () => {
+  const onAction = vi.fn().mockImplementation(() => new Promise(() => {}));
+  const { getByRole, unmount } = render(<SubmitOnceButton onAction={onAction} label="Submit" />);
+  fireEvent.click(getByRole("button", { name: "Submit" }));
+  unmount();
+  await waitFor(() => expect(onAction).toHaveBeenCalledTimes(1));
+  return snap();
+});
+```

@@ -1,0 +1,38 @@
+```ts
+probe("Step 1 is active initially", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }]} onComplete={() => {}} />);
+  return snap();
+});
+
+probe("Next button is disabled on step 1", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }]} onComplete={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  return snap();
+});
+
+probe("Back button is disabled on step 1", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }]} onComplete={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Back" }));
+  return snap();
+});
+
+probe("Next button is enabled on step 2", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }, { id: "2", title: "Step 2", content: "Content 2" }]} onComplete={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  return snap();
+});
+
+probe("Finish button is disabled on step 2", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }, { id: "2", title: "Step 2", content: "Content 2", isValid: false }]} onComplete={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+  return snap();
+});
+
+probe("Finish button is enabled on step 2 when valid", async () => {
+  render(<StepWizard steps={[{ id: "1", title: "Step 1", content: "Content 1" }, { id: "2", title: "Step 2", content: "Content 2", isValid: true }]} onComplete={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Next" }));
+  fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+  return snap();
+});
+```

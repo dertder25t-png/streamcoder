@@ -1,0 +1,87 @@
+- Concurrent reads for an uncached file coalesce into a single disk read while returning fresh copies or immutable buffers.
+- Automatically reloads from disk when a cached file's mtimeMs or byte size changes.
+- Evicts least-recently-used entries so total cached byte weight never exceeds maxBytes (files larger than maxBytes bypass caching instead of evicting everything endlessly).
+- Handles empty or invalid input.
+- Handles boundaries (e.g., maxBytes = 0).
+- Handles repeated calls.
+- Cleans up resources like timers, listeners, files, or other resources.
+
+```ts
+import { promises as fsp } from "node:fs";
+import { createFileCache } from "./createFileCache"; // Adjust the import path as necessary
+
+test("Concurrent reads for an uncached file coalesce into a single disk read", async () => {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fsp.writeFile(filePath, "initial content");
+
+  const cache = createFileCache({ maxBytes: 1024 });
+  const readPromises = Array.from({ length: 5 }, () => cache.read(filePath));
+
+  const results = await Promise.all(readPromises);
+  expect(results).toEqual([Buffer.from("initial content"), Buffer.from("initial content"), Buffer.from("initial content"), Buffer.from("initial content"), Buffer.from("initial content")]);
+  expect(results[0]).not.toBe(results[1]);
+});
+
+test("Automatically reloads from disk when a cached file's mtimeMs or byte size changes", async () => {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fsp.writeFile(filePath, "initial content");
+
+  const cache = createFileCache({ maxBytes: 1024 });
+  const initialContent = await cache.read(filePath);
+  expect(initialContent).toEqual(Buffer.from("initial content"));
+
+  await fsp.writeFile(filePath, "updated content");
+  const updatedContent = await cache.read(filePath);
+  expect(updatedContent).toEqual(Buffer.from("updated content"));
+  expect(updatedContent).not.toBe(initialContent);
+});
+
+test("Evicts least-recently-used entries so total cached byte weight never exceeds maxBytes", async () => {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath1 = path.join(dir, "test1.txt");
+  const filePath2 = path.join(dir, "test2.txt");
+  await fsp.writeFile(filePath1, "small content");
+  await fsp.writeFile(filePath2, "large content".repeat(100));
+
+  const cache = createFileCache({ maxBytes: 1024 });
+  await cache.read(filePath1);
+  await cache.read(filePath2);
+
+  const content1 = await cache.read(filePath1);
+  const content2 = await cache.read(filePath2);
+  expect(content1).toEqual(Buffer.from("small content"));
+  expect(content2).toEqual(Buffer.from("large content".repeat(100)));
+  expect(content1).not.toBe(content2);
+});
+
+test("Handles empty or invalid input", async () => {
+  const cache = createFileCache({ maxBytes: 1024 });
+  expect(() => cache.read("")).rejects.toThrow("ENOENT");
+  expect(() => cache.read(null as any)).rejects.toThrow("ENOENT");
+  expect(() => cache.read(undefined as any)).rejects.toThrow("ENOENT");
+});
+
+test("Handles boundaries (e.g., maxBytes = 0)", async () => {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fsp.writeFile(filePath, "content");
+
+  const cache = createFileCache({ maxBytes: 0 });
+  expect(() => cache.read(filePath)).rejects.toThrow("File too large for cache");
+});
+
+test("Handles repeated calls", async () => {
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const filePath = path.join(dir, "test.txt");
+  await fsp.writeFile(filePath, "content");
+
+  const cache = createFileCache({ maxBytes: 1024 });
+  const content1 = await cache.read(filePath);
+  const content2 = await cache.read(filePath);
+  expect(content1).toEqual(Buffer.from("content"));
+  expect(content2).toEqual(Buffer.from("content"));
+  expect(content1).toBe(content2);
+});
+```

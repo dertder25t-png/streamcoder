@@ -1,0 +1,54 @@
+```ts
+probe("basic rate limiting", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+
+  const handler = vi.fn();
+  const wrappedHandler = wrap(handler);
+
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+
+  return { handlerCalls: handler.mock.calls.length, size: size() };
+});
+
+probe("rate limit exceeded", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+
+  const handler = vi.fn();
+  const wrappedHandler = wrap(handler);
+
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+
+  return { handlerCalls: handler.mock.calls.length, size: size() };
+});
+
+probe("rate limit headers", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+
+  const handler = vi.fn();
+  const wrappedHandler = wrap(handler);
+
+  const res = { setHeader: vi.fn() } as any;
+  await wrappedHandler({} as any, res);
+
+  return { headers: res.setHeader.mock.calls };
+});
+
+probe("rate limit eviction", async () => {
+  const { wrap, size } = createRateLimiter({ windowMs: 1000, maxRequests: 2, keyFn: (req) => "client1", now: () => Date.now() });
+
+  const handler = vi.fn();
+  const wrappedHandler = wrap(handler);
+
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+
+  await new Promise(resolve => setTimeout(resolve, 1500));
+
+  await wrappedHandler({} as any, { setHeader: vi.fn() } as any);
+
+  return { handlerCalls: handler.mock.calls.length, size: size() };
+});
+```

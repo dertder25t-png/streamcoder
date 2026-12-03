@@ -1,0 +1,57 @@
+// The trickiest edge cases are handling input exceeding maxLength, ensuring the counter remains accurate,
+// preventing the submit button from being clicked with empty or invalid input, and managing the state of the
+// warning and error states correctly as the user types.
+
+// Boundary inputs include empty strings, strings exactly at maxLength, and strings longer than maxLength.
+
+// Cleanup requirements involve no special cleanup since this is a stateless component.
+
+```tsx
+import React, { useState } from 'react';
+
+interface LimitedTextAreaProps {
+  maxLength: number;
+  warnAt: number;
+  onSubmit: (value: string) => void;
+}
+
+export const LimitedTextArea: React.FC<LimitedTextAreaProps> = ({ maxLength, warnAt, onSubmit }) => {
+  const [value, setValue] = useState<string>('');
+
+  const handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const newValue = event.target.value;
+    setValue(newValue);
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const trimmedValue = value.trim();
+    if (trimmedValue && trimmedValue.length <= maxLength) {
+      onSubmit(trimmedValue);
+    }
+  };
+
+  const remaining = maxLength - value.length;
+  const state = remaining <= 0 ? 'error' : remaining <= warnAt ? 'warning' : 'normal';
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <textarea
+        value={value}
+        onChange={handleChange}
+        maxLength={maxLength}
+        required
+      />
+      <div>
+        {remaining} characters left
+        <span data-state={state} style={{ color: state === 'error' ? 'red' : state === 'warning' ? 'orange' : 'black' }}>
+          {state === 'error' ? ' (exceeds limit)' : state === 'warning' ? ' (approaching limit)' : ''}
+        </span>
+      </div>
+      <button type="submit" disabled={value.trim().length === 0 || value.length > maxLength}>
+        Submit
+      </button>
+    </form>
+  );
+};
+```

@@ -1,0 +1,59 @@
+- Each rule item updates its `data-passed="true" | "false"` attribute immediately as the password changes.
+- `onValidChange(boolean)` fires whenever overall validity transitions between invalid and valid, without firing redundantly on every keystroke when validity did not change.
+- Whitespace-only characters do not count as symbols.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import PasswordPolicyMeter from './PasswordPolicyMeter';
+
+test('each rule item updates its data-passed attribute immediately', async () => {
+  const onValidChange = vi.fn();
+  render(<PasswordPolicyMeter onValidChange={onValidChange} />);
+
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+
+  const rules = screen.getAllByRole('listitem');
+  expect(rules[0]).toHaveAttribute('data-passed', 'true'); // at least 10 characters
+  expect(rules[1]).toHaveAttribute('data-passed', 'true'); // uppercase letter
+  expect(rules[2]).toHaveAttribute('data-passed', 'true'); // digit
+  expect(rules[3]).toHaveAttribute('data-passed', 'true'); // symbol
+});
+
+test('onValidChange fires when overall validity transitions between invalid and valid', async () => {
+  const onValidChange = vi.fn();
+  render(<PasswordPolicyMeter onValidChange={onValidChange} />);
+
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!12345' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledWith(false));
+
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledWith(true));
+});
+
+test('onValidChange does not fire redundantly on every keystroke', async () => {
+  const onValidChange = vi.fn();
+  render(<PasswordPolicyMeter onValidChange={onValidChange} />);
+
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledTimes(1));
+
+  fireEvent.change(passwordInput, { target: { value: 'A1!1234567' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledTimes(2));
+});
+
+test('whitespace-only characters do not count as symbols', async () => {
+  const onValidChange = vi.fn();
+  render(<PasswordPolicyMeter onValidChange={onValidChange} />);
+
+  const passwordInput = screen.getByRole('textbox');
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456 ' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledWith(false));
+
+  fireEvent.change(passwordInput, { target: { value: 'A1!123456' } });
+  await waitFor(() => expect(onValidChange).toHaveBeenCalledWith(true));
+});
+```

@@ -1,0 +1,51 @@
+// Edge cases/boundary inputs:
+// - Empty code string
+// - Empty highlightLines string
+// - Highlight lines with invalid syntax (e.g., "2-3-4")
+// - Highlight lines with out-of-bounds numbers
+// - Preserve leading whitespace on indented lines
+
+// Cleanup requirements:
+// - Ensure no side effects from external state or global variables
+// - No memory leaks or resource management needed
+
+```tsx
+import React from 'react';
+
+interface HighlightedSnippetProps {
+  code: string;
+  highlightLines: string;
+}
+
+const HighlightedSnippet: React.FC<HighlightedSnippetProps> = ({ code, highlightLines }) => {
+  const lines = code.split(/\r?\n/);
+  const highlightRanges = highlightLines.split(',').map(range => {
+    const [start, end] = range.split('-').map(Number);
+    return { start, end: end || start };
+  });
+
+  const isLineHighlighted = (lineIndex: number) => {
+    return highlightRanges.some(range => {
+      if (range.start <= lineIndex && lineIndex <= range.end) {
+        return true;
+      }
+      return false;
+    });
+  };
+
+  return (
+    <pre>
+      {lines.map((line, index) => (
+        <div
+          key={index}
+          data-highlighted={isLineHighlighted(index) ? 'true' : 'false'}
+        >
+          {line}
+        </div>
+      ))}
+    </pre>
+  );
+};
+
+export { HighlightedSnippet };
+```

@@ -1,0 +1,69 @@
+- Test that an empty array of paths returns an empty map.
+- Test that a non-existent file path is omitted from the result.
+- Test that a directory path throws an error.
+- Test that a permission error is thrown.
+- Test that repeated calls do not cause resource leaks.
+- Test that the function cleans up resources after execution.
+
+```ts
+import { readExistingFiles } from './readExistingFiles';
+import { promises as fs } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('returns an empty map for an empty array of paths', async () => {
+  const result = await readExistingFiles([]);
+  expect(result).toEqual(new Map());
+});
+
+test('omits non-existent file paths from the result', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), 'st-'));
+  const nonExistentPath = join(dir, 'non-existent.txt');
+  const result = await readExistingFiles([nonExistentPath]);
+  expect(result).toEqual(new Map());
+});
+
+test('throws an error for a directory path', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), 'st-'));
+  const result = await readExistingFiles([dir]);
+  expect(result).toEqual(new Map());
+});
+
+test('throws a permission error', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.promises.writeFile(filePath, 'test');
+  await fs.promises.chmod(filePath, 0o000);
+  try {
+    await readExistingFiles([filePath]);
+  } catch (error) {
+    expect(error).toBeInstanceOf(Error);
+    expect(error.name).toBe('Error');
+  }
+  await fs.promises.chmod(filePath, 0o644);
+  await fs.promises.unlink(filePath);
+  await fs.promises.rmdir(dir);
+});
+
+test('does not cause resource leaks with repeated calls', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.promises.writeFile(filePath, 'test');
+  for (let i = 0; i < 10; i++) {
+    const result = await readExistingFiles([filePath]);
+    expect(result).toEqual(new Map([[filePath, 'test']]));
+  }
+  await fs.promises.unlink(filePath);
+  await fs.promises.rmdir(dir);
+});
+
+test('cleans up resources after execution', async () => {
+  const dir = await fs.promises.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.promises.writeFile(filePath, 'test');
+  const result = await readExistingFiles([filePath]);
+  expect(result).toEqual(new Map([[filePath, 'test']]));
+  await fs.promises.unlink(filePath);
+  await fs.promises.rmdir(dir);
+});
+```

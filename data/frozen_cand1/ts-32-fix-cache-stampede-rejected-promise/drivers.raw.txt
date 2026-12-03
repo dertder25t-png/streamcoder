@@ -1,0 +1,70 @@
+```ts
+probe("basic memoization", async () => {
+  const memoizedFn = memoizeAsync(async (key: string) => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return key;
+  }, { ttlMs: 1000, maxEntries: 2 });
+
+  const result1 = await memoizedFn("a");
+  const result2 = await memoizedFn("a");
+  return { result1, result2 };
+});
+
+probe("concurrent calls share promise", async () => {
+  const memoizedFn = memoizeAsync(async (key: string) => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return key;
+  }, { ttlMs: 1000, maxEntries: 2 });
+
+  const start = Date.now();
+  const [result1, result2] = await Promise.all([
+    memoizedFn("a"),
+    memoizedFn("a")
+  ]);
+  const end = Date.now();
+  return { result1, result2, timeTaken: end - start };
+});
+
+probe("rejected promise is evicted", async () => {
+  const memoizedFn = memoizeAsync(async (key: string) => {
+    if (key === "a") throw new Error("Rejected");
+    return key;
+  }, { ttlMs: 1000, maxEntries: 2 });
+
+  try {
+    await memoizedFn("a");
+  } catch (error) {
+    if (error instanceof Error) {
+      await memoizedFn("a");
+    }
+  }
+  const result = await memoizedFn("b");
+  return { result };
+});
+
+probe("ttl expiration", async () => {
+  const memoizedFn = memoizeAsync(async (key: string) => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return key;
+  }, { ttlMs: 100, maxEntries: 2 });
+
+  const start = Date.now();
+  const result1 = await memoizedFn("a");
+  await new Promise(resolve => setTimeout(resolve, 200));
+  const result2 = await memoizedFn("a");
+  const end = Date.now();
+  return { result1, result2, timeTaken: end - start };
+});
+
+probe("max entries eviction", async () => {
+  const memoizedFn = memoizeAsync(async (key: string) => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return key;
+  }, { ttlMs: 1000, maxEntries: 2 });
+
+  const result1 = await memoizedFn("a");
+  const result2 = await memoizedFn("b");
+  const result3 = await memoizedFn("c");
+  return { result1, result2, result3 };
+});
+```

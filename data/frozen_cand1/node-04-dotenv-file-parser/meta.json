@@ -1,0 +1,60 @@
+{
+ "id": "node-04-dotenv-file-parser",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; strips inline comments o",
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; handles CRLF and keeps =",
+  "test failed:      49| KEY1=value1 |  \u276f .runs/node-04-dotenv-file-parser/solution.test.ts:2:31 | \u23af\u23af\u23af\u23af",
+  "test failed: parses basic pairs, comments, blank lines and export prefixes; strips inline comments o"
+ ],
+ "cand_tokens": [
+  331,
+  392,
+  452,
+  354
+ ],
+ "gen_seconds": 29.1,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

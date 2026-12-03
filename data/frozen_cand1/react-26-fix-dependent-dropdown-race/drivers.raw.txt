@@ -1,0 +1,57 @@
+```ts
+probe("Switching regions clears city", async () => {
+  const { getByRole, getByText, rerender } = renderHook(() => RegionCityPicker({
+    regions: ["Region A", "Region B"],
+    fetchCities: vi.fn(),
+    onChange: vi.fn(),
+  }));
+
+  fireEvent.change(getByRole("combobox", { name: "Region" }), { target: { value: "Region A" } });
+  fireEvent.change(getByRole("combobox", { name: "City" }), { target: { value: "City A" } });
+
+  rerender({ regions: ["Region A", "Region B"], fetchCities: vi.fn(), onChange: vi.fn() });
+  fireEvent.change(getByRole("combobox", { name: "Region" }), { target: { value: "Region B" } });
+
+  return snap();
+});
+
+probe("Out-of-order responses are ignored", async () => {
+  const fetchCities = vi.fn().mockImplementation((region) => Promise.resolve([region + " City"]));
+
+  const { getByRole, getByText, rerender } = renderHook(() => RegionCityPicker({
+    regions: ["Region A", "Region B"],
+    fetchCities,
+    onChange: vi.fn(),
+  }));
+
+  fireEvent.change(getByRole("combobox", { name: "Region" }), { target: { value: "Region A" } });
+  fireEvent.change(getByRole("combobox", { name: "City" }), { target: { value: "City A" } });
+
+  rerender({ regions: ["Region A", "Region B"], fetchCities, onChange: vi.fn() });
+  fireEvent.change(getByRole("combobox", { name: "Region" }), { target: { value: "Region B" } });
+
+  await waitFor(() => expect(fetchCities).toHaveBeenCalledWith("Region B"));
+  expect(fetchCities).not.toHaveBeenCalledWith("Region A");
+
+  return snap();
+});
+
+probe("Error state with Retry button", async () => {
+  const fetchCities = vi.fn().mockRejectedValue(new Error("Failed to fetch cities"));
+
+  const { getByRole, getByText, rerender } = renderHook(() => RegionCityPicker({
+    regions: ["Region A"],
+    fetchCities,
+    onChange: vi.fn(),
+  }));
+
+  fireEvent.change(getByRole("combobox", { name: "Region" }), { target: { value: "Region A" } });
+
+  await waitFor(() => expect(getByText("Could not load cities.")).toBeInTheDocument());
+  fireEvent.click(getByText("Retry"));
+
+  await waitFor(() => expect(fetchCities).toHaveBeenCalledWith("Region A"));
+
+  return snap();
+});
+```

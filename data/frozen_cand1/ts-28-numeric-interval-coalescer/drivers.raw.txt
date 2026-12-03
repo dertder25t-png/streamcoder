@@ -1,0 +1,31 @@
+```ts
+probe("subtractIntervals basic", async () => {
+  return subtractIntervals([[0, 10)], [[2, 5]]);
+});
+
+probe("subtractIntervals coalesce", async () => {
+  return subtractIntervals([[0, 5), [5, 10)], [[2, 7]]);
+});
+
+probe("subtractIntervals split", async () => {
+  return subtractIntervals([[0, 10)], [[3, 7]]);
+});
+
+probe("subtractIntervals empty", async () => {
+  return subtractIntervals([[0, 10)], [[0, 10]]);
+});
+
+probe("subtractIntervals inverted", async () => {
+  try {
+    subtractIntervals([[0, 10]], [[10, 0]]);
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("subtractIntervals empty intervals", async () => {
+  return subtractIntervals([[0, 0], [5, 5]], [[2, 3]]);
+});
+```

@@ -1,0 +1,36 @@
+```ts
+probe("Toggle flag synchronously", async () => {
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "flag1", label: "Flag 1", enabled: false }], onToggle: vi.fn() }));
+  fireEvent.click(screen.getByRole("switch", { name: "Flag 1" }));
+  await waitFor(() => expect(result.current.flags[0].enabled).toBe(true));
+  return snap();
+});
+
+probe("Revert flag on toggle failure", async () => {
+  const onToggle = vi.fn().mockRejectedValue(new Error("Failed to update"));
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "flag1", label: "Flag 1", enabled: false }], onToggle }));
+  fireEvent.click(screen.getByRole("switch", { name: "Flag 1" }));
+  await waitFor(() => expect(result.current.flags[0].enabled).toBe(true));
+  fireEvent.click(screen.getByRole("switch", { name: "Flag 1" }));
+  await waitFor(() => expect(result.current.flags[0].enabled).toBe(false));
+  expect(screen.getByRole("alert", { name: "Failed to update" })).toBeInTheDocument();
+  return snap();
+});
+
+probe("Prevent overlapping requests", async () => {
+  const onToggle = vi.fn().mockImplementation((id, nextEnabled) => {
+    if (id === "flag1") {
+      return Promise.resolve();
+    } else {
+      return Promise.reject(new Error("Failed to update"));
+    }
+  });
+  const { result } = renderHook(() => OptimisticFeatureFlags({ flags: [{ id: "flag1", label: "Flag 1", enabled: false }, { id: "flag2", label: "Flag 2", enabled: false }], onToggle }));
+  fireEvent.click(screen.getByRole("switch", { name: "Flag 1" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Flag 2" }));
+  await waitFor(() => expect(result.current.flags[0].enabled).toBe(true));
+  await waitFor(() => expect(result.current.flags[1].enabled).toBe(true));
+  expect(screen.getByRole("alert", { name: "Failed to update" })).toBeInTheDocument();
+  return snap();
+});
+```

@@ -1,0 +1,35 @@
+// Tricky edge cases:
+// 1. Store identity changes between renders (should re-subscribe)
+// 2. Synchronous updates between render and effect (should not miss updates)
+// 3. React StrictMode double-invocation (should leave one active subscription)
+// 4. Unmount and re-mount (should clean up and re-subscribe)
+
+// Boundary inputs:
+// - Store object with subscribe and getSnapshot methods
+// - Initial render
+// - Subsequent renders with the same store
+// - Subsequent renders with a different store
+// - Unmount and re-mount
+
+// Cleanup requirements:
+// - Unsubscribe from the store when the component unmounts
+// - Re-subscribe when the store prop changes
+
+```tsx
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+export type Store<T> = {
+  subscribe: (callback: () => void) => () => void;
+  getSnapshot: () => T;
+};
+
+export function useExternalSnapshot<T>(store: Store<T>): T {
+  const [snapshot, setSnapshot] = useState<T>(() => store.getSnapshot());
+
+  useEffect(() => {
+    return useSyncExternalStore(store.subscribe, store.getSnapshot);
+  }, [store]);
+
+  return snapshot;
+}
+```

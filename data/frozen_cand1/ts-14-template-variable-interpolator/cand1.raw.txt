@@ -1,0 +1,26 @@
+// The function renderTemplate needs to replace {{key}} placeholders in a template string with the corresponding values from a vars object.
+// The function should handle inner whitespace in placeholders (e.g., {{ key }}) and only use own properties of vars.
+// When strict is true, missing keys should throw an Error. When strict is false or omitted, unknown placeholders should remain unchanged.
+// The function should not recursively re-interpolate replacement values that contain {{...}}.
+// Edge cases: empty vars, vars with undefined or null values, template with no placeholders, strict mode with missing keys.
+
+```ts
+export function renderTemplate(template: string, vars: Record<string, string | number>, options?: { strict?: boolean }): string {
+    const { strict = false } = options || {};
+    const keys = new Set(Object.keys(vars));
+    const regex = /\{\{?\s*([^\s}]+)\s*\}\}/g;
+
+    return template.replace(regex, (match, key) => {
+        key = key.trim();
+        if (keys.has(key)) {
+            return String(vars[key]);
+        } else {
+            if (strict) {
+                throw new Error(`Missing variable: ${key}`);
+            } else {
+                return match;
+            }
+        }
+    });
+}
+```

@@ -1,0 +1,60 @@
+{
+ "id": "node-16-fix-listener-leak-in-event-based",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  true,
+  true,
+  true
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-16-fix-listener-leak-in-event-based/solution.ts(54,9): error TS2322: Type 'nu",
+  "",
+  "",
+  ""
+ ],
+ "cand_tokens": [
+  473,
+  286,
+  396,
+  401
+ ],
+ "gen_seconds": 21.2,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

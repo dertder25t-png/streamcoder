@@ -1,0 +1,60 @@
+{
+ "id": "react-04-accessible-accordion-group",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error:     Type 'HTMLDivElement | null' is not assignable to type 'void | (() => VoidOrUndefine",
+  "test failed: single mode: opening one closes the other; clicking the open one closes it",
+  "type error:     Type 'HTMLDivElement | null' is not assignable to type 'void | (() => VoidOrUndefine",
+  "type error:   Type '(el: HTMLButtonElement | null) => HTMLButtonElement' is not assignable to type '"
+ ],
+ "cand_tokens": [
+  451,
+  436,
+  545,
+  649
+ ],
+ "gen_seconds": 55.0,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,53 @@
+```ts
+probe("create money with valid minor units", async () => {
+  return S.money(100, "USD");
+});
+
+probe("create money with invalid minor units", async () => {
+  try {
+    return S.money(100.5, "USD");
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return error.message;
+    }
+  }
+});
+
+probe("add money of the same currency", async () => {
+  return S.addMoney(S.money(100, "USD"), S.money(200, "USD"));
+});
+
+probe("add money of different currencies", async () => {
+  try {
+    return S.addMoney(S.money(100, "USD"), S.money(200, "EUR"));
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("allocate money with valid ratios", async () => {
+  return S.allocateMoney(S.money(100, "USD"), [1, 1, 1]);
+});
+
+probe("allocate money with all-zero ratios", async () => {
+  try {
+    return S.allocateMoney(S.money(100, "USD"), [0, 0, 0]);
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return error.message;
+    }
+  }
+});
+
+probe("allocate money with negative ratios", async () => {
+  try {
+    return S.allocateMoney(S.money(100, "USD"), [-1, 1, 1]);
+  } catch (error) {
+    if (error instanceof RangeError) {
+      return error.message;
+    }
+  }
+});
+```

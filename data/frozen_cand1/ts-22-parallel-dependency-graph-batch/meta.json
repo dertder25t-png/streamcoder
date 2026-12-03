@@ -1,0 +1,60 @@
+{
+ "id": "ts-22-parallel-dependency-graph-batch",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-22-parallel-dependency-graph-batch/solution.ts(27,28): error TS2339: Property '",
+  "test failed: builds the minimum number of waves, sorted within each wave",
+  "type error:   Type 'unknown' is not assignable to type 'string'. | .runs/ts-22-parallel-dependency-g",
+  "test failed: builds the minimum number of waves, sorted within each wave"
+ ],
+ "cand_tokens": [
+  564,
+  554,
+  517,
+  424
+ ],
+ "gen_seconds": 28.9,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

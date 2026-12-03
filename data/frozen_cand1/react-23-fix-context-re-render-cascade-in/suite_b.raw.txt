@@ -1,0 +1,54 @@
+- Incrementing unreadCount re-renders only components subscribed to unreadCount, leaving useUserName and useStoreActions consumers with zero additional renders.
+- Updating userName similarly does not re-render useUnreadCount consumers.
+- All hooks throw a clear Error when invoked outside SplitStoreProvider.
+
+```tsx
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { SplitStoreProvider, useUserName, useUnreadCount, useStoreActions } from './SplitStoreProvider';
+
+afterEach(cleanup);
+
+test("useUserName does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUserName(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John">{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("John")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUserName="John">{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("John")).toBeInTheDocument();
+});
+
+test("useUnreadCount re-renders when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUnreadCount(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("0")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUnreadCount={1}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("1")).toBeInTheDocument();
+});
+
+test("useStoreActions does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useStoreActions(), {
+    wrapper: ({ children }) => <SplitStoreProvider initialUnreadCount={0}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("Increment")).toBeInTheDocument();
+  expect(screen.getByText("Set Name")).toBeInTheDocument();
+
+  rerender({
+    wrapper: ({ children }) => <SplitStoreProvider initialUnreadCount={1}>{children}</SplitStoreProvider>
+  });
+
+  expect(screen.getByText("Increment")).toBeInTheDocument();
+  expect(screen.getByText("Set Name")).toBeInTheDocument();
+});
+```

@@ -1,0 +1,60 @@
+{
+ "id": "node-27-safe-json-file-reader",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  true
+ ],
+ "cand_hidden_err": [
+  "test failed: returns the fallback when the file is missing",
+  "test failed: returns parsed JSON for a valid file; returns falsy parsed values rather than the fallb",
+  "test failed: returns the fallback when the file is missing",
+  ""
+ ],
+ "cand_tokens": [
+  179,
+  221,
+  192,
+  224
+ ],
+ "gen_seconds": 28.2,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

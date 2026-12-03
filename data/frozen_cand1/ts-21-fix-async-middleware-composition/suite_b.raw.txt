@@ -1,0 +1,73 @@
+- Test that calling next() more than once within the same middleware rejects with an Error.
+- Test that errors thrown synchronously or asynchronously in downstream middlewares propagate to upstream try/catch blocks.
+- Test that composeMiddleware handles an empty array of middlewares correctly.
+- Test that composeMiddleware handles an array with invalid middleware functions correctly.
+- Test that composeMiddleware executes middlewares in onion order.
+- Test that composeMiddleware cleans up resources when called multiple times.
+
+```ts
+test("Calling next() more than once within the same middleware rejects with an Error", async () => {
+  const middleware: Middleware<any> = async (ctx, next) => {
+    await next();
+    await next(); // This should reject
+  };
+
+  const composed = composeMiddleware([middleware]);
+  await expect(composed({})).rejects.toThrow("next() called multiple times");
+});
+
+test("Errors thrown synchronously or asynchronously in downstream middlewares propagate to upstream try/catch blocks", async () => {
+  const middleware1: Middleware<any> = async (ctx, next) => {
+    await next();
+  };
+
+  const middleware2: Middleware<any> = async (ctx, next) => {
+    throw new Error("Downstream error");
+  };
+
+  const composed = composeMiddleware([middleware1, middleware2]);
+  await expect(composed({})).rejects.toThrow("Downstream error");
+});
+
+test("composeMiddleware handles an empty array of middlewares correctly", async () => {
+  const composed = composeMiddleware([]);
+  await expect(composed({})).resolves.not.toThrow();
+});
+
+test("composeMiddleware handles an array with invalid middleware functions correctly", async () => {
+  const composed = composeMiddleware([() => {}]);
+  await expect(composed({})).rejects.toThrow("Middleware function must be a function");
+});
+
+test("composeMiddleware executes middlewares in onion order", async () => {
+  const middleware1: Middleware<any> = async (ctx, next) => {
+    ctx.value = "top";
+    await next();
+    ctx.value += " bottom";
+  };
+
+  const middleware2: Middleware<any> = async (ctx, next) => {
+    ctx.value += " middle";
+    await next();
+  };
+
+  const composed = composeMiddleware([middleware1, middleware2]);
+  const ctx = {};
+  await composed(ctx);
+  expect(ctx.value).toBe("top middle bottom");
+});
+
+test("composeMiddleware cleans up resources when called multiple times", async () => {
+  const middleware: Middleware<any> = async (ctx, next) => {
+    const cleanup = vi.fn();
+    process.on("exit", cleanup);
+    await next();
+    expect(cleanup).not.toHaveBeenCalled();
+  };
+
+  const composed = composeMiddleware([middleware]);
+  await composed({});
+  await composed({});
+  expect(process.listenerCount("exit")).toBe(0);
+});
+```

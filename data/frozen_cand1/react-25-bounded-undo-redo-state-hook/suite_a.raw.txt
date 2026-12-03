@@ -1,0 +1,71 @@
+- `set(next)` supports both direct values and functional updaters.
+- `set(next)` discards any redo branch after an undo.
+- `set(next)` skips pushing a history entry when `Object.is(prev, next)` is true.
+- Past history never exceeds `maxHistory` entries, dropping the oldest snapshot when full.
+- `undo`, `redo`, `set`, and `reset` maintain stable function identities across renders.
+
+```tsx
+import { renderHook, screen, act } from '@testing-library/react-hooks';
+import { useUndoableState } from './useUndoableState';
+
+test('set(next) supports both direct values and functional updaters', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+
+  act(() => result.current.set(1));
+  expect(result.current.state).toBe(1);
+
+  act(() => result.current.set(prev => prev + 1));
+  expect(result.current.state).toBe(2);
+});
+
+test('set(next) discards any redo branch after an undo', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+
+  act(() => result.current.set(1));
+  act(() => result.current.set(2));
+  act(() => result.current.undo());
+  expect(result.current.state).toBe(1);
+
+  act(() => result.current.set(3));
+  expect(result.current.state).toBe(3);
+  expect(result.current.canUndo).toBe(true);
+  expect(result.current.canRedo).toBe(false);
+});
+
+test('set(next) skips pushing a history entry when Object.is(prev, next) is true', () => {
+  const { result } = renderHook(() => useUndoableState(0));
+
+  act(() => result.current.set(1));
+  act(() => result.current.set(1));
+  expect(result.current.state).toBe(1);
+  expect(result.current.history.length).toBe(1);
+});
+
+test('Past history never exceeds maxHistory entries, dropping the oldest snapshot when full', () => {
+  const { result } = renderHook(() => useUndoableState(0, 2));
+
+  act(() => result.current.set(1));
+  act(() => result.current.set(2));
+  act(() => result.current.set(3));
+  expect(result.current.state).toBe(3);
+  expect(result.current.history.length).toBe(2);
+  expect(result.current.history[0]).toBe(2);
+  expect(result.current.history[1]).toBe(3);
+});
+
+test('undo, redo, set, and reset maintain stable function identities across renders', () => {
+  const { result, rerender } = renderHook(() => useUndoableState(0));
+
+  const initialUndo = result.current.undo;
+  const initialRedo = result.current.redo;
+  const initialSet = result.current.set;
+  const initialReset = result.current.reset;
+
+  rerender();
+
+  expect(result.current.undo).toBe(initialUndo);
+  expect(result.current.redo).toBe(initialRedo);
+  expect(result.current.set).toBe(initialSet);
+  expect(result.current.reset).toBe(initialReset);
+});
+```

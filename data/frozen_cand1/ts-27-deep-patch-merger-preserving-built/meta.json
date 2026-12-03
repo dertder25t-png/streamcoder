@@ -1,0 +1,60 @@
+{
+ "id": "ts-27-deep-patch-merger-preserving-built",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-27-deep-patch-merger-preserving-built/solution.ts(29,9): error TS2322: Type '(T",
+  "type error: .runs/ts-27-deep-patch-merger-preserving-built/solution.test.ts(2,48): error TS2306: Fil",
+  "type error: .runs/ts-27-deep-patch-merger-preserving-built/solution.test.ts(2,48): error TS2306: Fil",
+  "type error: .runs/ts-27-deep-patch-merger-preserving-built/solution.ts(27,25): error TS2488: Type 'D"
+ ],
+ "cand_tokens": [
+  329,
+  269,
+  356,
+  345
+ ],
+ "gen_seconds": 36.4,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

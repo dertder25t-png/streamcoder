@@ -1,0 +1,44 @@
+- Concurrent calls for the same key share the exact same pending promise.
+- If fn rejects, the key is evicted immediately so subsequent calls retry fresh.
+- Resolved values expire after ttlMs and evict oldest entries when maxEntries is exceeded.
+
+```ts
+test("Concurrent calls for the same key share the exact same pending promise", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoizedFn = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+
+  const promise1 = memoizedFn("key");
+  const promise2 = memoizedFn("key");
+
+  expect(fn).toBeCalledTimes(1);
+  expect(promise1).toBe(promise2);
+  expect(await promise1).toBe("result");
+});
+
+test("If fn rejects, the key is evicted immediately so subsequent calls retry fresh", async () => {
+  const fn = vi.fn(async () => {
+    throw new Error("rejected");
+  });
+  const memoizedFn = memoizeAsync(fn, { ttlMs: 1000, maxEntries: 10 });
+
+  await expect(memoizedFn("key")).rejects.toThrow("rejected");
+  await expect(memoizedFn("key")).rejects.toThrow("rejected");
+  expect(fn).toBeCalledTimes(2);
+});
+
+test("Resolved values expire after ttlMs and evict oldest entries when maxEntries is exceeded", async () => {
+  const fn = vi.fn(async () => "result");
+  const memoizedFn = memoizeAsync(fn, { ttlMs: 100, maxEntries: 2 });
+
+  const promise1 = memoizedFn("key1");
+  const promise2 = memoizedFn("key2");
+  const promise3 = memoizedFn("key1");
+
+  await expect(promise1).resolves.toBe("result");
+  await expect(promise2).resolves.toBe("result");
+
+  vi.advanceTimersByTime(200);
+  await expect(promise3).resolves.toBe("result");
+  expect(fn).toBeCalledTimes(3);
+});
+```

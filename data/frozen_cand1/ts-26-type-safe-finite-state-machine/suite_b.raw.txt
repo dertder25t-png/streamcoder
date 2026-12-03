@@ -1,0 +1,59 @@
+- Test that `createStateMachine` throws an error when `initial` state is not declared in `transitions`.
+- Test that `createStateMachine` throws an error when an event is not declared in `transitions` for the current state.
+- Test that `getState()` returns the initial state.
+- Test that `can(event)` returns true for a valid event and false for an invalid event.
+- Test that `send(event)` returns true when the event is valid and its guard (if present) returns true, and the state changes.
+- Test that `send(event)` returns false when the event is valid but its guard (if present) returns false, and the state remains unchanged.
+- Test that `send(event)` returns false when the event is invalid, and the state remains unchanged.
+- Test that `send(event)` does not mutate the machine state when the event is valid but its guard (if present) returns false.
+- Test that `send(event)` does not invoke side-effect hooks when the event is valid but its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid but its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is invalid.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns false.
+- Test that `send(event)` does not throw an error when the event is valid and its guard (if present) returns true.
+- Test that `send(event

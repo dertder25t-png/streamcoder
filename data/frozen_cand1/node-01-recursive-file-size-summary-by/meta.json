@@ -1,0 +1,60 @@
+{
+ "id": "node-01-recursive-file-size-summary-by",
+ "topic": "node",
+ "cand_hidden": [
+  true,
+  true,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "",
+  "",
+  "test failed: aggregates nested directories with lowercase extension keys; groups extensionless files"
+ ],
+ "cand_tokens": [
+  399,
+  348,
+  453,
+  388
+ ],
+ "gen_seconds": 34.9,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

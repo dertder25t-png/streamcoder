@@ -1,0 +1,82 @@
+- Test that `attachGracefulShutdown` throws an error if `server` is not an instance of `http.Server`.
+- Test that `attachGracefulShutdown` throws an error if `drainTimeoutMs` is not a positive number.
+- Test that calling `shutdown()` multiple times concurrently returns the same promise.
+- Test that `shutdown()` force-destroys lingering sockets once `drainTimeoutMs` expires.
+- Test that `shutdown()` closes idle keep-alive connections promptly.
+- Test that `shutdown()` stops accepting new connections.
+
+```ts
+import { attachGracefulShutdown } from './attachGracefulShutdown'; // Adjust the import path as necessary
+import http from 'http';
+import { test, expect, vi, afterEach, beforeEach, describe } from 'vitest';
+import fs from 'fs/promises';
+import path from 'path';
+import os from 'os';
+
+describe('attachGracefulShutdown', () => {
+  let server: http.Server;
+  let dir: string;
+
+  beforeEach(async () => {
+    dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+    server = http.createServer();
+  });
+
+  afterEach(async () => {
+    await fs.promises.rm(dir, { recursive: true, force: true });
+  });
+
+  test('throws an error if server is not an instance of http.Server', async () => {
+    expect(() => attachGracefulShutdown({} as any, { drainTimeoutMs: 1000 })).toThrow('server must be an instance of http.Server');
+  });
+
+  test('throws an error if drainTimeoutMs is not a positive number', async () => {
+    expect(() => attachGracefulShutdown(server, { drainTimeoutMs: -1 })).toThrow('drainTimeoutMs must be a positive number');
+    expect(() => attachGracefulShutdown(server, { drainTimeoutMs: 0 })).toThrow('drainTimeoutMs must be a positive number');
+  });
+
+  test('calling shutdown() multiple times concurrently returns the same promise', async () => {
+    const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+    const promise1 = shutdown();
+    const promise2 = shutdown();
+    expect(promise1).toBe(promise2);
+  });
+
+  test('shutdown() force-destroys lingering sockets once drainTimeoutMs expires', async () => {
+    const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 100 });
+    server.listen(0, '127.0.0.1', () => {
+      const socket = new http.Agent({ keepAlive: true }).createConnection({ port: server.address().port });
+      setTimeout(() => {
+        shutdown().then(() => {
+          expect(socket.destroyed).toBe(true);
+        });
+      }, 200);
+    });
+  });
+
+  test('shutdown() closes idle keep-alive connections promptly', async () => {
+    const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 100 });
+    server.listen(0, '127.0.0.1', () => {
+      const socket = new http.Agent({ keepAlive: true }).createConnection({ port: server.address().port });
+      setTimeout(() => {
+        shutdown().then(() => {
+          expect(socket.destroyed).toBe(true);
+        });
+      }, 50);
+    });
+  });
+
+  test('shutdown() stops accepting new connections', async () => {
+    const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+    server.listen(0, '127.0.0.1', () => {
+      const socket = new http.Agent({ keepAlive: true }).createConnection({ port: server.address().port });
+      setTimeout(() => {
+        const newSocket = new http.Agent({ keepAlive: true }).createConnection({ port: server.address().port });
+        shutdown().then(() => {
+          expect(newSocket.destroyed).toBe(true);
+        });
+      }, 50);
+    });
+  });
+});
+```

@@ -1,0 +1,72 @@
+- Test that clicking "Delete" starts a grace period and shows "Deleting..." with an "Undo" button.
+- Test that clicking "Undo" before the grace period cancels the timer and prevents `onCommitDelete` from being called.
+- Test that clicking "Undo" after the grace period has started does not cancel the timer.
+- Test that clicking "Undo" after the grace period has ended does not cancel the timer.
+- Test that external removal of an item from `items` cancels the pending timer.
+- Test that component unmount cancels the pending timer.
+- Test that repeated calls to "Delete" for different items run independent timers.
+- Test that if `onCommitDelete` changes identity before a timer fires, the latest callback reference is invoked.
+- Test that the component handles empty or invalid input gracefully.
+
+```tsx
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { DeferredActionList } from './DeferredActionList';
+
+afterEach(cleanup);
+
+test("clicking 'Delete' starts a grace period and shows 'Deleting...' with an 'Undo' button", async () => {
+  const onCommitDelete = vi.fn();
+  render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  expect(screen.getByText('Deleting...')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument();
+});
+
+test("clicking 'Undo' before the grace period cancels the timer and prevents 'onCommitDelete' from being called", async () => {
+  const onCommitDelete = vi.fn();
+  render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  await waitFor(() => expect(onCommitDelete).not.toHaveBeenCalled());
+});
+
+test("clicking 'Undo' after the grace period has started does not cancel the timer", async () => {
+  vi.useFakeTimers();
+  const onCommitDelete = vi.fn();
+  render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  vi.advanceTimersByTime(3000);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  await waitFor(() => expect(onCommitDelete).toHaveBeenCalled());
+  vi.useRealTimers();
+});
+
+test("clicking 'Undo' after the grace period has ended does not cancel the timer", async () => {
+  vi.useFakeTimers();
+  const onCommitDelete = vi.fn();
+  render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  vi.advanceTimersByTime(3000);
+  fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  await waitFor(() => expect(onCommitDelete).toHaveBeenCalled());
+  vi.useRealTimers();
+});
+
+test("external removal of an item from 'items' cancels the pending timer", async () => {
+  const onCommitDelete = vi.fn();
+  const { rerender } = render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  rerender(<DeferredActionList items={[]} onCommitDelete={onCommitDelete} />);
+  await waitFor(() => expect(onCommitDelete).not.toHaveBeenCalled());
+});
+
+test("component unmount cancels the pending timer", async () => {
+  vi.useFakeTimers();
+  const onCommitDelete = vi.fn();
+  const { unmount } = render(<DeferredActionList items={[{ id: '1', label: 'Alpha' }]} onCommitDelete={onCommitDelete} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete Alpha' }));
+  unmount();
+  await waitFor(() => expect(onCommitDelete).not.toHaveBeenCalled());
+  vi.useRealTimers();
+});
+```

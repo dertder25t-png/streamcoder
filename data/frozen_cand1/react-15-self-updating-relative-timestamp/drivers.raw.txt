@@ -1,0 +1,40 @@
+```ts
+probe("just now", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<TimeAgoLabel timestampMs={Date.now() - 50} />);
+  vi.advanceTimersByTime(60000);
+  unmount();
+  return snap();
+});
+
+probe("1m ago", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<TimeAgoLabel timestampMs={Date.now() - 60000} />);
+  vi.advanceTimersByTime(60000);
+  unmount();
+  return snap();
+});
+
+probe("1h ago", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<TimeAgoLabel timestampMs={Date.now() - 3600000} />);
+  vi.advanceTimersByTime(3600000);
+  unmount();
+  return snap();
+});
+
+probe("refreshes automatically", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<TimeAgoLabel timestampMs={Date.now() - 50} />);
+  vi.advanceTimersByTime(30000);
+  unmount();
+  return snap();
+});
+
+probe("clears interval timer", async () => {
+  vi.useFakeTimers();
+  const { unmount } = render(<TimeAgoLabel timestampMs={Date.now() - 50} />);
+  unmount();
+  return snap();
+});
+```

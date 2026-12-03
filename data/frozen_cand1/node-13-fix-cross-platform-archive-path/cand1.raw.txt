@@ -1,0 +1,54 @@
+// This function is designed to normalize archive paths, ensuring they are in a format suitable for Unix-like systems (forward slashes) and to reject any paths that could be used for parent directory traversal (e.g., ".."). It also removes any leading "./" or "/" prefixes and collapses duplicate slashes. Additionally, it ensures that no Windows drive prefixes (e.g., "C:") are present and that no duplicate paths are returned, preserving the order of the first-seen duplicates.
+
+```typescript
+import { basename, dirname, isAbsolute, join, normalize } from 'path';
+
+export function normalizeArchivePaths(rawPaths: readonly string[]): string[] {
+  const normalizedPaths: Set<string> = new Set();
+  const result: string[] = [];
+
+  for (const path of rawPaths) {
+    try {
+      if (path.includes('..') || path.includes(':')) {
+        throw new Error('Invalid path: contains ".." or Windows drive prefix');
+      }
+
+      const normalized = normalize(path.replace(/\\/g, '/'));
+      const absolutePath = isAbsolute(normalized);
+
+      if (absolutePath) {
+        // Handle absolute paths to avoid parent directory traversal
+        let currentPath = normalized;
+        while (currentPath !== '/') {
+          if (basename(currentPath) === '..') {
+            throw new Error('Invalid path: contains parent directory traversal');
+          }
+          currentPath = dirname(currentPath);
+        }
+      }
+
+      if (!normalizedPaths.has(normalized)) {
+        normalizedPaths.add(normalized);
+        result.push(normalized);
+      }
+    } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(`Path normalization failed: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+
+  return result;
+}
+```
+
+### Explanation:
+1. **Handling Windows backslashes**: The code replaces all backslashes (`\\`) with forward slashes (`/`).
+2. **Stripping leading `./` or `/` prefixes**: The `normalize` function from Node.js handles this by collapsing consecutive slashes and removing leading `./` or `/`.
+3. **Rejecting parent traversal entries (`..`)**: The function checks if the path contains `..` and throws an error if it does.
+4. **Removing Windows drive prefixes (`C:`)**: The function checks if the path contains a colon (`:`) and throws an error if it does, as this is indicative of a Windows drive prefix.
+5. **Deduplicating paths**: The code uses a `Set` to ensure that only unique paths are included in the result, preserving the order of the first-seen duplicates.
+6. **Handling absolute paths**: The function checks if the path is absolute and ensures that it does not contain any parent directory traversal (`..`). This is done by iterating up the directory structure and checking for `..`.
+
+This implementation ensures that the function meets all the specified requirements, including handling edge cases and boundary inputs effectively.

@@ -1,0 +1,35 @@
+```ts
+probe("empty nodes array", async () => {
+  return buildCategoryPath([], "123");
+});
+
+probe("target not found", async () => {
+  return buildCategoryPath([{ id: "1", parentId: null, name: "Root" }], "456");
+});
+
+probe("circular parent chain", async () => {
+  try {
+    await buildCategoryPath([{ id: "1", parentId: "2", name: "Node1" }, { id: "2", parentId: "1", name: "Node2" }], "1");
+  } catch (error) {
+    if (error instanceof Error) {
+      return error.message;
+    }
+  }
+});
+
+probe("missing intermediate node", async () => {
+  return buildCategoryPath([{ id: "1", parentId: null, name: "Root" }, { id: "2", parentId: "3", name: "Node2" }], "2");
+});
+
+probe("single node", async () => {
+  return buildCategoryPath([{ id: "1", parentId: null, name: "Root" }], "1");
+});
+
+probe("multiple levels", async () => {
+  return buildCategoryPath([
+    { id: "1", parentId: null, name: "Root" },
+    { id: "2", parentId: "1", name: "Level1" },
+    { id: "3", parentId: "2", name: "Level2" },
+  ], "3");
+});
+```

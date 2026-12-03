@@ -1,0 +1,84 @@
+- Test that `createHeaderMap()` returns an object with the required methods.
+- Test that `get()` returns the correct value for a header stored with different casing.
+- Test that `set()` updates the key casing returned by `toRecord()`.
+- Test that `delete()` removes the header regardless of case and returns true if it existed.
+- Test that `delete()` returns false if the header did not exist.
+- Test that `has()` returns true for a header stored with different casing.
+- Test that `has()` returns false for a non-existent header.
+- Test that `toRecord()` returns an object with the correct header names and values.
+- Test that `toRecord()` preserves the original casing of the most recent set.
+- Test that `createHeaderMap()` handles empty input gracefully.
+- Test that `createHeaderMap()` handles invalid input gracefully.
+
+```ts
+test("createHeaderMap() returns an object with the required methods", () => {
+  const headerMap = createHeaderMap();
+  expect(typeof headerMap.get).toBe("function");
+  expect(typeof headerMap.set).toBe("function");
+  expect(typeof headerMap.has).toBe("function");
+  expect(typeof headerMap.delete).toBe("function");
+  expect(typeof headerMap.toRecord).toBe("function");
+});
+
+test("get() returns the correct value for a header stored with different casing", () => {
+  const headerMap = createHeaderMap([["Content-Type", "application/json"]]);
+  expect(headerMap.get("content-type")).toBe("application/json");
+  expect(headerMap.get("CONTENT-TYPE")).toBe("application/json");
+});
+
+test("set() updates the key casing returned by toRecord()", () => {
+  const headerMap = createHeaderMap();
+  headerMap.set("content-type", "application/json");
+  expect(headerMap.toRecord()["Content-Type"]).toBe("application/json");
+  headerMap.set("CONTENT-TYPE", "application/xml");
+  expect(headerMap.toRecord()["Content-Type"]).toBe("application/xml");
+});
+
+test("delete() removes the header regardless of case and returns true if it existed", () => {
+  const headerMap = createHeaderMap([["Content-Type", "application/json"]]);
+  expect(headerMap.delete("content-type")).toBe(true);
+  expect(headerMap.delete("CONTENT-TYPE")).toBe(false);
+});
+
+test("delete() returns false if the header did not exist", () => {
+  const headerMap = createHeaderMap();
+  expect(headerMap.delete("content-type")).toBe(false);
+});
+
+test("has() returns true for a header stored with different casing", () => {
+  const headerMap = createHeaderMap([["Content-Type", "application/json"]]);
+  expect(headerMap.has("content-type")).toBe(true);
+  expect(headerMap.has("CONTENT-TYPE")).toBe(true);
+});
+
+test("has() returns false for a non-existent header", () => {
+  const headerMap = createHeaderMap();
+  expect(headerMap.has("content-type")).toBe(false);
+});
+
+test("toRecord() returns an object with the correct header names and values", () => {
+  const headerMap = createHeaderMap([["Content-Type", "application/json"], ["Accept", "application/xml"]]);
+  expect(headerMap.toRecord()).toEqual({ "Content-Type": "application/json", "Accept": "application/xml" });
+});
+
+test("toRecord() preserves the original casing of the most recent set", () => {
+  const headerMap = createHeaderMap();
+  headerMap.set("content-type", "application/json");
+  headerMap.set("CONTENT-TYPE", "application/xml");
+  expect(headerMap.toRecord()["Content-Type"]).toBe("application/xml");
+});
+
+test("createHeaderMap() handles empty input gracefully", () => {
+  const headerMap = createHeaderMap();
+  expect(headerMap.get("content-type")).toBe(undefined);
+  expect(headerMap.has("content-type")).toBe(false);
+  expect(headerMap.toRecord()).toEqual({});
+});
+
+test("createHeaderMap() handles invalid input gracefully", () => {
+  const headerMap = createHeaderMap([["Content-Type", "application/json"], ["Accept", "application/xml"]]);
+  expect(headerMap.get("content-type")).toBe("application/json");
+  expect(headerMap.has("content-type")).toBe(true);
+  expect(headerMap.toRecord()).toEqual({ "Content-Type": "application/json", "Accept": "application/xml" });
+});
+```

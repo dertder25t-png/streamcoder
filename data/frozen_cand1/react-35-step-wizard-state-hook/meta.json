@@ -1,0 +1,60 @@
+{
+ "id": "react-35-step-wizard-state-hook",
+ "topic": "react",
+ "cand_hidden": [
+  true,
+  false,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "",
+  "test failed: clamps next at the last step and prev at the first",
+  "",
+  "test failed: clamps goTo into 0..totalSteps-1"
+ ],
+ "cand_tokens": [
+  279,
+  288,
+  252,
+  263
+ ],
+ "gen_seconds": 26.4,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

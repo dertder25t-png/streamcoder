@@ -1,0 +1,38 @@
+// Edge cases: 
+// - Negative initial totalSteps should default to 0.
+// - next() and prev() on boundary steps should not move.
+// - goTo() with out-of-bounds index should clamp to boundary.
+
+// Boundary inputs:
+// - Initial step should be 0.
+// - next() and prev() should wrap around totalSteps.
+
+// Cleanup requirements:
+// - No cleanup needed for this functional hook.
+
+```tsx
+import { useState } from 'react';
+
+export function useWizard(totalSteps: number): { step: number; next: () => void; prev: () => void; goTo: (s: number) => void } {
+    totalSteps = Math.max(0, totalSteps);
+    const [step, setStep] = useState<number>(0);
+
+    const next = () => {
+        setStep((prevStep) => (prevStep + 1) % totalSteps);
+    };
+
+    const prev = () => {
+        setStep((prevStep) => (prevStep + totalSteps - 1) % totalSteps);
+    };
+
+    const goTo = (index: number) => {
+        setStep((prevStep) => {
+            if (index < 0) return 0;
+            if (index >= totalSteps) return totalSteps - 1;
+            return index;
+        });
+    };
+
+    return { step, next, prev, goTo };
+}
+```

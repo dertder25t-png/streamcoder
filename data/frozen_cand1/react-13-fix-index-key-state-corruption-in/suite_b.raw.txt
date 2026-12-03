@@ -1,0 +1,68 @@
+- Moving an item up or down moves both the item label and its local draft comment together.
+- Move Up is disabled on the first row and Move Down is disabled on the last row.
+- Deleting a row removes its draft comment without shifting comments onto neighboring rows.
+- Edge case: empty input.
+- Edge case: invalid input (non-array).
+- Edge case: repeated calls.
+- Cleanup: no resources are leaked.
+
+```tsx
+import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
+import '@testing-library/jest-dom/extend-expect';
+import PriorityQueueList from './PriorityQueueList';
+
+afterEach(cleanup);
+
+test("Moving an item up or down moves both the item label and its local draft comment together", () => {
+  const items = [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }];
+  render(<PriorityQueueList items={items} />);
+  const draftInput = screen.getByRole('textbox', { name: 'Draft comment' });
+  fireEvent.change(draftInput, { target: { value: 'Draft 1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Move Down' }));
+  expect(screen.getByRole('textbox', { name: 'Draft comment' })).toHaveValue('Draft 1');
+});
+
+test("Move Up is disabled on the first row and Move Down is disabled on the last row", () => {
+  const items = [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }];
+  render(<PriorityQueueList items={items} />);
+  expect(screen.getByRole('button', { name: 'Move Up' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Move Down' })).not.toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Move Down' }));
+  expect(screen.getByRole('button', { name: 'Move Up' })).not.toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Move Down' })).toBeDisabled();
+});
+
+test("Deleting a row removes its draft comment without shifting comments onto neighboring rows", () => {
+  const items = [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }];
+  render(<PriorityQueueList items={items} />);
+  const draftInput = screen.getByRole('textbox', { name: 'Draft comment' });
+  fireEvent.change(draftInput, { target: { value: 'Draft 1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(screen.queryByRole('textbox', { name: 'Draft comment' })).toBeNull();
+});
+
+test("Edge case: empty input", () => {
+  render(<PriorityQueueList items={[]} />);
+  expect(screen.queryByRole('list')).toBeNull();
+});
+
+test("Edge case: invalid input (non-array)", () => {
+  render(<PriorityQueueList items="not an array" />);
+  expect(screen.queryByRole('list')).toBeNull();
+});
+
+test("Edge case: repeated calls", () => {
+  const items = [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }];
+  render(<PriorityQueueList items={items} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Move Down' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Move Up' }));
+  expect(screen.getByRole('textbox', { name: 'Draft comment' })).toHaveValue('');
+});
+
+test("Cleanup: no resources are leaked", () => {
+  const items = [{ id: '1', label: 'Item 1' }, { id: '2', label: 'Item 2' }];
+  render(<PriorityQueueList items={items} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(screen.queryByRole('textbox', { name: 'Draft comment' })).toBeNull();
+});
+```

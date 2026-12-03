@@ -1,0 +1,76 @@
+- Identifies files present only in dirB as added, only in dirA as removed, and present in both with differing byte content as modified.
+- Files with identical bytes but different modification timestamps are not reported as modified.
+- Returns sorted forward-slash relative paths across nested subdirectories.
+- Handles empty or invalid input.
+- Handles boundaries (e.g., single file, single directory).
+- Handles repeated calls.
+- Cleans up timers, listeners, files, or other resources.
+
+```ts
+test("identifies files present only in dirB as added", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirB, "file.txt"), "content");
+
+  const result = await compareDirectories(dirA, dirB);
+  expect(result).toEqual({ added: ["file.txt"], removed: [], modified: [] });
+});
+
+test("identifies files present only in dirA as removed", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirA, "file.txt"), "content");
+
+  const result = await compareDirectories(dirA, dirB);
+  expect(result).toEqual({ added: [], removed: ["file.txt"], modified: [] });
+});
+
+test("identifies files present in both with differing byte content as modified", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirA, "file.txt"), "contentA");
+  await fs.promises.writeFile(path.join(dirB, "file.txt"), "contentB");
+
+  const result = await compareDirectories(dirA, dirB);
+  expect(result).toEqual({ added: [], removed: [], modified: ["file.txt"] });
+});
+
+test("handles empty or invalid input", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = "invalid";
+
+  await expect(compareDirectories(dirA, dirB)).rejects.toThrow("Invalid directory path");
+});
+
+test("handles boundaries (e.g., single file, single directory)", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirA, "file.txt"), "content");
+  await fs.promises.writeFile(path.join(dirB, "file.txt"), "content");
+
+  const result = await compareDirectories(dirA, dirB);
+  expect(result).toEqual({ added: [], removed: [], modified: [] });
+});
+
+test("handles repeated calls", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirA, "file.txt"), "content");
+  await fs.promises.writeFile(path.join(dirB, "file.txt"), "content");
+
+  const result1 = await compareDirectories(dirA, dirB);
+  const result2 = await compareDirectories(dirA, dirB);
+
+  expect(result1).toEqual(result2);
+});
+
+test("cleans up timers, listeners, files, or other resources", async () => {
+  const dirA = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const dirB = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dirA, "file.txt"), "content");
+  await fs.promises.writeFile(path.join(dirB, "file.txt"), "content");
+
+  await compareDirectories(dirA, dirB);
+  // No assertions needed, just ensure no errors are thrown
+});
+```

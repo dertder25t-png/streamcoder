@@ -1,0 +1,56 @@
+- Test that `pickDefinedKeys` copies only own enumerable properties from source whose value is not undefined.
+- Test that `pickDefinedKeys` retains falsy defined values including 0, "", false, and null.
+- Test that `pickDefinedKeys` never includes inherited prototype properties such as toString even if listed in keys.
+- Test that `pickDefinedKeys` handles empty or invalid input gracefully.
+- Test that `pickDefinedKeys` handles repeated calls correctly.
+- Test that `pickDefinedKeys` cleans up resources properly.
+
+```ts
+test("copies only own enumerable properties from source whose value is not undefined", () => {
+  const source = { a: 1, b: undefined, c: 3 };
+  const keys = ["a", "b", "c"] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({ a: 1, c: 3 });
+});
+
+test("retains falsy defined values including 0, '', false, and null", () => {
+  const source = { a: 0, b: "", c: false, d: null };
+  const keys = ["a", "b", "c", "d"] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({ a: 0, b: "", c: false, d: null });
+});
+
+test("never includes inherited prototype properties such as toString even if listed in keys", () => {
+  const source = { toString: "custom" };
+  const keys = ["toString"] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({});
+});
+
+test("handles empty or invalid input gracefully", () => {
+  const source = { a: 1 };
+  const keys = [] as const;
+  const result = pickDefinedKeys(source, keys);
+  expect(result).toEqual({});
+
+  const invalidKeys = ["b"] as const;
+  const invalidResult = pickDefinedKeys(source, invalidKeys);
+  expect(invalidResult).toEqual({});
+});
+
+test("handles repeated calls correctly", () => {
+  const source = { a: 1, b: 2 };
+  const keys = ["a", "b"] as const;
+  const result1 = pickDefinedKeys(source, keys);
+  const result2 = pickDefinedKeys(source, keys);
+  expect(result1).toEqual({ a: 1, b: 2 });
+  expect(result2).toEqual({ a: 1, b: 2 });
+});
+
+test("cleans up resources properly", () => {
+  const source = { a: 1 };
+  const keys = ["a"] as const;
+  pickDefinedKeys(source, keys);
+  // No resources to clean up in this simple example
+});
+```

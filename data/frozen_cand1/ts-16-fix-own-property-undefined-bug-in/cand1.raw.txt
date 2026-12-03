@@ -1,0 +1,32 @@
+// This function is designed to pick own enumerable properties from a source object
+// that are not undefined. It should retain falsy values like 0, "", false, and null,
+// but exclude inherited prototype properties such as toString.
+
+// Edge cases to consider:
+// 1. Only own enumerable properties should be included, not inherited properties.
+// 2. Falsy values should be retained, including 0, "", false, and null.
+// 3. If keys includes a non-existent property, it should be ignored.
+// 4. The function should not modify the source object.
+
+// Boundary inputs:
+// - The source object can be any plain object.
+// - The keys array can be empty or contain keys that do not exist in the source.
+
+// Cleanup requirements:
+// - Ensure that no side effects are introduced.
+// - The function should be pure, meaning it should not modify any external state.
+
+```typescript
+export function pickDefinedKeys<T extends object, K extends keyof T>(
+  source: T,
+  keys: readonly K[],
+): Pick<T, K> {
+  const result = {} as Pick<T, K>;
+  for (const key of keys) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) {
+      result[key] = source[key];
+    }
+  }
+  return result;
+}
+```

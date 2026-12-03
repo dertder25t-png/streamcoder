@@ -1,0 +1,32 @@
+```ts
+probe("initial value from localStorage", async () => {
+  localStorage.setItem("testKey", JSON.stringify("initialValue"));
+  const { result } = renderHook(() => useLocalStorageState("testKey", "defaultValue"));
+  return result.current[0];
+});
+
+probe("updates localStorage when state setter is invoked", async () => {
+  const { result } = renderHook(() => useLocalStorageState("testKey", "initialValue"));
+  act(() => result.current[1]("newValue"));
+  return localStorage.getItem("testKey");
+});
+
+probe("listens to window storage events and updates state", async () => {
+  const { result } = renderHook(() => useLocalStorageState("testKey", "initialValue"));
+  fireEvent(window, new StorageEvent("storage", { key: "testKey", newValue: JSON.stringify("newValue") }));
+  return result.current[0];
+});
+
+probe("handles updater function in setValue", async () => {
+  const { result } = renderHook(() => useLocalStorageState("testKey", 0));
+  act(() => result.current[1](prev => prev + 1));
+  return localStorage.getItem("testKey");
+});
+
+probe("ignores storage events for different keys", async () => {
+  localStorage.setItem("otherKey", JSON.stringify("otherValue"));
+  const { result } = renderHook(() => useLocalStorageState("testKey", "initialValue"));
+  fireEvent(window, new StorageEvent("storage", { key: "otherKey", newValue: JSON.stringify("newValue") }));
+  return result.current[0];
+});
+```

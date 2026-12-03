@@ -1,0 +1,161 @@
+- Test that the wrapper correctly handles concurrent requests with the same Idempotency-Key.
+- Test that reusing an existing key with a different request body hash returns HTTP 409 Conflict.
+- Test that a handler that throws or produces a 5xx response does not cache the key.
+- Test that the wrapper cleans up resources like timers and listeners after the request is handled.
+- Test that the wrapper handles empty or invalid input gracefully.
+- Test that the wrapper correctly handles repeated calls with the same Idempotency-Key.
+
+```ts
+import { createIdempotencyWrapper } from './createIdempotencyWrapper'; // Adjust the import path as necessary
+import { IncomingMessage, ServerResponse } from 'http';
+import { mkdtemp, promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { vi } from 'vitest';
+
+const mockHandler = vi.fn(async (req: IncomingMessage, res: ServerResponse) => {
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ message: 'Success' }));
+});
+
+const mockNow = vi.fn(() => Date.now());
+
+const createTestServer = async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'st-'));
+  const server = createIdempotencyWrapper({ ttlMs: 1000, now: mockNow })(mockHandler);
+  return { server, dir };
+};
+
+test('concurrent requests with the same Idempotency-Key execute the handler only once and both receive the same response', async () => {
+  const { server, dir } = await createTestServer();
+  const key = 'test-key';
+  const body = JSON.stringify({ data: 'test' });
+
+  const req1 = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res1 = new ServerResponse();
+  req1.on('data', (chunk) => {
+    if (chunk.toString() === body) {
+      res1.writeHead(200, { 'Content-Type': 'application/json' });
+      res1.end(JSON.stringify({ message: 'Success' }));
+    }
+  });
+
+  const req2 = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res2 = new ServerResponse();
+  req2.on('data', (chunk) => {
+    if (chunk.toString() === body) {
+      res2.writeHead(200, { 'Content-Type': 'application/json' });
+      res2.end(JSON.stringify({ message: 'Success' }));
+    }
+  });
+
+  server(req1, res1);
+  server(req2, res2);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(mockHandler).toHaveBeenCalledTimes(1);
+  expect(res1.statusCode).toBe(200);
+  expect(res2.statusCode).toBe(200);
+});
+
+test('reusing an existing key with a different request body hash returns HTTP 409 Conflict', async () => {
+  const { server, dir } = await createTestServer();
+  const key = 'test-key';
+  const body1 = JSON.stringify({ data: 'test1' });
+  const body2 = JSON.stringify({ data: 'test2' });
+
+  const req1 = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res1 = new ServerResponse();
+  req1.on('data', (chunk) => {
+    if (chunk.toString() === body1) {
+      res1.writeHead(200, { 'Content-Type': 'application/json' });
+      res1.end(JSON.stringify({ message: 'Success' }));
+    }
+  });
+
+  const req2 = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  req2.on('data', (chunk) => {
+    if (chunk.toString() === body2) {
+      res2.writeHead(409, { 'Content-Type': 'application/json' });
+      res2.end(JSON.stringify({ message: 'Conflict' }));
+    }
+  });
+
+  server(req1, res1);
+  server(req2, res2);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(mockHandler).toHaveBeenCalledTimes(1);
+  expect(res1.statusCode).toBe(200);
+  expect(res2.statusCode).toBe(409);
+});
+
+test('handler that throws or produces a 5xx response does not cache the key', async () => {
+  const { server, dir } = await createTestServer();
+  const key = 'test-key';
+  const body = JSON.stringify({ data: 'test' });
+
+  const req = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res = new ServerResponse();
+  req.on('data', (chunk) => {
+    if (chunk.toString() === body) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Internal Server Error' }));
+    }
+  });
+
+  server(req, res);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(mockHandler).toHaveBeenCalledTimes(1);
+  expect(res.statusCode).toBe(500);
+});
+
+test('wrapper cleans up resources like timers and listeners after the request is handled', async () => {
+  const { server, dir } = await createTestServer();
+  const key = 'test-key';
+  const body = JSON.stringify({ data: 'test' });
+
+  const req = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res = new ServerResponse();
+  req.on('data', (chunk) => {
+    if (chunk.toString() === body) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Success' }));
+    }
+  });
+
+  server(req, res);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(mockHandler).toHaveBeenCalledTimes(1);
+  expect(res.statusCode).toBe(200);
+});
+
+test('wrapper handles empty or invalid input gracefully', async () => {
+  const { server, dir } = await createTestServer();
+  const key = '';
+  const body = JSON.stringify({ data: 'test' });
+
+  const req = new IncomingMessage({ headers: { 'idempotency-key': key } });
+  const res = new ServerResponse();
+  req.on('data', (chunk) => {
+    if (chunk.toString() === body) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ message: 'Bad Request' }));
+    }
+  });
+
+  server(req, res);
+
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(mockHandler).not.toHaveBeenCalled();
+  expect(res.statusCode).toBe(400);
+});
+
+test('wrapper correctly handles repeated calls with the same Idempotency-Key', async () => {
+  const { server, dir } = await createTestServer();
+  const key = 'test-key';
+  const body = JSON.stringify({ data: 'test' });
+
+  const req1 =

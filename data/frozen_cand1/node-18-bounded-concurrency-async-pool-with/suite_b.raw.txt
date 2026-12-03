@@ -1,0 +1,47 @@
+- Test that invalid concurrency (< 1 or non-integer) throws a RangeError synchronously.
+- Test that empty items resolves to [].
+- Test that when a worker rejects, the pool rejects with the triggering error.
+- Test that when a worker is aborted, the pool rejects with the abort reason.
+- Test that repeated calls to runTaskPool do not interfere with each other.
+- Test that resources are cleaned up after the pool completes.
+
+```ts
+test("invalid concurrency throws RangeError", () => {
+  expect(() => runTaskPool([], -1, () => Promise.resolve())).toThrow(RangeError);
+  expect(() => runTaskPool([], 0, () => Promise.resolve())).toThrow(RangeError);
+  expect(() => runTaskPool([], 1.5, () => Promise.resolve())).toThrow(RangeError);
+});
+
+test("empty items resolves to []", async () => {
+  const result = await runTaskPool([], 1, () => Promise.resolve());
+  expect(result).toEqual([]);
+});
+
+test("worker rejection causes pool rejection", async () => {
+  const worker = vi.fn(() => Promise.reject(new Error("Worker error")));
+  await expect(runTaskPool([1, 2, 3], 1, worker)).rejects.toThrow("Worker error");
+  expect(worker).toHaveBeenCalledTimes(1);
+});
+
+test("worker abort causes pool rejection", async () => {
+  const controller = new AbortController();
+  const worker = vi.fn(() => Promise.reject(controller.signal.reason));
+  await expect(runTaskPool([1, 2, 3], 1, worker, { signal: controller.signal })).rejects.toThrow(controller.signal.reason);
+  expect(worker).toHaveBeenCalledTimes(1);
+});
+
+test("repeated calls do not interfere", async () => {
+  const worker = vi.fn(() => Promise.resolve());
+  await runTaskPool([1, 2, 3], 1, worker);
+  await runTaskPool([4, 5, 6], 1, worker);
+  expect(worker).toHaveBeenCalledTimes(6);
+});
+
+test("resources are cleaned up after pool completion", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const worker = vi.fn(() => Promise.resolve());
+  await runTaskPool([1, 2, 3], 1, worker);
+  await fs.promises.rm(dir, { recursive: true });
+  expect(dir).not.toBeExists();
+});
+```

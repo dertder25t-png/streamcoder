@@ -1,0 +1,49 @@
+```ts
+probe("empty string", async () => {
+  return parseDotEnv("");
+});
+
+probe("single key-value pair", async () => {
+  return parseDotEnv("KEY=VALUE");
+});
+
+probe("multiple key-value pairs", async () => {
+  return parseDotEnv("KEY1=VALUE1\nKEY2=VALUE2");
+});
+
+probe("blank lines", async () => {
+  return parseDotEnv("\n\nKEY=VALUE\n\n");
+});
+
+probe("comments", async () => {
+  return parseDotEnv("KEY=VALUE # comment\nKEY2=VALUE2");
+});
+
+probe("export prefixes", async () => {
+  return parseDotEnv("export KEY=VALUE\nexport KEY2=VALUE2");
+});
+
+probe("single quotes", async () => {
+  return parseDotEnv("KEY='VALUE with spaces'");
+});
+
+probe("double quotes", async () => {
+  return parseDotEnv('KEY="VALUE with spaces"');
+});
+
+probe("escaped characters", async () => {
+  return parseDotEnv('KEY="VALUE with \\n newline"');
+});
+
+probe("trailing whitespace", async () => {
+  return parseDotEnv("KEY=VALUE  ");
+});
+
+probe("leading whitespace", async () => {
+  return parseDotEnv("  KEY=VALUE");
+});
+
+probe("mixed whitespace", async () => {
+  return parseDotEnv("  KEY  =  VALUE  ");
+});
+```

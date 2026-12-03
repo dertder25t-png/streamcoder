@@ -1,0 +1,70 @@
+- Computes elapsed time from now() deltas rather than counting interval ticks, preserving total time across multiple pause/resume cycles.
+- Clicking Lap records both total elapsed time and the split delta since the previous lap accurately.
+- Reset stops any active timer, resets elapsed display to 00:00.0, and clears recorded laps.
+
+```tsx
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { PrecisionTimer } from './PrecisionTimer';
+
+afterEach(cleanup);
+
+test("Computes elapsed time from now() deltas rather than counting interval ticks, preserving total time across multiple pause/resume cycles", async () => {
+  vi.useFakeTimers();
+  render(<PrecisionTimer />);
+  const startButton = screen.getByRole('button', { name: 'Start' });
+  fireEvent.click(startButton);
+
+  await waitFor(() => {
+    expect(screen.getByRole('timer').textContent).toBe('00:00.0');
+  });
+
+  vi.advanceTimersByTime(1500);
+  expect(screen.getByRole('timer').textContent).toBe('00:01.5');
+
+  fireEvent.click(startButton); // Pause
+  vi.advanceTimersByTime(1500);
+  expect(screen.getByRole('timer').textContent).toBe('00:01.5');
+
+  fireEvent.click(startButton); // Resume
+  vi.advanceTimersByTime(1500);
+  expect(screen.getByRole('timer').textContent).toBe('00:02.5');
+});
+
+test("Clicking Lap records both total elapsed time and the split delta since the previous lap accurately", async () => {
+  vi.useFakeTimers();
+  render(<PrecisionTimer />);
+  const startButton = screen.getByRole('button', { name: 'Start' });
+  fireEvent.click(startButton);
+
+  await waitFor(() => {
+    expect(screen.getByRole('timer').textContent).toBe('00:00.0');
+  });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Lap' }));
+  expect(screen.getByRole('timer').textContent).toBe('00:00.0');
+  expect(screen.getByText('Lap 1: 00:00.0 (+00:00.0)')).toBeInTheDocument();
+
+  vi.advanceTimersByTime(1500);
+  fireEvent.click(screen.getByRole('button', { name: 'Lap' }));
+  expect(screen.getByRole('timer').textContent).toBe('00:01.5');
+  expect(screen.getByText('Lap 2: 00:01.5 (+00:01.5)')).toBeInTheDocument();
+});
+
+test("Reset stops any active timer, resets elapsed display to 00:00.0, and clears recorded laps", async () => {
+  vi.useFakeTimers();
+  render(<PrecisionTimer />);
+  const startButton = screen.getByRole('button', { name: 'Start' });
+  fireEvent.click(startButton);
+
+  await waitFor(() => {
+    expect(screen.getByRole('timer').textContent).toBe('00:00.0');
+  });
+
+  vi.advanceTimersByTime(1500);
+  expect(screen.getByRole('timer').textContent).toBe('00:01.5');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(screen.getByRole('timer').textContent).toBe('00:00.0');
+  expect(screen.queryByText('Lap 1: 00:00.0 (+00:00.0)')).not.toBeInTheDocument();
+});
+```

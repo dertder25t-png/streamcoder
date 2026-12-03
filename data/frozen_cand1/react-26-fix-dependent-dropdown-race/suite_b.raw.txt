@@ -1,0 +1,76 @@
+- Switching regions clears the currently selected city immediately.
+- Out-of-order responses from earlier region fetches are ignored completely.
+- If fetchCities rejects, displays an error state with a Retry button that re-fetches only the currently selected region.
+
+```tsx
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { RegionCityPicker } from './RegionCityPicker';
+import { vi } from 'vitest';
+
+describe('RegionCityPicker', () => {
+  afterEach(cleanup);
+
+  test('switching regions clears the currently selected city immediately', async () => {
+    const regions = ['Region A', 'Region B'];
+    const fetchCities = vi.fn();
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+
+    // Select Region A and a city
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'City' }), { target: { value: 'City A' } });
+
+    // Select Region B
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region B' } });
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'City' }).value).toBe(''));
+  });
+
+  test('out-of-order responses from earlier region fetches are ignored completely', async () => {
+    const regions = ['Region A', 'Region B'];
+    const fetchCities = vi.fn().mockImplementation((region) => Promise.resolve([region]));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+
+    // Select Region A and a city
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'City' }), { target: { value: 'City A' } });
+
+    // Select Region B
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region B' } });
+
+    // Simulate out-of-order response for Region A
+    fetchCities('Region A').then(() => {
+      expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('');
+    });
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('City B'));
+  });
+
+  test('if fetchCities rejects, displays an error state with a Retry button that re-fetches only the currently selected region', async () => {
+    const regions = ['Region A'];
+    const fetchCities = vi.fn().mockRejectedValue(new Error('Failed to fetch cities'));
+    const onChange = vi.fn();
+
+    render(<RegionCityPicker regions={regions} fetchCities={fetchCities} onChange={onChange} />);
+
+    // Select Region A
+    fireEvent.change(screen.getByRole('combobox', { name: 'Region' }), { target: { value: 'Region A' } });
+
+    // Simulate fetch rejection
+    await waitFor(() => expect(screen.getByText('Could not load cities.')).toBeInTheDocument());
+
+    // Click Retry button
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    // Simulate successful fetch
+    fetchCities('Region A').then(() => {
+      expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('');
+    });
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'City' }).value).toBe('Region A'));
+  });
+});
+```

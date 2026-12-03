@@ -1,0 +1,60 @@
+{
+ "id": "ts-18-type-safe-immutable-deep-path",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(2,27): error TS2306: File '/h",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(56,21): error TS7053: Element impl",
+  "type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(24,22): error TS7006: Parameter 'i"
+ ],
+ "cand_tokens": [
+  632,
+  413,
+  453,
+  379
+ ],
+ "gen_seconds": 25.4,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

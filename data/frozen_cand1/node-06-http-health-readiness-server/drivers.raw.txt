@@ -1,0 +1,67 @@
+```ts
+probe("GET /live returns 200", async () => {
+  const server = createHealthServer(() => Promise.resolve(true));
+  const response = await vi.fn(() => {
+    const req = { method: "GET", url: "/live" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+
+probe("GET /ready returns 200 when checkReady resolves true", async () => {
+  const server = createHealthServer(() => Promise.resolve(true));
+  const response = await vi.fn(() => {
+    const req = { method: "GET", url: "/ready" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+
+probe("GET /ready returns 503 when checkReady resolves false", async () => {
+  const server = createHealthServer(() => Promise.resolve(false));
+  const response = await vi.fn(() => {
+    const req = { method: "GET", url: "/ready" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+
+probe("GET /ready returns 503 when checkReady rejects", async () => {
+  const server = createHealthServer(() => Promise.reject(new Error("error")));
+  const response = await vi.fn(() => {
+    const req = { method: "GET", url: "/ready" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+
+probe("Non-GET methods on /live return 405", async () => {
+  const server = createHealthServer(() => Promise.resolve(true));
+  const response = await vi.fn(() => {
+    const req = { method: "POST", url: "/live" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+
+probe("Unknown paths return 404", async () => {
+  const server = createHealthServer(() => Promise.resolve(true));
+  const response = await vi.fn(() => {
+    const req = { method: "GET", url: "/unknown" };
+    const res = { status: vi.fn(), json: vi.fn() };
+    server.emit("request", req, res);
+    return { status: res.status, json: res.json };
+  })();
+  return response;
+});
+```

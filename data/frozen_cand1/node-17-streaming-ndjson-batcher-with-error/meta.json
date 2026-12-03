@@ -1,0 +1,60 @@
+{
+ "id": "node-17-streaming-ndjson-batcher-with-error",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: batches parsed values and flushes the partial batch at the end; emits full batches as s",
+  "type error: .runs/node-17-streaming-ndjson-batcher-with-error/solution.ts(14,7): error TS2683: 'this",
+  "type error:     Type 'TransformCallback' is not assignable to type 'Error'. | .runs/node-17-streamin",
+  "test failed: batches parsed values and flushes the partial batch at the end; flushes a final line th"
+ ],
+ "cand_tokens": [
+  451,
+  670,
+  542,
+  613
+ ],
+ "gen_seconds": 34.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,60 @@
+{
+ "id": "node-20-graceful-http-server-shutdown",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(37,37): error TS2794: Expected 1",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(31,20): error TS2339: Property '",
+  "test failed: lets in-flight requests finish with their full response, and refuses new connections; f",
+  "type error: .runs/node-20-graceful-http-server-shutdown/solution.ts(42,19): error TS2339: Property '"
+ ],
+ "cand_tokens": [
+  475,
+  393,
+  356,
+  486
+ ],
+ "gen_seconds": 31.4,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

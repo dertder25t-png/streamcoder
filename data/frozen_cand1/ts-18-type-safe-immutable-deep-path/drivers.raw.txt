@@ -1,0 +1,35 @@
+```ts
+probe("update nested leaf", async () => {
+  const obj = { a: { b: { c: 1 } } };
+  const updated = setByPath(obj, "a.b.c", 2);
+  return { updated, original: obj };
+});
+
+probe("invalid dot path", async () => {
+  const obj = { a: { b: { c: 1 } } };
+  const updated = setByPath(obj, "a.b.d", 2);
+  return updated;
+});
+
+probe("mismatched value type", async () => {
+  const obj = { a: { b: { c: 1 } } };
+  const updated = setByPath(obj, "a.b.c", "two");
+  return updated;
+});
+
+probe("update root level", async () => {
+  const obj = { a: { b: { c: 1 } } };
+  const updated = setByPath(obj, "a", { b: { c: 2 } });
+  return { updated, original: obj };
+});
+
+probe("update with '__proto__'", async () => {
+  const obj = { a: { b: { c: 1 } } };
+  try {
+    const updated = setByPath(obj, "__proto__.a", 2);
+    return updated;
+  } catch (error) {
+    return error;
+  }
+});
+```

@@ -1,0 +1,51 @@
+- Test that computeObjectDiff returns the correct diff for a simple object.
+- Test that computeObjectDiff handles nested objects correctly.
+- Test that computeObjectDiff distinguishes between missing keys and keys set to null.
+- Test that applyObjectDiff correctly applies a diff to a target object.
+- Test that applyObjectDiff handles nested paths correctly.
+- Test that applyObjectDiff does not mutate the original target object.
+
+```ts
+import { computeObjectDiff, applyObjectDiff } from './module';
+
+test("computeObjectDiff returns the correct diff for a simple object", () => {
+  const before = { a: 1, b: 2 };
+  const after = { a: 1, b: 3 };
+  expect(computeObjectDiff(before, after)).toEqual({ b: 3 });
+});
+
+test("computeObjectDiff handles nested objects correctly", () => {
+  const before = { a: { b: 1 } };
+  const after = { a: { b: 2 } };
+  expect(computeObjectDiff(before, after)).toEqual({ a: { b: 2 } });
+});
+
+test("computeObjectDiff distinguishes between missing keys and keys set to null", () => {
+  const before = { a: 1 };
+  const after = { a: null };
+  expect(computeObjectDiff(before, after)).toEqual({ a: null });
+});
+
+test("applyObjectDiff correctly applies a diff to a target object", () => {
+  const target = { a: 1, b: 2 };
+  const ops = { b: 3 };
+  applyObjectDiff(target, ops);
+  expect(target).toEqual({ a: 1, b: 3 });
+});
+
+test("applyObjectDiff handles nested paths correctly", () => {
+  const target = { a: { b: 1 } };
+  const ops = { a: { b: 2 } };
+  applyObjectDiff(target, ops);
+  expect(target).toEqual({ a: { b: 2 } });
+});
+
+test("applyObjectDiff does not mutate the original target object", () => {
+  const target = { a: 1, b: 2 };
+  const ops = { b: 3 };
+  const original = { ...target };
+  applyObjectDiff(target, ops);
+  expect(target).toEqual({ a: 1, b: 3 });
+  expect(target).not.toBe(original);
+});
+```

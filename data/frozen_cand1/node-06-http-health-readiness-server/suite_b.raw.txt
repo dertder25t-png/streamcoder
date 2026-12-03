@@ -1,0 +1,96 @@
+- GET /live always returns HTTP 200 with Content-Type: application/json and {"status":"ok"}.
+- GET /ready returns 200 when checkReady() resolves true, and 503 when it resolves false or rejects.
+- Non-GET methods on /live or /ready return 405 with an Allow: GET header; unknown paths return 404 JSON.
+
+```ts
+import { createHealthServer } from './createHealthServer'; // Adjust the import path as necessary
+import { createServer, IncomingMessage, ServerResponse } from 'http';
+import { promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { test, expect, vi, afterEach, beforeEach, describe } from 'vitest';
+
+let server: ReturnType<typeof createHealthServer>;
+let httpServer: ReturnType<typeof createServer>;
+
+beforeEach(async () => {
+  const dir = await fs.mkdtemp(join(tmpdir(), 'st-'));
+  const checkReady = vi.fn().mockResolvedValue(true);
+  server = createHealthServer(checkReady);
+  httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
+    server(req, res);
+  });
+  await new Promise((resolve) => httpServer.listen(resolve));
+});
+
+afterEach(async () => {
+  httpServer.close();
+  await new Promise((resolve) => httpServer.once('close', resolve));
+});
+
+test('GET /live returns 200 with {"status":"ok"}', async () => {
+  const response = await fetch(`http://localhost:${httpServer.address().port}/live`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Content-Type')).toBe('application/json');
+  const body = await response.json();
+  expect(body).toEqual({ status: 'ok' });
+});
+
+test('GET /ready returns 200 when checkReady resolves true', async () => {
+  const response = await fetch(`http://localhost:${httpServer.address().port}/ready`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get('Content-Type')).toBe('application/json');
+  const body = await response.json();
+  expect(body).toEqual({ status: 'ok' });
+});
+
+test('GET /ready returns 503 when checkReady resolves false', async () => {
+  const checkReady = vi.fn().mockResolvedValue(false);
+  server = createHealthServer(checkReady);
+  httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
+    server(req, res);
+  });
+  await new Promise((resolve) => httpServer.listen(resolve));
+
+  const response = await fetch(`http://localhost:${httpServer.address().port}/ready`);
+  expect(response.status).toBe(503);
+  expect(response.headers.get('Content-Type')).toBe('application/json');
+  const body = await response.json();
+  expect(body).toEqual({ status: 'unavailable' });
+});
+
+test('GET /ready returns 503 when checkReady rejects', async () => {
+  const checkReady = vi.fn().mockRejectedValue(new Error('Service unavailable'));
+  server = createHealthServer(checkReady);
+  httpServer = createServer((req: IncomingMessage, res: ServerResponse) => {
+    server(req, res);
+  });
+  await new Promise((resolve) => httpServer.listen(resolve));
+
+  const response = await fetch(`http://localhost:${httpServer.address().port}/ready`);
+  expect(response.status).toBe(503);
+  expect(response.headers.get('Content-Type')).toBe('application/json');
+  const body = await response.json();
+  expect(body).toEqual({ status: 'unavailable' });
+});
+
+test('Non-GET methods on /live return 405 with Allow: GET', async () => {
+  const response = await fetch(`http://localhost:${httpServer.address().port}/live`, { method: 'POST' });
+  expect(response.status).toBe(405);
+  expect(response.headers.get('Allow')).toBe('GET');
+});
+
+test('Non-GET methods on /ready return 405 with Allow: GET', async () => {
+  const response = await fetch(`http://localhost:${httpServer.address().port}/ready`, { method: 'POST' });
+  expect(response.status).toBe(405);
+  expect(response.headers.get('Allow')).toBe('GET');
+});
+
+test('Unknown paths return 404 JSON', async () => {
+  const response = await fetch(`http://localhost:${httpServer.address().port}/unknown`);
+  expect(response.status).toBe(404);
+  expect(response.headers.get('Content-Type')).toBe('application/json');
+  const body = await response.json();
+  expect(body).toEqual({ error: 'Not Found' });
+});
+```

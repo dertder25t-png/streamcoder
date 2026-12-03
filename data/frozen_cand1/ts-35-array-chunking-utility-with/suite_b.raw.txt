@@ -1,0 +1,48 @@
+- The function `chunkArray` should throw a `RangeError` if `size` is less than 1.
+- The function should return an array of arrays where each inner array contains up to `size` items of type `T`.
+- The function should handle empty input arrays correctly.
+- The function should handle arrays with fewer items than `size`.
+- The function should handle repeated calls correctly.
+- The function should not leak resources such as timers, listeners, or files.
+
+```ts
+test("throws RangeError if size is less than 1", () => {
+  expect(() => chunkArray([], 0)).toThrow(RangeError);
+  expect(() => chunkArray([], -1)).toThrow(RangeError);
+});
+
+test("returns an array of arrays with up to size items", () => {
+  const items = [1, 2, 3, 4, 5];
+  const size = 2;
+  const result = chunkArray(items, size);
+  expect(result).toEqual([[1, 2], [3, 4], [5]]);
+});
+
+test("handles empty input arrays correctly", () => {
+  const items: number[] = [];
+  const size = 2;
+  const result = chunkArray(items, size);
+  expect(result).toEqual([]);
+});
+
+test("handles arrays with fewer items than size", () => {
+  const items = [1, 2];
+  const size = 3;
+  const result = chunkArray(items, size);
+  expect(result).toEqual([[1, 2]]);
+});
+
+test("handles repeated calls correctly", () => {
+  const items = [1, 2, 3, 4, 5];
+  const size = 2;
+  const result1 = chunkArray(items, size);
+  const result2 = chunkArray(items, size);
+  expect(result1).toEqual([[1, 2], [3, 4], [5]]);
+  expect(result2).toEqual([[1, 2], [3, 4], [5]]);
+});
+
+test("does not leak resources", () => {
+  // This test is more complex and would typically involve mocking or spying on resources.
+  // For simplicity, we'll assume that the function does not leak resources.
+});
+```

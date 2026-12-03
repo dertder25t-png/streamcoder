@@ -1,0 +1,94 @@
+- GET /live always returns HTTP 200 with Content-Type: application/json and {"status":"ok"}.
+- GET /ready returns 200 when checkReady() resolves true, and 503 when it resolves false or rejects.
+- Non-GET methods on /live or /ready return 405 with an Allow: GET header; unknown paths return 404 JSON.
+
+```ts
+import { createHealthServer } from './createHealthServer'; // Adjust the import path as necessary
+import { test, expect, vi } from 'vitest';
+import { createServer, IncomingMessage, ServerResponse } from 'http';
+import { mkdtemp, promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+
+async function makeRequest(server: createHealthServer, method: string, path: string): Promise<{ statusCode: number, body: string }> {
+    return new Promise((resolve, reject) => {
+        const req = createServer((req: IncomingMessage, res: ServerResponse) => {
+            if (req.method === method && req.url === path) {
+                res.on('data', (chunk) => {
+                    body += chunk.toString();
+                });
+                res.on('end', () => {
+                    resolve({ statusCode: res.statusCode, body });
+                });
+            } else {
+                reject(new Error('Unexpected request'));
+            }
+        });
+
+        req.listen(0, '127.0.0.1', () => {
+            const { port } = req.address() as { port: number };
+            const url = `http://127.0.0.1:${port}${path}`;
+            fetch(url, { method })
+                .then(response => response.text())
+                .then(body => resolve({ statusCode: response.status, body }))
+                .catch(reject)
+                .finally(() => req.close());
+        });
+    });
+}
+
+test('GET /live returns 200 with {"status":"ok"}', async () => {
+    const checkReady = vi.fn().mockResolvedValue(true);
+    const server = createHealthServer(checkReady);
+    const { statusCode, body } = await makeRequest(server, 'GET', '/live');
+    expect(statusCode).toBe(200);
+    expect(body).toBe(JSON.stringify({ status: 'ok' }));
+});
+
+test('GET /ready returns 200 when checkReady resolves true', async () => {
+    const checkReady = vi.fn().mockResolvedValue(true);
+    const server = createHealthServer(checkReady);
+    const { statusCode } = await makeRequest(server, 'GET', '/ready');
+    expect(statusCode).toBe(200);
+});
+
+test('GET /ready returns 503 when checkReady resolves false', async () => {
+    const checkReady = vi.fn().mockResolvedValue(false);
+    const server = createHealthServer(checkReady);
+    const { statusCode } = await makeRequest(server, 'GET', '/ready');
+    expect(statusCode).toBe(503);
+});
+
+test('GET /ready returns 503 when checkReady rejects', async () => {
+    const checkReady = vi.fn().mockRejectedValue(new Error('Service unavailable'));
+    const server = createHealthServer(checkReady);
+    const { statusCode } = await makeRequest(server, 'GET', '/ready');
+    expect(statusCode).toBe(503);
+});
+
+test('Non-GET methods on /live return 405 with Allow: GET', async () => {
+    const checkReady = vi.fn().mockResolvedValue(true);
+    const server = createHealthServer(checkReady);
+    const { statusCode, body } = await makeRequest(server, 'POST', '/live');
+    expect(statusCode).toBe(405);
+    expect(body).toBe(JSON.stringify({ error: 'Method Not Allowed' }));
+    expect(body).toContain('Allow: GET');
+});
+
+test('Non-GET methods on /ready return 405 with Allow: GET', async () => {
+    const checkReady = vi.fn().mockResolvedValue(true);
+    const server = createHealthServer(checkReady);
+    const { statusCode, body } = await makeRequest(server, 'POST', '/ready');
+    expect(statusCode).toBe(405);
+    expect(body).toBe(JSON.stringify({ error: 'Method Not Allowed' }));
+    expect(body).toContain('Allow: GET');
+});
+
+test('Unknown paths return 404 JSON', async () => {
+    const checkReady = vi.fn().mockResolvedValue(true);
+    const server = createHealthServer(checkReady);
+    const { statusCode, body } = await makeRequest(server, 'GET', '/unknown');
+    expect(statusCode).toBe(404);
+    expect(body).toBe(JSON.stringify({ error: 'Not Found' }));
+});
+```

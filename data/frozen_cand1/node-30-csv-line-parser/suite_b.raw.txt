@@ -1,0 +1,32 @@
+- Test with an empty string.
+- Test with a string containing only a single field.
+- Test with a string containing a field with a comma.
+- Test with a string containing a field with a double quote.
+- Test with a string containing a field with a double quote and a comma.
+- Test with a string containing a field with a double quote and a newline.
+
+```ts
+test("should handle an empty string", () => {
+  expect(parseCsvLine("")).toEqual([]);
+});
+
+test("should handle a string containing only a single field", () => {
+  expect(parseCsvLine("field1")).toEqual(["field1"]);
+});
+
+test("should handle a string containing a field with a comma", () => {
+  expect(parseCsvLine("field1,field2")).toEqual(["field1", "field2"]);
+});
+
+test("should handle a string containing a field with a double quote", () => {
+  expect(parseCsvLine('"field1"')).toEqual(["field1"]);
+});
+
+test("should handle a string containing a field with a double quote and a comma", () => {
+  expect(parseCsvLine('"field1",field2')).toEqual(["field1", "field2"]);
+});
+
+test("should handle a string containing a field with a double quote and a newline", () => {
+  expect(parseCsvLine('"field1"\nfield2')).toEqual(["field1", "field2"]);
+});
+```

@@ -1,0 +1,50 @@
+- Collects all chunks into a unified Buffer.
+
+```ts
+test("streamToBuffer collects all chunks into a unified Buffer", async () => {
+  const { Readable } = require('stream');
+  const { streamToBuffer } = require('./streamToBuffer');
+
+  const chunks = ['Hello', ' ', 'World', '!'];
+  const readable = new Readable({
+    read() {
+      for (const chunk of chunks) {
+        this.push(chunk);
+      }
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(readable);
+  expect(buffer.toString()).toBe('Hello World!');
+});
+
+test("streamToBuffer handles empty stream", async () => {
+  const { Readable } = require('stream');
+  const { streamToBuffer } = require('./streamToBuffer');
+
+  const readable = new Readable({
+    read() {
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(readable);
+  expect(buffer.toString()).toBe('');
+});
+
+test("streamToBuffer handles stream with single chunk", async () => {
+  const { Readable } = require('stream');
+  const { streamToBuffer } = require('./streamToBuffer');
+
+  const readable = new Readable({
+    read() {
+      this.push('Hello World!');
+      this.push(null);
+    }
+  });
+
+  const buffer = await streamToBuffer(readable);
+  expect(buffer.toString()).toBe('Hello World!');
+});
+```

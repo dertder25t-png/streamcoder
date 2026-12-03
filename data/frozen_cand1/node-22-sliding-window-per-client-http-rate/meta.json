@@ -1,0 +1,60 @@
+{
+ "id": "node-22-sliding-window-per-client-http-rate",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(56,9): error TS18046: 'res",
+  "type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(49,7): error TS18046: 'res",
+  "test failed: Retry-After is whole seconds (rounded up) until the oldest counted request leaves the w",
+  "test failed: window slides: capacity returns as the oldest requests expire; blocked requests are not"
+ ],
+ "cand_tokens": [
+  563,
+  489,
+  522,
+  474
+ ],
+ "gen_seconds": 35.3,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

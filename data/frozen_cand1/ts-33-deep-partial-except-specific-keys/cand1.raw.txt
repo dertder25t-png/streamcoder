@@ -1,0 +1,13 @@
+// The trickiest edge cases are handling deep properties, ensuring that only the specified keys remain required at the top level, and that passing a key not present in T fails compilation.
+// Boundary inputs include deeply nested objects and arrays.
+// Cleanup requirements involve ensuring type safety and avoiding unnecessary complexity in the implementation.
+
+```ts
+type DeepPartialExcept<T, K extends keyof T> = {
+  [P in keyof T]: P extends K ? T[P] : T[P] extends object ? DeepPartial<T[P]> : T[P] | undefined;
+};
+
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
+};
+```

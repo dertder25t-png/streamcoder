@@ -1,0 +1,67 @@
+```ts
+probe("basic usage", async () => {
+  const onIntersect = vi.fn();
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  // Simulate the sentinel entering the viewport
+  fireEvent.scroll(window, { target: { scrollTop: 1000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+
+  unmount();
+  return snap();
+});
+
+probe("disconnection on unmount", async () => {
+  const onIntersect = vi.fn();
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  // Simulate the sentinel entering the viewport
+  fireEvent.scroll(window, { target: { scrollTop: 1000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+
+  unmount();
+
+  // Simulate the sentinel entering the viewport again
+  fireEvent.scroll(window, { target: { scrollTop: 2000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalledTimes(1));
+
+  return snap();
+});
+
+probe("disconnection on ref change", async () => {
+  const onIntersect = vi.fn();
+  const { result, rerender, unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  // Simulate the sentinel entering the viewport
+  fireEvent.scroll(window, { target: { scrollTop: 1000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+
+  // Rerender with a new ref
+  rerender(() => useInfiniteScroll(onIntersect));
+
+  // Simulate the sentinel entering the viewport again
+  fireEvent.scroll(window, { target: { scrollTop: 2000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalledTimes(1));
+
+  unmount();
+  return snap();
+});
+
+probe("options", async () => {
+  const onIntersect = vi.fn();
+  const { result, unmount } = renderHook(() => useInfiniteScroll(onIntersect, { threshold: 0.5 }));
+
+  // Simulate the sentinel entering the viewport
+  fireEvent.scroll(window, { target: { scrollTop: 1000 } });
+
+  await waitFor(() => expect(onIntersect).toHaveBeenCalled());
+
+  unmount();
+  return snap();
+});
+```

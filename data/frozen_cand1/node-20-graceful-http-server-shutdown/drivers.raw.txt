@@ -1,0 +1,81 @@
+```ts
+probe("basic shutdown", async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello, world!");
+  });
+
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  return { server, shutdown };
+});
+
+probe("multiple shutdown calls", async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello, world!");
+  });
+
+  const shutdown1 = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+  const shutdown2 = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  return { shutdown1, shutdown2 };
+});
+
+probe("shutdown with active requests", async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello, world!");
+  });
+
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  const response = await new Promise((resolve) => {
+    http.get(server.address() as string, (res) => {
+      res.on("data", (chunk) => {
+        resolve(chunk.toString());
+      });
+    });
+  });
+
+  return { response, shutdown };
+});
+
+probe("shutdown with keep-alive connections", async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello, world!");
+  });
+
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  const response1 = await new Promise((resolve) => {
+    http.get(server.address() as string, (res) => {
+      res.on("data", (chunk) => {
+        resolve(chunk.toString());
+      });
+    });
+  });
+
+  const response2 = await new Promise((resolve) => {
+    http.get(server.address() as string, (res) => {
+      res.on("data", (chunk) => {
+        resolve(chunk.toString());
+      });
+    });
+  });
+
+  return { response1, response2, shutdown };
+});
+
+probe("shutdown with invalid drainTimeoutMs", async () => {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { "Content-Type": "text/plain" });
+    res.end("Hello, world!");
+  });
+
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: -1 });
+
+  return { shutdown };
+});
+```

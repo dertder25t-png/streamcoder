@@ -1,0 +1,55 @@
+- Rapid successive calls only invoke the underlying callback once after `delayMs` has elapsed.
+- If the callback changes between calls, the newest callback is the one that fires.
+- Unmounting the component clears any pending timers so the callback never fires.
+
+```ts
+import { renderHook, act, waitFor } from '@testing-library/react-hooks';
+import { useDebouncedCallback } from './useDebouncedCallback';
+
+test('debounces callback', async () => {
+  const callback = vi.fn();
+  const { result, unmount } = renderHook(() => useDebouncedCallback(callback, 100));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trigger' }));
+  expect(callback).not.toHaveBeenCalled();
+
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
+  await waitFor(() => expect(callback).toHaveBeenCalled());
+  expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('uses newest callback', async () => {
+  const callback1 = vi.fn();
+  const callback2 = vi.fn();
+  const { result, rerender, unmount } = renderHook(() => useDebouncedCallback(callback1, 100));
+
+  rerender(() => useDebouncedCallback(callback2, 100));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trigger' }));
+  expect(callback1).not.toHaveBeenCalled();
+  expect(callback2).not.toHaveBeenCalled();
+
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
+  await waitFor(() => expect(callback2).toHaveBeenCalled());
+  expect(callback2).toHaveBeenCalledTimes(1);
+});
+
+test('clears timer on unmount', async () => {
+  const callback = vi.fn();
+  const { unmount } = renderHook(() => useDebouncedCallback(callback, 100));
+
+  fireEvent.click(screen.getByRole('button', { name: 'Trigger' }));
+  expect(callback).not.toHaveBeenCalled();
+
+  unmount();
+
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
+  expect(callback).not.toHaveBeenCalled();
+});
+```

@@ -1,0 +1,46 @@
+// Trickiest edge cases:
+// - Empty input array should return an empty array.
+// - Single entry should return an array with one run.
+// - Multiple consecutive identical statuses should merge into one run.
+// - Non-consecutive identical statuses should remain separate runs.
+
+// Boundary inputs:
+// - Input array of length 0.
+// - Input array of length 1.
+// - Input array with multiple runs of identical statuses.
+// - Input array with runs of identical statuses separated by different statuses.
+
+// Cleanup requirements:
+// - Ensure the input array is not mutated.
+// - Preserve the narrow string literal union for the status type.
+
+```ts
+type Run<T extends string> = { status: T; start: number; end: number; count: number };
+
+export function collapseStatusLog<T extends string>(
+  logs: Array<{ timestamp: number; status: T }>
+): Array<Run<T>> {
+  if (logs.length === 0) return [];
+
+  const runs: Array<Run<T>> = [];
+  let currentRun: Run<T> | null = null;
+
+  for (const log of logs) {
+    if (currentRun === null || currentRun.status !== log.status) {
+      if (currentRun !== null) {
+        runs.push(currentRun);
+      }
+      currentRun = { status: log.status, start: log.timestamp, end: log.timestamp, count: 1 };
+    } else {
+      currentRun.end = log.timestamp;
+      currentRun.count++;
+    }
+  }
+
+  if (currentRun !== null) {
+    runs.push(currentRun);
+  }
+
+  return runs;
+}
+```

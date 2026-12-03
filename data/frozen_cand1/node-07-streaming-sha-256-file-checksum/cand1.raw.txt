@@ -1,0 +1,27 @@
+// Handling large files efficiently without loading them entirely into memory.
+// Ensuring the file descriptor is closed properly after computation or error.
+// Correctly handling empty files and multi-megabyte files.
+// Properly rejecting with the underlying filesystem error if the file cannot be read.
+
+```ts
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { promisify } from 'node:util';
+
+const pipeline = promisify(require('node:stream').pipeline);
+
+export async function hashFileStream(filePath: string): Promise<string> {
+    const hash = createHash('sha256');
+
+    try {
+        await pipeline(createReadStream(filePath), hash);
+        return hash.digest('hex');
+    } catch (error) {
+        if (error instanceof Error) {
+            throw new Error(`Failed to hash file: ${error.name} - ${error.message}`);
+        } else {
+            throw new Error('Failed to hash file: Unknown error');
+        }
+    }
+}
+```

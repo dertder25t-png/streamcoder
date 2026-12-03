@@ -1,0 +1,38 @@
+```ts
+probe("renders a single toast", async () => {
+  const { getByRole } = render(<ToastList toasts={[{ id: "1", message: "Hello" }]} />);
+  await waitFor(() => getByRole("button", { name: "Close" }));
+  return snap();
+});
+
+probe("dismisses a toast on close button click", async () => {
+  const onDismiss = vi.fn();
+  const { getByRole } = render(<ToastList toasts={[{ id: "1", message: "Hello" }]} onDismiss={onDismiss} />);
+  fireEvent.click(getByRole("button", { name: "Close" }));
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith("1"));
+  return snap();
+});
+
+probe("pauses and resumes toast countdown on hover", async () => {
+  vi.useFakeTimers();
+  const { getByRole } = render(<ToastList toasts={[{ id: "1", message: "Hello", durationMs: 1000 }]} />);
+  fireEvent.mouseEnter(getByRole("button", { name: "Close" }));
+  vi.advanceTimersByTime(500);
+  fireEvent.mouseLeave(getByRole("button", { name: "Close" }));
+  vi.advanceTimersByTime(500);
+  await waitFor(() => getByRole("button", { name: "Close" }));
+  return snap();
+});
+
+probe("displays a toast with custom duration", async () => {
+  const { getByRole } = render(<ToastList toasts={[{ id: "1", message: "Hello", durationMs: 2000 }]} />);
+  await waitFor(() => getByRole("button", { name: "Close" }));
+  return snap();
+});
+
+probe("displays a persistent toast", async () => {
+  const { getByRole } = render(<ToastList toasts={[{ id: "1", message: "Hello", durationMs: 0 }]} />);
+  await waitFor(() => getByRole("button", { name: "Close" }));
+  return snap();
+});
+```

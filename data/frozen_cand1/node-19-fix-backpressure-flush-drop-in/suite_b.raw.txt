@@ -1,0 +1,67 @@
+- Prefixes every logical line exactly once—even when lines span multiple small chunks or arrive many per chunk.
+- Flushes the final line cleanly when the input ends without a trailing newline, and emits nothing for a 0-byte input.
+- Cooperates cleanly with stream.pipeline into a slow writable stream with a tiny highWaterMark without unbounded memory growth or data loss.
+
+```ts
+import { createLinePrefixStream } from "./module"; // Adjust the import path as necessary
+import { Transform } from "node:stream";
+import { test, expect, vi, afterEach, beforeEach, describe } from "vitest";
+import fs from "node:fs/promises";
+import path from "node:path";
+import os from "node:os";
+
+let dir: string;
+
+beforeEach(async () => {
+  dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+});
+
+afterEach(async () => {
+  await fs.promises.rm(dir, { recursive: true, force: true });
+});
+
+test("prefixes every logical line exactly once", async () => {
+  const prefix = "prefix: ";
+  const input = "line1\nline2\nline3";
+  const expected = "prefix: line1\nprefix: line2\nprefix: line3\n";
+
+  const transform = createLinePrefixStream(prefix);
+  const output: string[] = [];
+
+  transform.on("data", (chunk) => output.push(chunk.toString("utf8")));
+  transform.on("end", () => expect(output.join("")).toBe(expected));
+
+  transform.write(Buffer.from(input));
+  transform.end();
+});
+
+test("flushes the final line cleanly when the input ends without a trailing newline", async () => {
+  const prefix = "prefix: ";
+  const input = "line1\nline2";
+  const expected = "prefix: line1\nprefix: line2\n";
+
+  const transform = createLinePrefixStream(prefix);
+  const output: string[] = [];
+
+  transform.on("data", (chunk) => output.push(chunk.toString("utf8")));
+  transform.on("end", () => expect(output.join("")).toBe(expected));
+
+  transform.write(Buffer.from(input));
+  transform.end();
+});
+
+test("emits nothing for a 0-byte input", async () => {
+  const prefix = "prefix: ";
+  const input = "";
+  const expected = "";
+
+  const transform = createLinePrefixStream(prefix);
+  const output: string[] = [];
+
+  transform.on("data", (chunk) => output.push(chunk.toString("utf8")));
+  transform.on("end", () => expect(output.join("")).toBe(expected));
+
+  transform.write(Buffer.from(input));
+  transform.end();
+});
+```

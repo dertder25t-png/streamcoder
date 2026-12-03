@@ -1,0 +1,60 @@
+{
+ "id": "node-11-http-json-endpoint-with-strong-etag",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-11-http-json-endpoint-with-strong-etag/solution.ts(26,36): error TS2345: Argu",
+  "type error: .runs/node-11-http-json-endpoint-with-strong-etag/solution.ts(25,17): error TS2552: Cann",
+  "type error: .runs/node-11-http-json-endpoint-with-strong-etag/solution.ts(36,42): error TS2454: Vari",
+  "test failed: returns 304 with empty body and the ETag when If-None-Match matches; matches ETags in a"
+ ],
+ "cand_tokens": [
+  396,
+  504,
+  392,
+  406
+ ],
+ "gen_seconds": 34.5,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

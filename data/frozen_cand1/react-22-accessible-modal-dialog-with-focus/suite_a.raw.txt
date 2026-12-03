@@ -1,0 +1,81 @@
+- Renders role="dialog" with aria-modal="true" and aria-labelledby pointing to the title heading when open, and nothing when closed.
+- Pressing Tab on the last focusable element wraps to the first, and Shift+Tab on the first wraps to the last.
+- Closing via Escape or backdrop click invokes onClose and restores focus to the trigger element that held focus before opening.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { AccessibleModal } from './AccessibleModal';
+
+afterEach(cleanup);
+
+test('renders role="dialog" with aria-modal="true" and aria-labelledby pointing to the title heading when open, and nothing when closed', async () => {
+  const triggerRef = React.createRef<HTMLButtonElement>();
+  const { rerender } = render(
+    <>
+      <button ref={triggerRef}>Open Modal</button>
+      <AccessibleModal isOpen={false} onClose={() => {}} title="Test Title" children={<div>Modal Content</div>} />
+    </>
+  );
+
+  fireEvent.click(triggerRef.current!);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+  expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+  expect(screen.getByRole('dialog')).toHaveAttribute('aria-labelledby', 'test-title');
+
+  rerender(
+    <>
+      <button ref={triggerRef}>Open Modal</button>
+      <AccessibleModal isOpen={false} onClose={() => {}} title="Test Title" children={<div>Modal Content</div>} />
+    </>
+  );
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+test('pressing Tab on the last focusable element wraps to the first, and Shift+Tab on the first wraps to the last', async () => {
+  const triggerRef = React.createRef<HTMLButtonElement>();
+  const { rerender } = render(
+    <>
+      <button ref={triggerRef}>Open Modal</button>
+      <AccessibleModal isOpen={true} onClose={() => {}} title="Test Title" children={<div>Modal Content</div>} />
+    </>
+  );
+
+  fireEvent.click(triggerRef.current!);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+
+  const firstFocusable = screen.getByText('Modal Content');
+  const lastFocusable = screen.getByRole('button', { name: 'Close' });
+
+  fireEvent.focus(lastFocusable);
+  fireEvent.keyDown(lastFocusable, { key: 'Tab', shiftKey: false });
+  expect(firstFocusable).toHaveFocus();
+
+  fireEvent.focus(firstFocusable);
+  fireEvent.keyDown(firstFocusable, { key: 'Tab', shiftKey: true });
+  expect(lastFocusable).toHaveFocus();
+});
+
+test('closing via Escape or backdrop click invokes onClose and restores focus to the trigger element that held focus before opening', async () => {
+  const triggerRef = React.createRef<HTMLButtonElement>();
+  const onCloseMock = vi.fn();
+  render(
+    <>
+      <button ref={triggerRef}>Open Modal</button>
+      <AccessibleModal isOpen={true} onClose={onCloseMock} title="Test Title" children={<div>Modal Content</div>} />
+    </>
+  );
+
+  fireEvent.click(triggerRef.current!);
+  await waitFor(() => expect(screen.getByRole('dialog')).toBeInTheDocument());
+
+  fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+  expect(onCloseMock).toHaveBeenCalled();
+  expect(triggerRef.current).toHaveFocus();
+
+  onCloseMock.mockReset();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(onCloseMock).toHaveBeenCalled();
+  expect(triggerRef.current).toHaveFocus();
+});
+```

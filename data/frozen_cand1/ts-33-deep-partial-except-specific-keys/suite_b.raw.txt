@@ -1,0 +1,22 @@
+- Test that `DeepPartialExcept` requires the specified keys at the top level.
+- Test that all other top-level properties become optional.
+- Test that nested properties become optional.
+- Test that keys not present in `T` fail compilation.
+- Test that passing an empty object results in an error.
+- Test that passing an invalid type results in an error.
+- Test that repeated calls do not cause issues.
+- Test that the type remains stable across multiple uses.
+
+```ts
+type T1 = Expect<Equal<DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">, { id: string; profile?: { name?: string; age?: number } }>>;
+// @ts-expect-error
+type T2 = DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "unknownKey">;
+type T3 = Expect<Equal<DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">, { id: string; profile?: { name?: string; age?: number } }>>;
+type T4 = Expect<Equal<DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">, { id: string; profile?: { name?: string; age?: number } }>>;
+// @ts-expect-error
+type T5 = DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">;
+type T6 = Expect<Equal<DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">, { id: string; profile?: { name?: string; age?: number } }>>;
+type T7 = Expect<Equal<DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">, { id: string; profile?: { name?: string; age?: number } }>>;
+// @ts-expect-error
+type T8 = DeepPartialExcept<{ id: string; profile: { name: string; age: number } }, "id">;
+```

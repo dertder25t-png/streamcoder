@@ -1,0 +1,60 @@
+{
+ "id": "node-05-fix-unhandled-rejections-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(16,45): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(12,21): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(18,21): error TS2339: Property 'co",
+  "type error: .runs/node-05-fix-unhandled-rejections-in/solution.ts(10,45): error TS2339: Property 'co"
+ ],
+ "cand_tokens": [
+  246,
+  268,
+  199,
+  210
+ ],
+ "gen_seconds": 23.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

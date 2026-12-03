@@ -1,0 +1,111 @@
+- Compresses srcPath into valid gzip output at destPath that decompresses byte-for-byte back to the original file.
+- On read error, write error, or AbortSignal cancellation, destroys all streams, rejects with the cause, and removes any partial file at destPath.
+- Never overwrites a pre-existing valid file at destPath if compression aborts partway through.
+
+```ts
+import { compressFileSafe } from "./compressFileSafe"; // Adjust the import path as necessary
+import { createReadStream, createWriteStream } from "node:fs";
+import { createGzip } from "node:zlib";
+import { mkdtemp, promises as fs } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { AbortController } from "node:events";
+
+test("compresses srcPath into valid gzip output at destPath", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+
+  await compressFileSafe(srcPath, destPath);
+
+  const decompressed = await fs.promises.readFile(destPath);
+  const gunzip = createGzip();
+  const decompressedStream = createWriteStream(join(dir, "decompressed.txt"));
+  gunzip.pipe(decompressedStream);
+  await new Promise((resolve, reject) => {
+    decompressedStream.on("finish", resolve);
+    decompressedStream.on("error", reject);
+  });
+
+  const content = await fs.promises.readFile(join(dir, "decompressed.txt"), "utf8");
+  expect(content).toBe("Hello, world!");
+});
+
+test("destroys all streams and rejects on read error", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  const promise = compressFileSafe(srcPath, destPath, { signal });
+
+  // Simulate a read error
+  const readStream = createReadStream(srcPath);
+  readStream.emit("error", new Error("read error"));
+
+  await expect(promise).rejects.toThrow("read error");
+  await expect(fs.promises.access(destPath)).rejects.toThrow("ENOENT");
+});
+
+test("destroys all streams and rejects on write error", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  const promise = compressFileSafe(srcPath, destPath, { signal });
+
+  // Simulate a write error
+  const writeStream = createWriteStream(destPath);
+  writeStream.emit("error", new Error("write error"));
+
+  await expect(promise).rejects.toThrow("write error");
+  await expect(fs.promises.access(destPath)).rejects.toThrow("ENOENT");
+});
+
+test("destroys all streams and rejects on AbortSignal cancellation", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  const promise = compressFileSafe(srcPath, destPath, { signal });
+
+  // Cancel the operation
+  controller.abort();
+
+  await expect(promise).rejects.toThrow("aborted");
+  await expect(fs.promises.access(destPath)).rejects.toThrow("ENOENT");
+});
+
+test("never overwrites a pre-existing valid file at destPath if compression aborts partway through", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "st-"));
+  const srcPath = join(dir, "source.txt");
+  const destPath = join(dir, "source.txt.gz");
+  await fs.writeFile(srcPath, "Hello, world!");
+  await fs.writeFile(destPath, "Existing content");
+
+  const controller = new AbortController();
+  const signal = controller.signal;
+
+  const promise = compressFileSafe(srcPath, destPath, { signal });
+
+  // Simulate a write error
+  const writeStream = createWriteStream(destPath);
+  writeStream.emit("error", new Error("write error"));
+
+  await expect(promise).rejects.toThrow("write error");
+  const content = await fs.promises.readFile(destPath, "utf8");
+  expect(content).toBe("Existing content");
+});
+```

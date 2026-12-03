@@ -1,0 +1,60 @@
+{
+ "id": "node-15-single-pass-stream-line-byte-counter",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  true,
+  true,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: counts lines with and without a trailing newline; is independent of how chunks are spli",
+  "",
+  "",
+  "test failed: counts lines with and without a trailing newline; is independent of how chunks are spli"
+ ],
+ "cand_tokens": [
+  292,
+  361,
+  314,
+  347
+ ],
+ "gen_seconds": 21.1,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

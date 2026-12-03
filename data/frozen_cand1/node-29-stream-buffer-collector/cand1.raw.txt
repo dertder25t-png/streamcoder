@@ -1,0 +1,34 @@
+// Trickiest edge cases:
+// - What if the stream is very large and consumes a lot of memory?
+// - How should we handle errors, especially if the stream errors out partway through?
+// - What if the stream is paused or resumed during reading?
+
+// Boundary inputs:
+// - What happens when the stream is empty?
+// - What happens when the stream ends immediately after starting?
+
+// Cleanup requirements:
+// - Ensure all resources are properly released if an error occurs.
+
+```ts
+import { Readable } from 'node:stream';
+
+export async function streamToBuffer(stream: Readable): Promise<Buffer> {
+    const chunks: Uint8Array[] = [];
+    return new Promise<Buffer>((resolve, reject) => {
+        stream.on('data', (chunk) => {
+            chunks.push(chunk);
+        });
+        stream.on('end', () => {
+            resolve(Buffer.concat(chunks));
+        });
+        stream.on('error', (error) => {
+            if (error instanceof Error) {
+                reject(error);
+            } else {
+                reject(new Error('An unknown error occurred'));
+            }
+        });
+    });
+}
+```

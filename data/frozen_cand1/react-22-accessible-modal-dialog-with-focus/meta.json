@@ -1,0 +1,60 @@
+{
+ "id": "react-22-accessible-modal-dialog-with-focus",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: Escape calls onClose and restores focus to the trigger; backdrop click calls onClose an",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(24,58): error TS2339: Pro",
+  "type error: .runs/react-22-accessible-modal-dialog-with-focus/solution.tsx(78,29): error TS2339: Pro",
+  "test failed: Tab on the last focusable wraps to the first; Shift+Tab on the first wraps to the last;"
+ ],
+ "cand_tokens": [
+  650,
+  787,
+  682,
+  742
+ ],
+ "gen_seconds": 45.6,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

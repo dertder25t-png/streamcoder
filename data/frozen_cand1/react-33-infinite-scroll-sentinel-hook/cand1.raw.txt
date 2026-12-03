@@ -1,0 +1,57 @@
+// Trickiest edge cases:
+// - Handling the case where the ref changes after the observer is created.
+// - Ensuring the observer is disconnected when the component unmounts.
+// - Handling potential errors in the IntersectionObserver constructor.
+
+// Boundary inputs:
+// - `onIntersect` should be a function that does not return anything.
+// - `options` should be an object conforming to IntersectionObserverInit, or undefined.
+
+// Cleanup requirements:
+// - Disconnect the observer in the useEffect cleanup function.
+// - Remove the observer when the ref changes.
+
+```tsx
+import { useEffect, useRef } from 'react';
+
+export const useInfiniteScroll = (
+  onIntersect: () => void,
+  options?: IntersectionObserverInit
+): React.RefCallback<Element> => {
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const elementRef = useRef<Element | null>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            onIntersect();
+          }
+        });
+      },
+      options
+    );
+
+    observerRef.current = observer;
+
+    return () => {
+      observerRef.current?.disconnect();
+    };
+  }, [options, onIntersect]);
+
+  useEffect(() => {
+    if (elementRef.current) {
+      observerRef.current?.observe(elementRef.current);
+    }
+
+    return () => {
+      observerRef.current?.unobserve(elementRef.current!);
+    };
+  }, []);
+
+  return (element) => {
+    elementRef.current = element;
+  };
+};
+```

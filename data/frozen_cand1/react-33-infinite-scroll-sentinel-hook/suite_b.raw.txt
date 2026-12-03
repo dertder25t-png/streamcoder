@@ -1,0 +1,81 @@
+- Attaches an `IntersectionObserver` to the returned callback ref element.
+- Triggers `onIntersect` when the sentinel enters the viewport intersection.
+- Disconnects the observer cleanly on unmount or ref change.
+- Handles empty or invalid input.
+- Handles repeated calls.
+- Cleans up resources.
+
+```ts
+import { renderHook, screen, act, cleanup, waitFor } from '@testing-library/react';
+import { useInfiniteScroll } from './useInfiniteScroll';
+
+test('attaches an IntersectionObserver to the returned callback ref element', async () => {
+  const onIntersect = vi.fn();
+  const { result } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  const sentinel = document.createElement('div');
+  sentinel.setAttribute('data-testid', 'sentinel');
+  result.current(sentinel);
+
+  await waitFor(() => {
+    expect(sentinel).toBeIntersecting();
+  });
+});
+
+test('triggers onIntersect when the sentinel enters the viewport intersection', async () => {
+  const onIntersect = vi.fn();
+  const { result } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  const sentinel = document.createElement('div');
+  sentinel.setAttribute('data-testid', 'sentinel');
+  result.current(sentinel);
+
+  await waitFor(() => {
+    expect(onIntersect).toHaveBeenCalled();
+  });
+});
+
+test('disconnects the observer cleanly on unmount', async () => {
+  const onIntersect = vi.fn();
+  const { unmount } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  const sentinel = document.createElement('div');
+  sentinel.setAttribute('data-testid', 'sentinel');
+  unmount();
+
+  await waitFor(() => {
+    expect(sentinel).not.toBeIntersecting();
+  });
+});
+
+test('handles empty or invalid input', async () => {
+  const onIntersect = vi.fn();
+  const { result } = renderHook(() => useInfiniteScroll(onIntersect, {}));
+
+  const sentinel = document.createElement('div');
+  sentinel.setAttribute('data-testid', 'sentinel');
+  result.current(sentinel);
+
+  await waitFor(() => {
+    expect(sentinel).toBeIntersecting();
+  });
+});
+
+test('handles repeated calls', async () => {
+  const onIntersect = vi.fn();
+  const { rerender } = renderHook(() => useInfiniteScroll(onIntersect));
+
+  const sentinel1 = document.createElement('div');
+  sentinel1.setAttribute('data-testid', 'sentinel1');
+  rerender();
+  rerender();
+
+  const sentinel2 = document.createElement('div');
+  sentinel2.setAttribute('data-testid', 'sentinel2');
+  rerender();
+
+  await waitFor(() => {
+    expect(sentinel2).toBeIntersecting();
+  });
+});
+```

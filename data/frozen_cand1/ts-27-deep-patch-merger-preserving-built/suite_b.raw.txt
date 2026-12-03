@@ -1,0 +1,103 @@
+- Test that `applyDeepPatch` merges nested plain object fields deeply without mutating base or patch.
+- Test that arrays in patch replace the base value wholesale instead of merging properties.
+- Test that Date instances in patch replace the base value wholesale instead of merging properties.
+- Test that RegExp values in patch replace the base value wholesale instead of merging properties.
+- Test that functions in patch replace the base value wholesale instead of merging properties.
+- Test that Map values in patch replace the base value wholesale instead of merging properties.
+- Test that Set values in patch replace the base value wholesale instead of merging properties.
+- Test that `applyDeepPatch` handles empty or invalid input gracefully.
+- Test that repeated calls to `applyDeepPatch` do not cause memory leaks or other side effects.
+- Test that `applyDeepPatch` does not turn Date or function properties into partial empty objects at compile time.
+
+```ts
+import { DeepPatch, applyDeepPatch } from './path-to-module';
+
+test("Merges nested plain object fields deeply without mutating base or patch", () => {
+  const base = { a: { b: 1 } };
+  const patch = { a: { b: 2 } };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: { b: 2 } });
+  expect(base).toEqual({ a: { b: 1 } });
+  expect(patch).toEqual({ a: { b: 2 } });
+});
+
+test("Arrays in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: [1, 2, 3] };
+  const patch = { a: [4, 5, 6] };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: [4, 5, 6] });
+  expect(base).toEqual({ a: [1, 2, 3] });
+  expect(patch).toEqual({ a: [4, 5, 6] });
+});
+
+test("Date instances in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: new Date('2020-01-01') };
+  const patch = { a: new Date('2020-01-02') };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: new Date('2020-01-02') });
+  expect(base).toEqual({ a: new Date('2020-01-01') });
+  expect(patch).toEqual({ a: new Date('2020-01-02') });
+});
+
+test("RegExp values in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: /abc/ };
+  const patch = { a: /def/ };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: /def/ });
+  expect(base).toEqual({ a: /abc/ });
+  expect(patch).toEqual({ a: /def/ });
+});
+
+test("Functions in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: () => 1 };
+  const patch = { a: () => 2 };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: () => 2 });
+  expect(base).toEqual({ a: () => 1 });
+  expect(patch).toEqual({ a: () => 2 });
+});
+
+test("Map values in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: new Map([['key1', 'value1']]) };
+  const patch = { a: new Map([['key2', 'value2']]) };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: new Map([['key2', 'value2']]) });
+  expect(base).toEqual({ a: new Map([['key1', 'value1']]) });
+  expect(patch).toEqual({ a: new Map([['key2', 'value2']]) });
+});
+
+test("Set values in patch replace the base value wholesale instead of merging properties", () => {
+  const base = { a: new Set(['value1']) };
+  const patch = { a: new Set(['value2']) };
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({ a: new Set(['value2']) });
+  expect(base).toEqual({ a: new Set(['value1']) });
+  expect(patch).toEqual({ a: new Set(['value2']) });
+});
+
+test("Handles empty or invalid input gracefully", () => {
+  const base = {};
+  const patch = {};
+  const result = applyDeepPatch(base, patch);
+  expect(result).toEqual({});
+  expect(base).toEqual({});
+  expect(patch).toEqual({});
+
+  const base2 = { a: 1 };
+  const patch2 = null;
+  const result2 = applyDeepPatch(base2, patch2 as any);
+  expect(result2).toEqual({ a: 1 });
+  expect(base2).toEqual({ a: 1 });
+  expect(patch2).toBeNull();
+});
+
+test("Repeated calls do not cause memory leaks or other side effects", () => {
+  const base = { a: { b: 1 } };
+  const patch = { a: { b: 2 } };
+  for (let i = 0; i < 1000; i++) {
+    applyDeepPatch(base, patch);
+  }
+  expect(base).toEqual({ a: { b: 1 } });
+  expect(patch).toEqual({ a: { b: 2 } });
+});
+```

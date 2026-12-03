@@ -1,0 +1,55 @@
+```tsx
+import React from 'react';
+
+interface HighlightedSnippetProps {
+    code: string;
+    highlightLines: string;
+}
+
+const HighlightedSnippet: React.FC<HighlightedSnippetProps> = ({ code, highlightLines }) => {
+    // Split the code into lines, handling both \n and \r\n
+    const lines = code.split(/\r?\n/);
+
+    // Parse the highlightLines string into an array of line numbers
+    const highlightSet = new Set<number>();
+    highlightLines.split(',').forEach(range => {
+        const [start, end] = range.split('-').map(Number);
+        if (!isNaN(start)) {
+            highlightSet.add(start);
+            if (end && !isNaN(end) && end >= start) {
+                for (let i = start; i <= end; i++) {
+                    highlightSet.add(i);
+                }
+            }
+        }
+    });
+
+    return (
+        <pre>
+            {lines.map((line, index) => (
+                <code key={index + 1}>
+                    {/* Add line number with padding */}
+                    <span>{`${index + 1}`.padStart(3, ' ')}</span>
+                    {/* Highlight the line if it's in the highlightSet */}
+                    <span
+                        data-highlighted={highlightSet.has(index + 1) ? 'true' : 'false'}
+                        style={{ color: highlightSet.has(index + 1) ? 'yellow' : 'inherit' }}
+                    >
+                        {line}
+                    </span>
+                </code>
+            ))}
+        </pre>
+    );
+};
+
+export { HighlightedSnippet };
+```
+
+### Explanation of Edge Cases and Implementation:
+1. **Line Splitting**: The code handles both `\n` and `\r\n` line endings, which is crucial for cross-platform compatibility.
+2. **Highlighting Ranges**: The `highlightLines` string is parsed to support both individual lines and ranges (e.g., "2,4-6"). This requires handling of both formats and ensuring that out-of-bounds line numbers are ignored.
+3. **Line Number Padding**: The line numbers are padded to maintain alignment, which is especially important for readability when the code has a large number of lines.
+4. **Styling Highlighted Lines**: The `data-highlighted` attribute is used to apply specific styles (like yellow text) to the highlighted lines, ensuring that the highlighting is visually distinct.
+
+This implementation ensures that the `HighlightedSnippet` component is robust and handles various edge cases as specified.

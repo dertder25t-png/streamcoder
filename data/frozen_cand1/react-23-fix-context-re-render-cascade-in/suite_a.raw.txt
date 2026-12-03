@@ -1,0 +1,54 @@
+- Incrementing unreadCount re-renders only components subscribed to unreadCount, leaving useUserName and useStoreActions consumers with zero additional renders.
+- Updating userName similarly does not re-render useUnreadCount consumers.
+- All hooks throw a clear Error when invoked outside SplitStoreProvider.
+
+```tsx
+import React from 'react';
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { SplitStoreProvider, useUserName, useUnreadCount, useStoreActions } from './SplitStoreProvider';
+
+afterEach(cleanup);
+
+test("useUnreadCount re-renders only when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUnreadCount());
+  expect(screen.getByText("0")).toBeInTheDocument();
+
+  render(<SplitStoreProvider initialUnreadCount={0} />);
+  rerender();
+  expect(screen.getByText("0")).toBeInTheDocument();
+
+  render(<SplitStoreProvider initialUnreadCount={1} />);
+  rerender();
+  expect(screen.getByText("1")).toBeInTheDocument();
+});
+
+test("useUserName does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useUserName());
+  expect(screen.getByText("")).toBeInTheDocument();
+
+  render(<SplitStoreProvider initialUserName="" />);
+  rerender();
+  expect(screen.getByText("")).toBeInTheDocument();
+
+  render(<SplitStoreProvider initialUserName="John" />);
+  rerender();
+  expect(screen.getByText("John")).toBeInTheDocument();
+});
+
+test("useStoreActions does not re-render when unreadCount changes", async () => {
+  const { rerender } = renderHook(() => useStoreActions());
+  expect(screen.getByText("Increment")).toBeInTheDocument();
+  expect(screen.getByText("Set Name")).toBeInTheDocument();
+
+  render(<SplitStoreProvider initialUnreadCount={0} />);
+  rerender();
+  expect(screen.getByText("Increment")).toBeInTheDocument();
+  expect(screen.getByText("Set Name")).toBeInTheDocument();
+});
+
+test("useStore throws an error when invoked outside SplitStoreProvider", async () => {
+  expect(() => renderHook(() => useUserName())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+  expect(() => renderHook(() => useUnreadCount())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+  expect(() => renderHook(() => useStoreActions())).toThrowError("Store hooks must be used inside <SplitStoreProvider>");
+});
+```

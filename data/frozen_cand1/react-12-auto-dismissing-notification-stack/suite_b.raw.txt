@@ -1,0 +1,106 @@
+- Test that `ToastList` renders a list of notifications.
+- Test that each toast has a close button.
+- Test that each toast auto-dismisses after its duration.
+- Test that each toast can be manually dismissed by clicking the close button.
+- Test that hovering over a toast pauses its countdown.
+- Test that leaving a toast resumes its countdown.
+- Test that toasts with `durationMs: 0` persist until dismissed manually.
+- Test that `onDismiss` is called once the toast's duration elapses.
+- Test that `onDismiss` is called when the close button is clicked.
+- Test that `ToastList` handles empty or invalid input gracefully.
+- Test that `ToastList` cleans up timers and listeners when unmounted.
+
+```tsx
+import React from 'react';
+import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react';
+import { ToastList } from './ToastList';
+
+afterEach(cleanup);
+
+test('renders a list of notifications', () => {
+  render(<ToastList toasts={[{ id: '1', message: 'Hello' }, { id: '2', message: 'World' }]} />);
+  expect(screen.getByText('Hello')).toBeInTheDocument();
+  expect(screen.getByText('World')).toBeInTheDocument();
+});
+
+test('each toast has a close button', () => {
+  render(<ToastList toasts={[{ id: '1', message: 'Hello' }]} />);
+  expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument();
+});
+
+test('each toast auto-dismisses after its duration', async () => {
+  vi.useFakeTimers();
+  render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 1000 }]} />);
+  await waitFor(() => expect(screen.queryByText('Hello')).not.toBeInTheDocument());
+  vi.useRealTimers();
+});
+
+test('each toast can be manually dismissed by clicking the close button', () => {
+  render(<ToastList toasts={[{ id: '1', message: 'Hello' }]} onDismiss={vi.fn()} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+});
+
+test('hovering over a toast pauses its countdown', async () => {
+  vi.useFakeTimers();
+  render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 2000 }]} />);
+  fireEvent.mouseEnter(screen.getByText('Hello'));
+  vi.advanceTimersByTime(1000);
+  expect(screen.getByText('Hello')).toBeInTheDocument();
+  fireEvent.mouseLeave(screen.getByText('Hello'));
+  vi.advanceTimersByTime(1000);
+  expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  vi.useRealTimers();
+});
+
+test('leaving a toast resumes its countdown', async () => {
+  vi.useFakeTimers();
+  render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 2000 }]} />);
+  fireEvent.mouseEnter(screen.getByText('Hello'));
+  vi.advanceTimersByTime(1000);
+  expect(screen.getByText('Hello')).toBeInTheDocument();
+  fireEvent.mouseLeave(screen.getByText('Hello'));
+  vi.advanceTimersByTime(1000);
+  expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  vi.useRealTimers();
+});
+
+test('toasts with durationMs: 0 persist until dismissed manually', () => {
+  render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 0 }]} onDismiss={vi.fn()} />);
+  expect(screen.getByText('Hello')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+});
+
+test('onDismiss is called once the toast\'s duration elapses', async () => {
+  vi.useFakeTimers();
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 1000 }]} onDismiss={onDismiss} />);
+  await waitFor(() => expect(onDismiss).toHaveBeenCalledWith('1'));
+  vi.useRealTimers();
+});
+
+test('onDismiss is called when the close button is clicked', () => {
+  const onDismiss = vi.fn();
+  render(<ToastList toasts={[{ id: '1', message: 'Hello' }]} onDismiss={onDismiss} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+  expect(onDismiss).toHaveBeenCalledWith('1');
+});
+
+test('ToastList handles empty or invalid input gracefully', () => {
+  render(<ToastList toasts={[]} />);
+  expect(screen.queryByText('Hello')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Close' })).not.toBeInTheDocument();
+});
+
+test('ToastList cleans up timers and listeners when unmounted', () => {
+  vi.useFakeTimers();
+  const onDismiss = vi.fn();
+  const { unmount } = render(<ToastList toasts={[{ id: '1', message: 'Hello', durationMs: 1000 }]} onDismiss={onDismiss} />);
+  unmount();
+  expect(onDismiss).not.toHaveBeenCalled();
+  vi.useRealTimers();
+});
+```

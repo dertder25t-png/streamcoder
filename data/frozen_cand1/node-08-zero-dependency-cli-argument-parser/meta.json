@@ -1,0 +1,60 @@
+{
+ "id": "node-08-zero-dependency-cli-argument-parser",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "test failed: parses boolean flags and --no-<name> negation; parses --key=value and --key value ident",
+  "type error: .runs/node-08-zero-dependency-cli-argument-parser/solution.ts(38,19): error TS7022: 'opt",
+  "type error:       Types of property 'type' are incompatible. |         Type 'string' is not assignab",
+  "type error: .runs/node-08-zero-dependency-cli-argument-parser/solution.ts(38,23): error TS7022: 'opt"
+ ],
+ "cand_tokens": [
+  660,
+  721,
+  786,
+  658
+ ],
+ "gen_seconds": 34.1,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,60 @@
+{
+ "id": "ts-07-core-semver-comparator",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-07-core-semver-comparator/solution.ts(6,10): error TS2305: Module '\"node:util\"'",
+  "test failed: treats a leading v as equal; throws on malformed input",
+  "type error: .runs/ts-07-core-semver-comparator/solution.ts(43,8): error TS2358: The left-hand side o",
+  "type error: .runs/ts-07-core-semver-comparator/solution.ts(6,31): error TS2307: Cannot find module '"
+ ],
+ "cand_tokens": [
+  312,
+  281,
+  477,
+  242
+ ],
+ "gen_seconds": 25.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

@@ -1,0 +1,60 @@
+{
+ "id": "ts-34-safe-json-parse-type-guard",
+ "topic": "typescript",
+ "cand_hidden": [
+  false,
+  true,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/ts-34-safe-json-parse-type-guard/solution.ts(7,10): error TS2305: Module '\"node:ut",
+  "",
+  "test failed: returns the parsed object when the validator accepts it; returns null on invalid JSON",
+  "type error: .runs/ts-34-safe-json-parse-type-guard/solution.ts(6,10): error TS2305: Module '\"node:ut"
+ ],
+ "cand_tokens": [
+  185,
+  216,
+  167,
+  170
+ ],
+ "gen_seconds": 15.1,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

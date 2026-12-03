@@ -216,3 +216,22 @@ Caveats: sign test on the 21 flips p=0.19. Plain 4-subsets of frozen8 (cand0 + a
 against that null the nudges are +3 oracle (about 1.5 sd, 6% of plain subsets reach 38). cand0 outcome changed on 4/100 tasks with identical prompt (nondeterminism floor).
 Per nudge vs the plain candidate with the same seed: cand1 "edge-case comments first" +12/-5 (single-candidate pass 14 -> 21), cand2 "state/cleanup" +5/-9, cand3 "minimal + validate" +9/-10.
 Mean candidate tokens/task 1,268 -> 1,419 (+12%). Granite frozen run was non-thinking (plain baseline) and 2 non-thinking + 2 low_effort (freeze); median 760 / p95 1,536 tokens vs Qwen 276 / 656.
+
+### All-slots edge-case-comments freeze and mix ratios (data/frozen_cand1, 2026-12-02, offline, diagnostic)
+100 tasks x 4, all slots carry the "list edge cases in // comments first" nudge (tools/freeze_nudges_cand1_all.json), same temps/seeds as frozen8 slots 0-3.
+`tools/mix_eval.py` combines it with data/frozen8; every candidate is re-scored under frozen8's self-test suites. Plain null = 35 subsets (cand0 + 3 of frozen8's other 7).
+| mix (plain + nudged) | oracle | self-test C picker | filter + cluster tie-break (D) | MBR | tokens/task |
+|---|---|---|---|---|---|
+| plain null mean +/- sd | 34.8 +/- 2.1 | 25.6 +/- 1.7 | 26.5 +/- 1.7 | 25.2 +/- 1.8 | 1277 |
+| 3 + 1 | 33.5 | 27.5 | 28.0 | 26.0 | 1366 |
+| 2 + 2 | 35.8 | 29.8 | 30.0 | 29.2 | 1463 |
+| 1 + 3 | 37.0 | 31.0 | 31.0 | 29.0 | 1560 |
+| 0 + 4 | 37.0 | 31.0 | 31.0 | 26.0 | 1657 |
+- 400 paired slot trials: single-candidate passes 75 -> 83 (task-clustered sign-flip p=0.46). TS +0, React -4, Node +12 (p=0.073, one of three subgroups).
+- No mix wins cleanly: oracle is at most +2.2 over the null (about 1 sd). Oracle flips vs null (0+4): +8.5 / -6.3.
+- Picker C minus null, task-clustered: 2+2 +4.3 (p=0.038), 1+3 +5.4 (p=0.043), 0+4 +5.4 (p=0.10). Eight picker tests, none survives a multiple-comparison correction;
+  the null also leaves out run-to-run variation.
+- The earlier cand1 jump did NOT replicate. The same request twice (slot 1, nudge, seed 1) gave identical code on only 26/100 tasks and 21 vs 14 passes: seeded temp-0.7
+  sampling is not reproducible here (likely batch-dependent float differences), so "same seed" is not a true pairing.
+- Granite length (data/frozen_granite, all 120 candidates vs Qwen on the same 30 tasks): text outside the fence is ~9 chars (the fence itself), so fence prefill/stop saves
+  nothing. Code is 2.5x longer (2,714 vs 1,083 chars; 82 vs 37 lines), comments are 27% of it (Qwen 1%), and Granite needs 1.27x more tokens per char.

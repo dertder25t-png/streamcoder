@@ -1,0 +1,60 @@
+{
+ "id": "react-13-fix-index-key-state-corruption-in",
+ "topic": "react",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:",
+  "type error:   Property 'draft' is missing in type '{ id: string; label: string; }' but required in t",
+  "type error: .runs/react-13-fix-index-key-state-corruption-in/solution.test.tsx(53,29): error TS2322:"
+ ],
+ "cand_tokens": [
+  429,
+  569,
+  473,
+  715
+ ],
+ "gen_seconds": 31.7,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

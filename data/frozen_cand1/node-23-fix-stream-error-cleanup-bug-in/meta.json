@@ -1,0 +1,60 @@
+{
+ "id": "node-23-fix-stream-error-cleanup-bug-in",
+ "topic": "node",
+ "cand_hidden": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "cand_hidden_err": [
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(51,7): error TS2304: Cannot fi",
+  "test failed: rejects when the source is missing and leaves no file at destPath; does not clobber an ",
+  "test failed: rejects when the source is missing and leaves no file at destPath; does not clobber an ",
+  "type error: .runs/node-23-fix-stream-error-cleanup-bug-in/solution.ts(38,7): error TS2304: Cannot fi"
+ ],
+ "cand_tokens": [
+  365,
+  409,
+  483,
+  363
+ ],
+ "gen_seconds": 35.2,
+ "type_only": false,
+ "fast_gen": false,
+ "n_capped": 0,
+ "n_cand": 4,
+ "plan": [
+  [
+   "7b",
+   0,
+   null
+  ],
+  [
+   "7b",
+   0.7,
+   1
+  ],
+  [
+   "7b",
+   0.7,
+   2
+  ],
+  [
+   "7b",
+   0.7,
+   3
+  ]
+ ],
+ "nudges": [
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly.",
+  "Before writing code, add 3-4 brief // comments listing the trickiest edge cases, boundary inputs, and cleanup requirements from the spec, then implement directly."
+ ],
+ "hook_tests_dropped": {
+  "a": 0,
+  "b": 0
+ },
+ "errors": []
+}

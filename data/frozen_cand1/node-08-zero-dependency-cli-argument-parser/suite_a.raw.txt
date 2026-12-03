@@ -1,0 +1,31 @@
+- Parses both --key=value and --key value identically
+- Treats everything after -- as literal positional arguments even if prefixed with -
+- Throws an Error when a declared valued option has no value following it
+- Throws an Error when an unknown flag is passed
+- Returns declared default values for omitted options without mutating argv
+
+```ts
+test("Parses both --key=value and --key value identically", () => {
+  const result = parseCliArgs(["node", "script.js", "--port=8080", "--verbose"]);
+  expect(result).toEqual({ options: { port: 8080, verbose: true }, positionals: [] });
+});
+
+test("Treats everything after -- as literal positional arguments even if prefixed with -", () => {
+  const result = parseCliArgs(["node", "script.js", "--", "-p", "8080"]);
+  expect(result).toEqual({ options: {}, positionals: ["-p", "8080"] });
+});
+
+test("Throws an Error when a declared valued option has no value following it", () => {
+  expect(() => parseCliArgs(["node", "script.js", "--port"])).toThrowError("Missing value for option 'port'");
+});
+
+test("Throws an Error when an unknown flag is passed", () => {
+  expect(() => parseCliArgs(["node", "script.js", "--unknown"])).toThrowError("Unknown option 'unknown'");
+});
+
+test("Returns declared default values for omitted options without mutating argv", () => {
+  const schema = { port: { type: "number", default: 3000 } };
+  const result = parseCliArgs(["node", "script.js"]);
+  expect(result).toEqual({ options: { port: 3000 }, positionals: [] });
+});
+```

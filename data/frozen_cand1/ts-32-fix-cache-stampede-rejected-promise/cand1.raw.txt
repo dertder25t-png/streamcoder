@@ -1,0 +1,53 @@
+// This implementation ensures that concurrent calls for the same key share the same pending promise.
+// If a fetch rejects, the key is immediately evicted so subsequent calls retry fresh.
+// Resolved values expire after ttlMs, and the oldest entries are evicted when maxEntries is exceeded.
+
+```ts
+import { Map } from 'node:util';
+
+export interface MemoizeOptions {
+  ttlMs: number;
+  maxEntries: number;
+  now?: () => number;
+}
+
+export function memoizeAsync<V>(
+  fn: (key: string) => Promise<V>,
+  options: MemoizeOptions,
+): (key: string) => Promise<V> {
+  const { maxEntries, now = Date.now } = options;
+  const cache = new Map<string, { promise: Promise<V>; at: number }>();
+
+  return (key) => {
+    const hit = cache.get(key);
+    if (hit) {
+      const age = now() - hit.at;
+      if (age < options.ttlMs) {
+        return hit.promise;
+      } else {
+        cache.delete(key);
+      }
+    }
+
+    const promise = fn(key);
+    cache.set(key, { promise, at: now() });
+
+    promise.catch((error) => {
+      if (error instanceof Error) {
+        // Log or handle error as needed
+        console.error(`Error for key ${key}: ${error.message}`);
+      }
+      cache.delete(key);
+    });
+
+    promise.then(() => {
+      while (cache.size > maxEntries) {
+        const oldestKey = cache.keys().next().value as string;
+        cache.delete(oldestKey);
+      }
+    });
+
+    return promise;
+  };
+}
+```

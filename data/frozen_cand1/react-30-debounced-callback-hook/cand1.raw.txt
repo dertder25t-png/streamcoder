@@ -1,0 +1,31 @@
+// The trickiest edge cases are handling rapid succession of calls, ensuring the most recent callback is used, and cleaning up timers on component unmount.
+// Boundary inputs include very short and very long delay times, as well as a callback that changes between calls.
+// Cleanup requirements are clearing any pending timers when the component unmounts to prevent memory leaks.
+
+```tsx
+import { useEffect, useRef } from 'react';
+
+export function useDebouncedCallback<T extends (...args: any[]) => void>(callback: T, delayMs: number): T {
+  const callbackRef = useRef<T>(callback);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    callbackRef.current = callback;
+  }, [callback]);
+
+  const debouncedCallback: T = useRef(() => {
+    clearTimeout(timeoutRef.current!);
+    timeoutRef.current = setTimeout(() => {
+      callbackRef.current(...(args as Parameters<T>));
+    }, delayMs);
+  }).current as T;
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(timeoutRef.current!);
+    };
+  }, []);
+
+  return debouncedCallback;
+}
+```

@@ -30,7 +30,7 @@ for k in range(x.k):
     pb = st.mean(B[i]["cand_hidden"][k] for i in ids)
     print(f"  cand{k}: {pa:.0%} -> {pb:.0%}")
 c0 = sum(A[i]["cand_hidden"][0] != B[i]["cand_hidden"][0] for i in ids)
-print(f"cand0 outcome differs on {c0}/{len(ids)} tasks (same prompt, temp 0: nondeterminism floor)")
+print(f"cand0 outcome differs on {c0}/{len(ids)} tasks (a nondeterminism floor only if both sets used the same cand0 prompt)")
 ta = st.mean(sum(A[i]["cand_tokens"][:x.k]) for i in ids); tb = st.mean(sum(B[i]["cand_tokens"][:x.k]) for i in ids)
 print(f"mean candidate tokens per task (first {x.k}): {ta:.0f} -> {tb:.0f}")
 gained = [i for i in ids if (not orc(A[i])) and orc(B[i])]

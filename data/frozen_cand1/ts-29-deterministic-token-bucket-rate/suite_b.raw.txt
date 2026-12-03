@@ -1,0 +1,84 @@
+- Starts full at capacity, refills continuously based on elapsed time from now(), and never exceeds capacity.
+- When insufficient tokens exist, does not deduct any tokens and returns accurate retryAfterMs rounded up to the nearest millisecond.
+- Handles clock regressions (if now() moves backwards) gracefully without generating negative tokens or NaN.
+- Empty or invalid input (capacity, refillPerSecond, now).
+- Boundaries (capacity = 0, refillPerSecond = 0, cost = 0).
+- Repeated calls.
+- Cleanup: no timers, listeners, files or other resources are leaked.
+
+```ts
+import { createTokenBucket } from './createTokenBucket';
+
+test("starts full at capacity, refills continuously based on elapsed time from now(), and never exceeds capacity", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+
+  now.mockReturnValue(Date.now() + 1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+
+  now.mockReturnValue(Date.now() + 2000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 8, retryAfterMs: 0 });
+
+  now.mockReturnValue(Date.now() + 3000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 7, retryAfterMs: 0 });
+});
+
+test("when insufficient tokens exist, does not deduct any tokens and returns accurate retryAfterMs rounded up to the nearest millisecond", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+
+  now.mockReturnValue(Date.now() + 1000);
+  expect(bucket.tryConsume(11)).toEqual({ allowed: false, remaining: 10, retryAfterMs: 1001 });
+
+  now.mockReturnValue(Date.now() + 2000);
+  expect(bucket.tryConsume(11)).toEqual({ allowed: false, remaining: 10, retryAfterMs: 2001 });
+});
+
+test("handles clock regressions (if now() moves backwards) gracefully without generating negative tokens or NaN", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+
+  now.mockReturnValue(Date.now() + 1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+
+  now.mockReturnValue(Date.now() - 1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 10, retryAfterMs: 0 });
+});
+
+test("empty or invalid input (capacity, refillPerSecond, now)", () => {
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: null as any })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: undefined as any })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: "" as any })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: {} as any })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: [] as any })).toThrowError("Invalid input");
+  expect(() => createTokenBucket({ capacity: 10, refillPerSecond: 1, now: () => 0 })).not.toThrowError();
+});
+
+test("boundaries (capacity = 0, refillPerSecond = 0, cost = 0)", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 0, refillPerSecond: 0, now });
+
+  expect(bucket.tryConsume()).toEqual({ allowed: false, remaining: 0, retryAfterMs: 0 });
+
+  now.mockReturnValue(Date.now() + 1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: false, remaining: 0, retryAfterMs: 0 });
+});
+
+test("repeated calls", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+
+  now.mockReturnValue(Date.now() + 1000);
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 9, retryAfterMs: 0 });
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 8, retryAfterMs: 0 });
+  expect(bucket.tryConsume()).toEqual({ allowed: true, remaining: 7, retryAfterMs: 0 });
+});
+
+test("cleanup: no timers, listeners, files or other resources are leaked", () => {
+  const now = vi.fn(() => Date.now());
+  const bucket = createTokenBucket({ capacity: 10, refillPerSecond: 1, now });
+
+  expect(vi.isMockFunction(now)).toBe(true);
+  expect(vi.isMockFunction(bucket.tryConsume)).toBe(true);
+});
+```

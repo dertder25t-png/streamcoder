@@ -1,0 +1,38 @@
+```ts
+probe("renders 'No token provided' with no buttons", async () => {
+  render(<RevealableToken token="" />);
+  await waitFor(() => expect(screen.getByText("No token provided")).toBeInTheDocument());
+  expect(screen.queryByRole("button")).toBeNull();
+  return snap();
+});
+
+probe("reveals token and switches button label", async () => {
+  render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  await waitFor(() => expect(screen.getByText("12345")).toBeInTheDocument());
+  expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
+  return snap();
+});
+
+probe("copies token to clipboard and displays 'Copied'", async () => {
+  const mockWriteText = vi.fn();
+  Object.assign(navigator.clipboard, { writeText: mockWriteText });
+  render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  fireEvent.click(screen.getByRole("button", { name: "Copy" }));
+  await waitFor(() => expect(mockWriteText).toHaveBeenCalledWith("12345"));
+  expect(screen.getByText("Copied")).toBeInTheDocument();
+  vi.advanceTimersByTime(2000);
+  await waitFor(() => expect(screen.queryByText("Copied")).toBeNull());
+  return snap();
+});
+
+probe("re-masks token on prop change", async () => {
+  const { rerender } = render(<RevealableToken token="12345" />);
+  fireEvent.click(screen.getByRole("button", { name: "Show" }));
+  rerender(<RevealableToken token="67890" />);
+  await waitFor(() => expect(screen.getByText("67890")).toBeInTheDocument());
+  expect(screen.getByRole("button", { name: "Hide" })).toBeInTheDocument();
+  return snap();
+});
+```

@@ -1,0 +1,44 @@
+```ts
+probe("timeout before event", async () => {
+  const { EventEmitter } = require("node:events");
+  const emitter = new EventEmitter();
+  const result = await waitForEventWithTimeout(emitter, "event", 100);
+  return result;
+});
+
+probe("event before timeout", async () => {
+  const { EventEmitter } = require("node:events");
+  const emitter = new EventEmitter();
+  setTimeout(() => emitter.emit("event", "payload"), 50);
+  const result = await waitForEventWithTimeout(emitter, "event", 100);
+  return result;
+});
+
+probe("error before event", async () => {
+  const { EventEmitter } = require("node:events");
+  const emitter = new EventEmitter();
+  setTimeout(() => emitter.emit("error", new Error("error")), 50);
+  try {
+    await waitForEventWithTimeout(emitter, "event", 100);
+  } catch (error) {
+    return error;
+  }
+});
+
+probe("multiple listeners", async () => {
+  const { EventEmitter } = require("node:events");
+  const emitter = new EventEmitter();
+  emitter.once("event", () => {});
+  emitter.once("event", () => {});
+  const result = await waitForEventWithTimeout(emitter, "event", 100);
+  return result;
+});
+
+probe("timeout with error listener", async () => {
+  const { EventEmitter } = require("node:events");
+  const emitter = new EventEmitter();
+  emitter.once("error", () => {});
+  const result = await waitForEventWithTimeout(emitter, "event", 100);
+  return result;
+});
+```

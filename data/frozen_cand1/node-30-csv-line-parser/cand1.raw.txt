@@ -1,0 +1,32 @@
+// This module contains a function to parse a single CSV row string, handling quoted fields containing commas.
+// Tricky edge cases include fields with leading/trailing spaces, fields with leading/trailing quotes, and empty fields.
+// Boundary inputs are empty strings and strings with only commas.
+// Cleanup requirements include trimming spaces from fields and ensuring the final array length matches the number of commas plus one.
+
+```ts
+export function parseCsvLine(line: string): string[] {
+  const result: string[] = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < line.length; i++) {
+    const char = line[i];
+
+    if (char === '"') {
+      if (i > 0 && line[i - 1] === '"') { // Double quote inside a field
+        field += char;
+      } else {
+        inQuotes = !inQuotes; // Toggle quote state
+      }
+    } else if (char === ',' && !inQuotes) {
+      result.push(field.trim());
+      field = '';
+    } else {
+      field += char;
+    }
+  }
+
+  result.push(field.trim()); // Add the last field
+  return result;
+}
+```

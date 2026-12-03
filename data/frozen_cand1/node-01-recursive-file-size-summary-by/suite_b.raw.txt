@@ -1,0 +1,51 @@
+- An empty directory resolves to {}.
+- Nested subdirectories aggregate together with normalized lowercase extension keys.
+- Extensionless files and dotfiles like .gitignore group under "(no-ext)".
+- Symbolic links to files or directories are skipped rather than counted or followed.
+
+```ts
+import { summarizeByExtension } from './summarizeByExtension'; // Adjust the import path as necessary
+import fs from 'fs/promises';
+import path from 'path';
+import os from 'os';
+
+test("empty directory resolves to {}", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({});
+  await fs.promises.rm(dir, { recursive: true });
+});
+
+test("nested subdirectories aggregate together with normalized lowercase extension keys", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const subdir1 = path.join(dir, 'subdir1');
+  const subdir2 = path.join(dir, 'subdir2');
+  await fs.promises.mkdir(subdir1);
+  await fs.promises.mkdir(subdir2);
+  await fs.promises.writeFile(path.join(subdir1, 'file1.ts'), 'console.log("ts")');
+  await fs.promises.writeFile(path.join(subdir2, 'file2.js'), 'console.log("js")');
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({ '.ts': { count: 1, bytes: 14 }, '.js': { count: 1, bytes: 14 } });
+  await fs.promises.rm(dir, { recursive: true });
+});
+
+test("extensionless files and dotfiles like .gitignore group under '(no-ext)'", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  await fs.promises.writeFile(path.join(dir, 'file1'), 'console.log("no-ext")');
+  await fs.promises.writeFile(path.join(dir, '.gitignore'), 'ignore this');
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({ '(no-ext)': { count: 2, bytes: 34 } });
+  await fs.promises.rm(dir, { recursive: true });
+});
+
+test("symbolic links to files or directories are skipped rather than counted or followed", async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const targetFile = path.join(dir, 'target.txt');
+  const linkFile = path.join(dir, 'link.txt');
+  await fs.promises.writeFile(targetFile, 'console.log("target")');
+  await fs.promises.symlink(targetFile, linkFile);
+  const result = await summarizeByExtension(dir);
+  expect(result).toEqual({});
+  await fs.promises.rm(dir, { recursive: true });
+});
+```

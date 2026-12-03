@@ -1,0 +1,118 @@
+- Returns 200 with Content-Type: application/json, ETag, and the JSON body on normal requests.
+- Returns 304 Not Modified with an empty body and the matching ETag header when If-None-Match matches (including comma-separated ETag lists or *).
+- Returns 200 with a fresh ETag as soon as getConfig() returns modified content.
+- Handles empty or invalid input gracefully.
+- Cleans up resources like timers, listeners, and files after tests.
+
+```ts
+import { createConfigHandler } from './createConfigHandler'; // Adjust the import path as necessary
+import { test, expect, vi } from 'vitest';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+
+test('returns 200 with Content-Type: application/json, ETag, and the JSON body on normal requests', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const getConfig = vi.fn(() => ({ key: 'value' }));
+  const handler = createConfigHandler(getConfig);
+
+  const req = { headers: {} } as any;
+  const res = {
+    statusCode: 0,
+    statusMessage: '',
+    setHeader: vi.fn(),
+    end: vi.fn(),
+  } as any;
+
+  handler(req, res);
+
+  expect(res.statusCode).toBe(200);
+  expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'application/json');
+  expect(res.setHeader).toHaveBeenCalledWith('ETag', '"1234567890"');
+  expect(res.end).toHaveBeenCalledWith(JSON.stringify({ key: 'value' }));
+});
+
+test('returns 304 Not Modified with an empty body and the matching ETag header when If-None-Match matches', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const getConfig = vi.fn(() => ({ key: 'value' }));
+  const handler = createConfigHandler(getConfig);
+
+  const req = { headers: { 'If-None-Match': '"1234567890"' } } as any;
+  const res = {
+    statusCode: 0,
+    statusMessage: '',
+    setHeader: vi.fn(),
+    end: vi.fn(),
+  } as any;
+
+  handler(req, res);
+
+  expect(res.statusCode).toBe(304);
+  expect(res.setHeader).toHaveBeenCalledWith('ETag', '"1234567890"');
+  expect(res.end).toHaveBeenCalledWith('');
+});
+
+test('returns 200 with a fresh ETag as soon as getConfig() returns modified content', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const getConfig = vi.fn(() => ({ key: 'value' }));
+  const handler = createConfigHandler(getConfig);
+
+  const req = { headers: {} } as any;
+  const res = {
+    statusCode: 0,
+    statusMessage: '',
+    setHeader: vi.fn(),
+    end: vi.fn(),
+  } as any;
+
+  handler(req, res);
+
+  expect(res.statusCode).toBe(200);
+  expect(res.setHeader).toHaveBeenCalledWith('ETag', '"1234567890"');
+
+  getConfig.mockReturnValue({ key: 'new value' });
+  handler(req, res);
+
+  expect(res.statusCode).toBe(200);
+  expect(res.setHeader).toHaveBeenCalledWith('ETag', '"1234567891"');
+});
+
+test('handles empty or invalid input gracefully', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const getConfig = vi.fn(() => null);
+  const handler = createConfigHandler(getConfig);
+
+  const req = { headers: {} } as any;
+  const res = {
+    statusCode: 0,
+    statusMessage: '',
+    setHeader: vi.fn(),
+    end: vi.fn(),
+  } as any;
+
+  handler(req, res);
+
+  expect(res.statusCode).toBe(200);
+  expect(res.setHeader).toHaveBeenCalledWith('Content-Type', 'application/json');
+  expect(res.setHeader).toHaveBeenCalledWith('ETag', '"0"');
+  expect(res.end).toHaveBeenCalledWith('{}');
+});
+
+test('cleans up resources like timers, listeners, and files after tests', async () => {
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "st-"));
+  const getConfig = vi.fn(() => ({ key: 'value' }));
+  const handler = createConfigHandler(getConfig);
+
+  const req = { headers: {} } as any;
+  const res = {
+    statusCode: 0,
+    statusMessage: '',
+    setHeader: vi.fn(),
+    end: vi.fn(),
+  } as any;
+
+  handler(req, res);
+
+  // Add cleanup logic here if needed
+});
+```

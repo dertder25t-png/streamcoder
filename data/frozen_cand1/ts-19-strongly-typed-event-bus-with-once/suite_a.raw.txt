@@ -1,0 +1,56 @@
+- on and once return idempotent unsubscribe functions; calling unsubscribe twice does not affect other listeners.
+- A listener added or removed during emit does not disrupt or skip already-registered listeners for that same emission cycle.
+- Events typed as void can be emitted with one argument (bus.emit("reset")), while payload events fail type-checking if the payload is omitted or wrong.
+
+```ts
+import { createTypedBus } from './createTypedBus';
+
+test("on and once return idempotent unsubscribe functions", () => {
+  const bus = createTypedBus<{ message: string }>();
+  const listener = vi.fn();
+  const onId = bus.on("message", listener);
+  const onceId = bus.once("message", listener);
+
+  bus.emit("message", "hello");
+  expect(listener).toHaveBeenCalledTimes(1);
+
+  bus.off(onId);
+  bus.off(onId); // Should not affect
+  bus.off(onceId);
+  bus.off(onceId); // Should not affect
+
+  bus.emit("message", "hello");
+  expect(listener).toHaveBeenCalledTimes(1);
+});
+
+test("A listener added or removed during emit does not disrupt or skip already-registered listeners for that same emission cycle", () => {
+  const bus = createTypedBus<{ message: string }>();
+  const listener1 = vi.fn();
+  const listener2 = vi.fn();
+  const onId = bus.on("message", listener1);
+
+  bus.emit("message", "hello");
+  expect(listener1).toHaveBeenCalledTimes(1);
+  expect(listener2).toHaveBeenCalledTimes(0);
+
+  bus.on("message", listener2);
+  bus.off(onId);
+
+  bus.emit("message", "hello");
+  expect(listener1).toHaveBeenCalledTimes(1);
+  expect(listener2).toHaveBeenCalledTimes(1);
+});
+
+test("Events typed as void can be emitted with one argument", () => {
+  const bus = createTypedBus<{ reset: void }>();
+  bus.emit("reset");
+  expect(() => bus.emit("reset", "extra")).toThrowError("Expected payload to be undefined");
+});
+
+test("Payload events fail type-checking if the payload is omitted or wrong", () => {
+  const bus = createTypedBus<{ message: string }>();
+  bus.emit("message", "hello");
+  expect(() => bus.emit("message")).toThrowError("Expected payload to be string");
+  expect(() => bus.emit("message", 123)).toThrowError("Expected payload to be string");
+});
+```

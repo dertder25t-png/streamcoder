@@ -1,0 +1,57 @@
+```ts
+probe("sort by single key ascending", async () => {
+  const items = [
+    { name: "Alice", age: 25 },
+    { name: "Bob", age: 30 },
+    { name: "Charlie", age: 25 }
+  ];
+  const specs = [{ key: "age" }];
+  return sortRecordsByKeys(items, specs);
+});
+
+probe("sort by single key descending", async () => {
+  const items = [
+    { name: "Alice", age: 25 },
+    { name: "Bob", age: 30 },
+    { name: "Charlie", age: 25 }
+  ];
+  const specs = [{ key: "age", direction: "desc" }];
+  return sortRecordsByKeys(items, specs);
+});
+
+probe("sort by multiple keys", async () => {
+  const items = [
+    { name: "Alice", age: 25, score: 85 },
+    { name: "Bob", age: 30, score: 85 },
+    { name: "Charlie", age: 25, score: 90 }
+  ];
+  const specs = [{ key: "age" }, { key: "score", direction: "desc" }];
+  return sortRecordsByKeys(items, specs);
+});
+
+probe("sort by boolean key", async () => {
+  const items = [
+    { name: "Alice", isActive: true },
+    { name: "Bob", isActive: false },
+    { name: "Charlie", isActive: true }
+  ];
+  const specs = [{ key: "isActive" }];
+  return sortRecordsByKeys(items, specs);
+});
+
+probe("empty input", async () => {
+  const items: any[] = [];
+  const specs = [{ key: "name" }];
+  return sortRecordsByKeys(items, specs);
+});
+
+probe("invalid key", async () => {
+  const items = [
+    { name: "Alice", age: 25 },
+    { name: "Bob", age: 30 },
+    { name: "Charlie", age: 25 }
+  ];
+  const specs = [{ key: "invalidKey" }];
+  return sortRecordsByKeys(items, specs);
+});
+```

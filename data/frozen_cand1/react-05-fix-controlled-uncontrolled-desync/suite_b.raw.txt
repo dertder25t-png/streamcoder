@@ -1,0 +1,39 @@
+- In uncontrolled mode (checked undefined), clicking toggles internal state starting from defaultChecked ?? false and notifies onChange(next).
+- In controlled mode (checked provided), displayed state always reflects the prop and only changes when the parent updates checked.
+- Renders with role="switch" and accurate aria-checked attribute in both modes.
+
+```tsx
+import React from "react";
+import { render, renderHook, screen, fireEvent, cleanup, act, waitFor } from "@testing-library/react";
+import SwitchControl from "./SwitchControl";
+
+afterEach(cleanup);
+
+test("uncontrolled mode: toggles internal state and notifies onChange", async () => {
+  const onChange = vi.fn();
+  render(<SwitchControl defaultChecked={true} onChange={onChange} />);
+  fireEvent.click(screen.getByRole("switch"));
+  expect(onChange).toHaveBeenCalledWith(false);
+  fireEvent.click(screen.getByRole("switch"));
+  expect(onChange).toHaveBeenCalledWith(true);
+});
+
+test("controlled mode: displayed state reflects the prop", async () => {
+  const onChange = vi.fn();
+  const { rerender } = render(<SwitchControl checked={true} onChange={onChange} />);
+  expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+  rerender(<SwitchControl checked={false} onChange={onChange} />);
+  expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "false");
+});
+
+test("controlled mode: only changes when parent updates checked", async () => {
+  const onChange = vi.fn();
+  const { rerender } = render(<SwitchControl checked={true} onChange={onChange} />);
+  fireEvent.click(screen.getByRole("switch"));
+  expect(onChange).toHaveBeenCalledWith(false);
+  rerender(<SwitchControl checked={true} onChange={onChange} />);
+  expect(screen.getByRole("switch")).toHaveAttribute("aria-checked", "true");
+  fireEvent.click(screen.getByRole("switch"));
+  expect(onChange).toHaveBeenCalledWith(false);
+});
+```

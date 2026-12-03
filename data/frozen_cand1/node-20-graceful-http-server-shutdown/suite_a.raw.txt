@@ -1,0 +1,71 @@
+- In-flight HTTP requests started before shutdown() complete normally with their full response before the server closes.
+- Idle keep-alive connections are closed promptly so shutdown() does not hang waiting for socket timeouts.
+- Calling shutdown() multiple times concurrently returns the same promise and force-destroys lingering sockets once drainTimeoutMs expires.
+
+```ts
+import { attachGracefulShutdown } from './attachGracefulShutdown'; // Adjust the import path as necessary
+import { createServer } from 'http';
+import { promises as fs } from 'fs';
+import { join } from 'path';
+import { tmpdir } from 'os';
+import { vi } from 'vitest';
+
+vi.mock('http');
+
+test('In-flight HTTP requests complete normally before shutdown', async () => {
+  const server = createServer();
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  const dir = await fs.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.writeFile(filePath, 'test content');
+
+  const response = await fetch(`http://localhost:3000/${filePath}`);
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe('test content');
+
+  await shutdown();
+  expect(server.close).toHaveBeenCalled();
+});
+
+test('Idle keep-alive connections are closed promptly', async () => {
+  const server = createServer();
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 100 });
+
+  const dir = await fs.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.writeFile(filePath, 'test content');
+
+  const response = await fetch(`http://localhost:3000/${filePath}`, { headers: { Connection: 'keep-alive' } });
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe('test content');
+
+  await shutdown();
+  expect(server.close).toHaveBeenCalled();
+});
+
+test('Calling shutdown() multiple times concurrently returns the same promise', async () => {
+  const server = createServer();
+  const shutdown = attachGracefulShutdown(server, { drainTimeoutMs: 1000 });
+
+  const dir = await fs.mkdtemp(join(tmpdir(), 'st-'));
+  const filePath = join(dir, 'test.txt');
+  await fs.writeFile(filePath, 'test content');
+
+  const response1 = await fetch(`http://localhost:3000/${filePath}`);
+  expect(response1.status).toBe(200);
+  expect(await response1.text()).toBe('test content');
+
+  const response2 = await fetch(`http://localhost:3000/${filePath}`);
+  expect(response2.status).toBe(200);
+  expect(await response2.text()).toBe('test content');
+
+  const shutdownPromise1 = shutdown();
+  const shutdownPromise2 = shutdown();
+
+  expect(shutdownPromise1).toBe(shutdownPromise2);
+
+  await shutdownPromise1;
+  expect(server.close).toHaveBeenCalled();
+});
+```
