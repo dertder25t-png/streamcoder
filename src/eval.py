@@ -341,7 +341,7 @@ def main(argv=None):
                     help="domain router + warm KV brains (needs a -np 1 server with --slot-save-path)")
     ap.add_argument("--brain-warm", choices=["restore", "pin"], default="restore",
                     help="--brains: restore = -np 1 + slot save/restore (--slot-save-path); pin = one slot per domain (-np 4)")
-    ap.add_argument("--arch", choices=["think", "inspect", "diff"], help="night 4 accuracy architectures (src/moonshot.py)")
+    ap.add_argument("--arch", choices=["think", "inspect", "diff", "think-inspect"], help="night 4 accuracy architectures (src/moonshot.py)")
     ap.add_argument("--budget", type=int, default=512, help="--arch think: thinking token budget")
     ap.add_argument("--think-sampling", choices=["greedy", "card"], default="greedy",
                     help="sampling for thinking turns: greedy = temp 0; card = temp 1.0, top_p 0.95, top_k 64, seed 1")

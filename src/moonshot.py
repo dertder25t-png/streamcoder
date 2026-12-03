@@ -23,6 +23,7 @@ THINK_MSG = "\n\n(Thinking budget used up. I will now write the final answer.)\n
 INSPECT_BUDGET, DIFF_BUDGET = 512, 768
 PROBE_WATCHDOG = 8        # seconds for the whole vitest process (~1-2 s start-up + 5 s of probes); each probe has 2 s inside it
 ANSWER_TOKENS = 2048      # same cap as the plain pipeline; a thinking budget is added on top
+REWRITE_TOKENS = 3072     # inspect / synthesis turns rewrite a whole module after thinking
 SAMPLING = {"greedy": dict(temperature=0), "card": dict(temperature=1.0, seed=1, extra=dict(top_p=0.95, top_k=64))}
 
 
@@ -121,15 +122,50 @@ def make_probe(t, model: str) -> dict:
     return dict(body=body.strip(), out=out, meta=meta)
 
 
+def fix_probe(t, model: str, body: str, error: str) -> dict:
+    """One retry when the probe file itself does not parse / load."""
+    msgs = probe_messages(t) + [
+        {"role": "assistant", "content": f"```ts\n{body}\n```"},
+        {"role": "user", "content": f"That probe file did not load:\n```\n{error[:600]}\n```\nReply with the corrected "
+         "```ts code block containing only the probe(...) calls."}]
+    out, meta = ask(model, msgs, "probe-fix", max_tokens=1500)
+    new = _clean_body(out["text"]) if "```" in out["text"] else ""
+    return dict(body=new.strip(), out=out, meta=meta)
+
+
+def probed(t, model: str, probe: dict, drafts: list):
+    """Run one probe file against each draft; if the file itself is broken, fix it once. -> (probe, results, fix or None)"""
+    res = [run_probe(t, d["code"], probe["body"], f"d{i}") for i, d in enumerate(drafts)]
+    bad = next((r for r in res if r.get("probe_fault")), None)
+    if not bad:
+        return probe, res, None
+    fix = fix_probe(t, model, probe["body"], bad["load_error"])
+    if fix["body"]:
+        again = [run_probe(t, d["code"], fix["body"], f"f{i}") for i, d in enumerate(drafts)]
+        if not all(r.get("probe_fault") for r in again):
+            first = sum(r["wall"] for r in res)
+            again[0]["wall"] = round(again[0]["wall"] + first, 2)
+            return dict(probe, body=fix["body"]), again, fix
+    return probe, res, fix
+
+
 _RUNTIME = r"""
 const __st = setTimeout, __ct = clearTimeout;
 let __cur: any[] = [];
+function __node(n: any): string {   // a DOM node is shown as its tag, behaviour-relevant attributes and text, never React internals
+  if (!n.tagName) return String(n.textContent ?? "").slice(0, 80);
+  const tag = n.tagName.toLowerCase();
+  const at = Array.from(n.attributes as any).filter((a: any) => /^(role|aria-|tabindex|disabled|checked|value|type|name|href)/.test(a.name)).map((a: any) => ` ${a.name}="${a.value}"`).join("");
+  return `<${tag}${at}>${String(n.textContent ?? "").replace(/\s+/g, " ").slice(0, 80)}</${tag}>`;
+}
 function __stable(v: any, seen: any[] = []): any {
   if (v === undefined) return "__undefined";
   if (typeof v === "function") return "__function";
   if (typeof v === "bigint" || typeof v === "symbol") return String(v);
   if (typeof v === "number") return Number.isFinite(v) ? v : String(v);
   if (v === null || typeof v !== "object") return v;
+  if (typeof Node !== "undefined" && v instanceof Node) return __node(v);
+  if ((typeof NodeList !== "undefined" && v instanceof NodeList) || (typeof HTMLCollection !== "undefined" && v instanceof HTMLCollection)) return Array.from(v as any).slice(0, 30).map((x: any) => __node(x));
   if (seen.includes(v)) return "__cycle";
   seen = [...seen, v];
   if (v instanceof Date) return { __date: isNaN(+v) ? "invalid" : v.toISOString() };
@@ -139,7 +175,8 @@ function __stable(v: any, seen: any[] = []): any {
   if (typeof Buffer !== "undefined" && Buffer.isBuffer(v)) return { __buffer: v.toString("utf8").slice(0, 200), bytes: v.length };
   if (Array.isArray(v)) return v.slice(0, 60).map((x) => __stable(x, seen));
   const o: Record<string, any> = {};
-  for (const k of Object.keys(v).sort().slice(0, 60)) o[k] = __stable(v[k], seen);
+  if (seen.length > 8) return "__deep";
+  for (const k of Object.keys(v).filter((k) => !k.startsWith("__react") && !k.startsWith("_debug")).sort().slice(0, 60)) o[k] = __stable(v[k], seen);
   return o;
 }
 const __ser = (v: any): string => { try { return String(JSON.stringify(__stable(v))).slice(0, 2000); } catch { return "[unserializable]"; } };
@@ -242,14 +279,15 @@ def run_probe(t, code: str, body: str, tag: str) -> dict:
                 p_ = next((x for x in reversed(probes) if x["name"] == r["name"] and not x["finished"]), None)
                 if p_:
                     p_.update(finished=True, lines=r["lines"])
-        err = None
+        err, fault = None, False
         if not probes:
             clean = re.sub(r"\x1b\[[0-9;]*m", "", text).replace(str(run) + "/", "").replace(f".runs/{run.name}/", "")
             hits = [l.strip()[:200] for l in clean.splitlines() if re.search(r"Error\b|error TS|Cannot |Unexpected|Expected", l)]
             err = "watchdog: nothing ran before the time limit (hang at import time?)" if killed else \
                   ("\n".join(list(dict.fromkeys(hits))[:6]) or "no probe ran")
+            fault = not killed and not re.search(r"solution\.tsx?:\d+:\d+: ERROR", clean)   # not the module's own syntax
         raw = json.dumps(probes).replace(str(run) + "/", "").replace(f".runs/{run.name}/", "")
-        return dict(probes=json.loads(raw), load_error=err, wall=round(time.time() - t0, 2))
+        return dict(probes=json.loads(raw), load_error=err, probe_fault=fault, wall=round(time.time() - t0, 2))
     finally:
         shutil.rmtree(run, ignore_errors=True)
 
@@ -323,6 +361,17 @@ def agree(a: dict, b: dict) -> bool:
 
 # ---------------------------------------------------------------- inspect (run, look, repair)
 
+def compile_fix(t, model: str, msgs: list, reply: str, errors: str):
+    """The pipeline's usual single compile-error retry, applied to a rewritten module (no thinking). -> (code or '', out, meta)"""
+    msgs = msgs + [{"role": "assistant", "content": reply},
+                   {"role": "user", "content": "Checking your module (strict TypeScript) found:\n"
+                    f"```\n{errors}\n```\nFix these errors. Reply with the full corrected module in one ```{_lang(t)} code block."}]
+    out, meta = ask(model, msgs, "rewrite-retry", max_tokens=REWRITE_TOKENS)
+    code = extract_code(out["text"]) if "```" in out["text"] else ""
+    if not code or out["finish_reason"] == "length" or compile_alone(t, code):
+        code = ""
+    return code, out, meta
+
 def _full_module(reply: str, ref: str) -> str:
     """The corrected module in a reply, or '' (short snippets quoted next to LGTM do not count)."""
     blocks = re.findall(r"```(?:tsx?|typescript|jsx?|javascript)?[^\n]*\n(.*?)```", reply, re.S)
@@ -342,21 +391,26 @@ def inspect(t, model: str, d: dict, probe: dict, res: dict, sampling: str) -> di
             f"in one ```{_lang(t)} code block.")
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": build_prompt(t)},
             {"role": "assistant", "content": d["answer"]}, {"role": "user", "content": user}]
-    out, meta = ask(model, msgs, "inspect", INSPECT_BUDGET, sampling)
+    out, meta = ask(model, msgs, "inspect", INSPECT_BUDGET, sampling, max_tokens=REWRITE_TOKENS)
     new = _full_module(out["text"], d["code"])
-    code, verdict = d["code"], "unclear"
+    code, verdict, outs, calls = d["code"], "unclear", [out], [meta]
     if new and out["finish_reason"] != "length":
+        errors = ""
         if re.sub(r"\s+", "", new) == re.sub(r"\s+", "", d["code"]):
             verdict = "lgtm"
-        elif compile_alone(t, new):
-            verdict = "rejected"       # never accept a repair that breaks compilation
         else:
-            code, verdict = new, "repaired"
+            errors = compile_alone(t, new)
+            if errors:                     # never accept a repair that breaks compilation; one chance to fix it
+                fixed, out2, meta2 = compile_fix(t, model, msgs, out["text"], errors)
+                outs.append(out2)
+                calls.append(meta2)
+                new, errors = fixed, "" if fixed else errors
+            code, verdict = (new, "repaired") if not errors else (d["code"], "rejected")
     elif new:
         verdict = "rejected"
     elif re.search(r"\bLGTM\b", out["text"]):
         verdict = "lgtm"
-    return dict(code=code, verdict=verdict, out=out, meta=meta, reply=out["text"], wall=round(time.time() - t0, 2))
+    return dict(code=code, verdict=verdict, outs=outs, calls=calls, reply=out["text"], wall=round(time.time() - t0, 2))
 
 
 # ---------------------------------------------------------------- differential probing + synthesis
@@ -388,20 +442,32 @@ def synthesize(t, model: str, d1: dict, d2: dict, probe: dict, r1: dict, r2: dic
             "both. The probes carry no expected values (and a probe can itself be wrong).\n\n"
             f"Candidate A:\n```{lang}\n{d1['code'].strip()}\n```\nCandidate B:\n```{lang}\n{d2['code'].strip()}\n```\n{note}\n"
             f"Probe code:\n```ts\n{probe['body']}\n```\nObserved output:\n```\n{_both(r1, r2)}\n```\n"
-            "Wherever they differ or fail, decide from the task requirements which behaviour is correct. Then reply with the "
-            f"full final module in one ```{lang} code block: one candidate unchanged, or the best parts of both.")
+            "Wherever they differ or fail, decide from the task requirements which behaviour is correct. If one candidate "
+            "already meets every requirement, reply with exactly USE A or USE B and no code. Otherwise reply with the full "
+            f"final module in one ```{lang} code block, built from the best parts of both.")
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
-    out, meta = ask(model, msgs, "synth", DIFF_BUDGET, sampling)
+    out, meta = ask(model, msgs, "synth", DIFF_BUDGET, sampling, max_tokens=REWRITE_TOKENS)
     new = _full_module(out["text"], min(d1["code"], d2["code"], key=len))
-    if new and out["finish_reason"] != "length" and not compile_alone(t, new):
-        code, verdict = new, "synth"
-        flat = re.sub(r"\s+", "", new)
-        for name, d in (("picked A", d1), ("picked B", d2)):
-            if flat == re.sub(r"\s+", "", d["code"]):
-                verdict = name
-    else:
-        code, verdict = fallback(d1, d2)["code"], "fallback"
-    return dict(code=code, verdict=verdict, out=out, meta=meta, wall=round(time.time() - t0, 2))
+    outs, calls = [out], [meta]
+    pick = re.findall(r"\bUSE\s+([AB])\b", out["text"])
+    code, verdict = fallback(d1, d2)["code"], "fallback"
+    if new and out["finish_reason"] != "length":
+        errors = compile_alone(t, new)
+        if errors:
+            new, out2, meta2 = compile_fix(t, model, msgs, out["text"], errors)
+            outs.append(out2)
+            calls.append(meta2)
+        if new:
+            code, verdict = new, "synth"
+            flat = re.sub(r"\s+", "", new)
+            for name, d in (("picked A", d1), ("picked B", d2)):
+                if flat == re.sub(r"\s+", "", d["code"]):
+                    verdict = name
+    elif pick:
+        d = {"A": d1, "B": d2}[pick[-1]]
+        if not d["errors"] or (d1["errors"] and d2["errors"]):
+            code, verdict = d["code"], f"picked {pick[-1]}"
+    return dict(code=code, verdict=verdict, outs=outs, calls=calls, wall=round(time.time() - t0, 2))
 
 
 def probe_both(t, model: str, d1: dict, d2: dict, probe: dict, r1: dict, r2: dict, sampling: str) -> dict:
@@ -440,7 +506,7 @@ def solve(t, a):
         code = d["code"]
         info.update(repaired=d["repaired"], compiles=not d["errors"])
     else:
-        d1 = draft(t, model)
+        d1 = draft(t, model, DIFF_BUDGET, samp) if a.arch == "think-inspect" else draft(t, model)
         add(d1)
         info["repaired"] = d1["repaired"]
         d2 = None
@@ -452,10 +518,11 @@ def solve(t, a):
         if not is_type_only(t):
             probe = make_probe(t, model)
             add(probe)
-            r1 = run_probe(t, d1["code"], probe["body"], "d1")
-            if d2:
-                r2 = run_probe(t, d2["code"], probe["body"], "d2")
-        if a.arch == "inspect":
+            probe, res, fix = probed(t, model, probe, [d1] + ([d2] if d2 else []))
+            add(fix)
+            r1, r2 = res[0], res[1] if d2 else None
+            info["probe_fixed"] = bool(fix)
+        if a.arch in ("inspect", "think-inspect"):
             if probe is None:
                 code, verdict = d1["code"], "type-only"
             else:
