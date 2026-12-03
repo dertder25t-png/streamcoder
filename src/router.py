@@ -9,10 +9,13 @@ downloads. Later you can swap in a small embedding model behind the same functio
 Usage:
   python -m src.router train
   python -m src.router predict "my useEffect runs twice"
+  python -m src.router route --mode auto "stream a file through gzip"     # domain for the warm brains
 """
 import argparse
 import json
+import re
 import sys
+import time
 
 import joblib
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -90,15 +93,76 @@ def predict(text: str) -> dict:
     }
 
 
+# ---- domain routing for the warm "brains" (src/brains.py) ----------------------------------------
+DOMAINS = ("ts", "react", "node", "general")
+MODES = ("auto",) + DOMAINS
+_PACK_TO_DOMAIN = {"typescript": "ts", "react": "react", "node": "node", "general": "general"}
+
+# Deterministic signals, written from general knowledge of the three stacks (checked in this order).
+_SIGNALS = {
+    "react": [r"\bReact\b", r"\buse(?:State|Effect|Memo|Callback|Ref|Reducer|Context|LayoutEffect|Id|Transition|DeferredValue|SyncExternalStore)\b",
+              r"\b[Hh]ook\b", r"\bJSX\b|\bTSX\b|\.tsx\b", r"</[A-Za-z][\w.]*>|<[A-Za-z][\w.]*\s*/>",
+              r"<(?:div|span|button|input|form|ul|ol|li|table|label|select|textarea|dialog)\b",
+              r"\b(?:[Cc]omponents?|props|[Rr]e-renders?)\b", r"\baria-[a-z]+|\brole=", r"\b(?:unmounts?|mounted)\b"],
+    "node": [r"\bnode:[a-z_/]+", r"\bNode(?:\.js)?\b", r"\b(?:fs|child_process|worker_threads|readline|zlib)\b",
+             r"\b(?:[Ff]ile ?[Ss]ystem|director(?:y|ies)|[Ff]ile paths?)\b", r"\bHTTP (?:server|handler|request)|\bcreateServer\b|\b(?:IncomingMessage|ServerResponse)\b",
+             r"\b(?:Buffer|EventEmitter|Readable|Writable|Transform|AbortSignal)\b", r"\bprocess\.(?:env|argv|exit|cwd|on)\b|\bstd(?:in|out|err)\b",
+             r"\b[Ss]treams?\b|\bbackpressure\b", r"\bCLI\b|\b[Cc]ommand[- ]line\b|\bargv\b",
+             r"(?<![\w])\.env\b|\b[Ee]nvironment variables?\b", r"\b[Ff]iles?\b[^.\n]{0,40}\b(?:disk|missing|read|written)\b|\b[Rr]eads? (?:a |the )?(?:\w+ )?files?\b|\b(?:tar|zip)\b",
+             r"\brootDir\b|\b(?:[Aa]bsolute|[Rr]elative) paths?\b|\bbackslash(?:es)?\b", r"\breq\b|\b[Ss]erver\b"],
+    "ts": [r"\bTypeScript\b", r"\btype-level\b|\bgenerics?\b|\btype-safe\b", r":\s*(?:string|number|boolean|unknown|never|void)\b",
+           r"\b(?:interface|readonly|keyof|infer|extends)\b", r"\b[Ee]xport\b[^.\n]*\b(?:function|class|type)\b|\b[Ee]xport `?\w+[(<]"],
+}
+
+
+# UI vocabulary that also shows up outside React: it takes two different kinds to call a prompt React.
+_UI_WEAK = [r"\b[Rr]ender(?:s|ed|ing)?\b", r"\b(?:button|textarea|input|checkbox|checklist|table|label|dialog|dropdown|tooltip|modal)s?\b",
+            r"\b(?:click(?:s|ed|ing)?|keyboard|focus(?:es|ed)?)\b", r"<[a-z][a-z0-9]*>", r"\bon[A-Z]\w*(?:Change|Submit|Click|Select\w*|Complete)\b"]
+
+
+def signal_scores(text: str) -> dict:
+    s = {d: sum(bool(re.search(p, text)) for p in pats) for d, pats in _SIGNALS.items()}
+    weak = sum(bool(re.search(p, text)) for p in _UI_WEAK)
+    s["react"] += weak if (weak >= 2 or s["react"]) else 0
+    return s
+
+
+def route_domain(text: str, mode: str = "auto") -> dict:
+    """mode = auto | ts | react | node | general. auto: regex signals first; the TF-IDF classifier above (CPU,
+    no VRAM) only for prompts with no signal at all. A manual mode is passed straight through."""
+    if mode not in MODES:
+        raise ValueError(f"mode must be one of {MODES}")
+    t0 = time.perf_counter()
+    if mode != "auto":
+        domain, how = mode, "manual"
+    else:
+        s = signal_scores(text)
+        # React and Node signals are specific; plain TypeScript signals appear in all three, so they decide last.
+        if s["react"] >= 2 or (s["react"] and s["react"] >= s["node"]):
+            domain, how = "react", "rules"
+        elif s["node"]:
+            domain, how = "node", "rules"
+        elif s["ts"]:
+            domain, how = "ts", "rules"
+        else:
+            domain, how = _PACK_TO_DOMAIN.get(predict(text)["pack"], "general"), "tfidf"
+    return {"domain": domain, "how": how, "ms": round((time.perf_counter() - t0) * 1000, 2)}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("train")
     p = sub.add_parser("predict")
     p.add_argument("text", nargs="+")
+    r = sub.add_parser("route")
+    r.add_argument("--mode", choices=MODES, default="auto")
+    r.add_argument("text", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "train":
         train()
+    elif a.cmd == "route":
+        print(json.dumps(route_domain(" ".join(a.text), a.mode)))
     else:
         print(json.dumps(predict(" ".join(a.text)), indent=2))
 

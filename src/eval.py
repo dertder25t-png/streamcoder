@@ -284,6 +284,8 @@ def _mode(a):
             return (f"tdd k{k}" + ("+filter" if flt else "") + ("+fast" if fast else "") + (f"+ljf np{a.tdd_np}" if ljf else "")
                     + ("+repair" if a.tdd_repair else ""))
         return "tdd+repair" if a.tdd_repair else "tdd"
+    if getattr(a, "brains", None):
+        return f"brains {a.brains} ({a.brain_warm})"
     return "stream" if a.stream else "plain"
 
 
@@ -332,9 +334,15 @@ def main(argv=None):
     ap.add_argument("--tdd-np", type=int, default=4, help="--tdd-ljf: the server's -np (slot count)")
     ap.add_argument("--tdd-fast", action="store_true", help="--tdd: candidates use fence prefill + stop + 1536-token cap + 'No JSDoc comments.'")
     ap.add_argument("--tdd-filter", action="store_true", help="--tdd: drop tsc-error/missing-export/bad-import candidates first")
+    ap.add_argument("--brains", choices=["auto", "ts", "react", "node", "general"],
+                    help="domain router + warm KV brains (needs a -np 1 server with --slot-save-path)")
+    ap.add_argument("--brain-warm", choices=["restore", "pin"], default="restore",
+                    help="--brains: restore = -np 1 + slot save/restore (--slot-save-path); pin = one slot per domain (-np 4)")
     ap.add_argument("--abort-slow", type=float, default=0, help="stop (no stats row) if the first 5 tasks average more than this many seconds")
     a = ap.parse_args(argv)
     a.tdd = a.tdd or a.tdd_repair
+    if a.brains and (a.tdd or a.stream):
+        ap.error("--brains cannot be combined with --tdd or --stream")
     if a.tdd and a.stream:
         ap.error("--tdd and --stream cannot be combined")
 
@@ -358,7 +366,7 @@ def main(argv=None):
     if a.tdd and not a.reference:
         from . import telemetry
         print(telemetry.get().describe() + "\n")
-    results = []
+    results, warm_info = [], {}
     for t in tasks:
         info = {}
         if not a.reference:
@@ -373,14 +381,30 @@ def main(argv=None):
             from . import pipeline, runmetrics, telemetry
             telemetry.get()
             prompt = build_prompt(t)
-            if a.stream:
+            chat_kw, pre_ms = {}, 0.0
+            if a.brains:  # route on the user's text, restore that domain's warm KV into slot 0, same user message
+                from . import brains, router
+                if not warm_info:
+                    router.predict("warm up the CPU classifier")
+                    warm = brains.warm_pinned if a.brain_warm == "pin" else brains.warm
+                    warm_info.update(warm(a.model, SYSTEM))
+                    print("brains warmed: " + json.dumps(warm_info))
+                r = router.route_domain(brains.user_text(t), a.brains)
+                pin = a.brain_warm == "pin"
+                restore_ms = 0.0 if pin else brains.restore(a.model, r["domain"])
+                msgs = [{"role": "system", "content": brains.system_for(r["domain"], SYSTEM)},
+                        {"role": "user", "content": prompt}]
+                chat_kw = dict(id_slot=brains.slot_of(r["domain"]) if pin else 0, lora=brains.lora_for(r["domain"]))
+                pre_ms = r["ms"] + restore_ms
+                info.update(route=r["domain"], route_ms=r["ms"], restore_ms=restore_ms)
+            elif a.stream:
                 msgs, route, _ = pipeline.build_messages(prompt, system=SYSTEM)
                 info["route"] = route["pack"]
             else:
                 msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]
-            out = llm.chat(a.model, msgs, max_tokens=2048, temperature=0)  # greedy: repeatable runs
-            info.update(seconds=out["seconds"], tokens_per_sec=out["tokens_per_sec"])
-            outs, metas = [out], [runmetrics.call(out)]
+            out = llm.chat(a.model, msgs, max_tokens=2048, temperature=0, **chat_kw)  # greedy: repeatable runs
+            info.update(seconds=round(out["seconds"] + pre_ms / 1000, 2), tokens_per_sec=out["tokens_per_sec"])
+            outs, metas = [out], [runmetrics.call(out, pre_ms)]
             code = extract_code(out["text"])
             if cfg()["eval"].get("repair_retry", False):
                 t_c = time.time()
@@ -396,7 +420,7 @@ def main(argv=None):
                                    {"role": "user", "content": "Checking your module (strict TypeScript) found:\n"
                                     f"```\n{errors}\n```\nFix these errors. Reply with the full corrected "
                                     f"module in one ```{lang} code block."}]
-                    out2 = llm.chat(a.model, msgs, max_tokens=2048, temperature=0)
+                    out2 = llm.chat(a.model, msgs, max_tokens=2048, temperature=0, **chat_kw)
                     code = extract_code(out2["text"])
                     info["seconds"] = round(info["seconds"] + out2["seconds"], 2)
                     info["repaired"] = True
@@ -448,6 +472,9 @@ def main(argv=None):
         else:
             from . import runmetrics
             extra = {"speed": runmetrics.summarize(results)}
+            if a.brains:
+                extra["brains"] = dict(warm=warm_info, restore_ms_mean=round(sum(r["restore_ms"] for r in results) / n, 1),
+                                       routes=dict(Counter(r["route"] for r in results)))
             print("  speed: " + json.dumps(extra["speed"]))
         if os.environ.get("SC_NO_STATS"):
             print("  SC_NO_STATS set: diagnostic run, no stat-sheet row")

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Single-slot (-np 1) server for one 2026-12-02 shootout arm, inside the memory fence (via gen_server.sh).
 #   setup/arm_server.sh <arm> [extra llama-server flags]
+#   NP=4 CTX=32768 setup/arm_server.sh gemma4-mtp      pinned domain brains (one slot per domain, 8k each)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ARM="$1"; shift
@@ -16,4 +17,4 @@ case "$ARM" in
   mellum)          F=mellum2.1-12b-a2.5b-thinking-q4_k_m.gguf; S="" ;;
   *) echo "unknown arm $ARM"; exit 1 ;;
 esac
-CTX="${CTX:-8192}" EXTRA="-np 1 --jinja $S $*" setup/gen_server.sh "$F"
+CTX="${CTX:-8192}" EXTRA="-np ${NP:-1} --jinja $S $*" setup/gen_server.sh "$F"

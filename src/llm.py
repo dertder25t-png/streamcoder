@@ -25,7 +25,7 @@ def is_thinking(model_key: str) -> bool:
     return bool(cfg()["models"][model_key].get("template_kwargs", {}).get("enable_thinking"))
 
 
-def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=None, stop=None, prefill=None, id_slot=None) -> dict:
+def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=None, stop=None, prefill=None, id_slot=None, lora=None) -> dict:
     """stop: optional list of stop strings. prefill: text the assistant reply starts with (sent as a trailing
     assistant message; the server continues it; our llama-server build returns the prefill as the start of the text)."""
     m = cfg()["models"][model_key]
@@ -47,6 +47,8 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
         body["stop"] = list(stop)
     if id_slot is not None:   # llama-server: run this request in that slot (Run 24 longest-job-first scheduling)
         body["id_slot"] = id_slot
+    if lora:                  # per-request LoRA scales [{"id", "scale"}] (src/brains.py registry)
+        body["lora"] = lora
     log = os.environ.get("STREAMCODER_LOG_REQUESTS")
     if log:  # debug aid, off by default: one JSON line per request
         try:
