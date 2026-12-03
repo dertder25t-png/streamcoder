@@ -1,0 +1,30 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+ts-01-consecutive-status-run-m base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (agree)  27s
+ts-07-core-semver-comparator   base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (agree)  26s
+ts-12-stable-multi-key-record- base 1 d2 1 inspect 1 (repaired) tinspect 1 (repaired) diff 1 (synth)  73s
+ts-18-type-safe-immutable-deep base 0 d2 0 inspect 0 (repaired) tinspect 0 (rejected) diff 0 (fallback)  113s
+ts-24-compile-time-typed-url-r base 0 d2 0 inspect 0 (rejected) tinspect 0 (rejected) diff 0 (fallback)  134s
+ts-29-deterministic-token-buck base 0 d2 0 inspect 1 (repaired) tinspect 1 (repaired) diff 1 (synth) probe-fixed  92s
+ts-35-array-chunking-utility-w base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (synth)  45s
+react-01-revealable-api-token- base 1 d2 1 inspect 1 (repaired) tinspect 1 (repaired) diff 1 (synth) probe-fixed  94s
+react-07-sortable-metric-table base 0 d2 1 inspect 0 (rejected) tinspect 1 (lgtm) diff 1 (fallback)  144s
+react-12-auto-dismissing-notif base 1 d2 0 inspect 1 (rejected) tinspect 0 (repaired) diff 0 (synth) probe-fixed  144s
+react-18-undoable-delete-list- base 0 d2 1 inspect 0 (repaired) tinspect 1 (lgtm) diff 1 (synth)  85s
+react-24-compound-tabs-with-ro base 0 d2 0 inspect 0 (rejected) tinspect 0 (repaired) diff 0 (synth)  209s
+react-29-paginated-table-with- base 1 d2 1 inspect 1 (repaired) tinspect 1 (repaired) diff 1 (synth)  108s
+react-35-step-wizard-state-hoo base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (agree)  29s
+node-01-recursive-file-size-su base 0 d2 1 inspect 0 (rejected) tinspect 1 (repaired) diff 1 (synth)  95s
+node-07-streaming-sha-256-file base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (agree)  30s
+node-13-fix-cross-platform-arc base 1 d2 0 inspect 1 (lgtm) tinspect 1 (repaired) diff 1 (synth)  63s
+node-18-bounded-concurrency-as base 0 d2 0 inspect 0 (repaired) tinspect 0 (lgtm) diff 0 (synth)  94s
+node-24-http-idempotency-key-d base 0 d2 0 inspect 0 (rejected) tinspect 0 (rejected) diff 0 (fallback)  187s
+node-30-csv-line-parser        base 1 d2 1 inspect 1 (lgtm) tinspect 1 (lgtm) diff 1 (agree)  28s
+
+20 tasks (flips are against the plain base draft)
+  base      11/20  15.3 s  (+0/-0)  
+  draft2    12/20  31.8 s  (+3/-2)  
+  inspect   12/20  59.3 s  (+1/-0)  {'lgtm': 7, 'rejected': 6, 'repaired': 7}
+  tinspect  14/20  72.1 s  (+4/-1)  {'lgtm': 9, 'rejected': 3, 'repaired': 8}
+  diff      14/20  93.1 s  (+4/-1)  {'agree': 5, 'fallback': 4, 'synth': 11}
+  oracle(2 drafts) 14/20  agreement 5/20  probes fixed 3, still broken 0

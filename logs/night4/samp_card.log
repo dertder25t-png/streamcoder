@@ -1,0 +1,23 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+5 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  ts-01-consecutive-status-run-merger              15.9s 
+FAIL  ts-24-compile-time-typed-url-route-matcher       52.8s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(10,20): error TS1005: ';' expected. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(78,1): error TS1160: Unterminated template literal.
+PASS  react-07-sortable-metric-table                   22.1s 
+PASS  react-29-paginated-table-with-cross-page         27.5s 
+FAIL  node-13-fix-cross-platform-archive-path          18.1s test failed: does not treat dotted names as traversal
+
+3/5 passed (60%)
+  easy       2/3
+  hard       1/2
+  typescript 1/2
+  react      2/2
+  node       0/1
+  failures: test-fail 1, type-error 1
+  avg time: 27.3s
+  saved results/20261202-2325_gemma4_think.jsonl
+  arch: {"llm_s": 27.06, "wall_s": 27.28, "probe_s": 0.0, "think_tokens_mean": 527, "draft_code_tokens_mean": 696}
+  speed: {"mean_s": 27.28, "p50_s": 22.14, "p95_s": 47.71, "ttft_ms_mean": 762.4, "ttft_ms_p50": 710.9, "decode_tok_s": 58.1, "accept": 0.678, "median_out_tokens": 1280, "peak_vram_mb": 8052, "peak_host_mb": 3290, "peak_host_anon_mb": 1782, "first_answer_pass": 0, "tasks": 5, "first_answer_s": 21.98, "repaired": 1, "capped": 0, "grade_extra_s": 0}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

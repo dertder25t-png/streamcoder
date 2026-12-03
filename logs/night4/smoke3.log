@@ -1,0 +1,17 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+2 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  react-35-step-wizard-state-hook                  41.2s 
+PASS  node-07-streaming-sha-256-file-checksum          49.1s 
+
+2/2 passed (100%)
+  easy       2/2
+  react      1/1
+  node       1/1
+  avg time: 45.2s
+  saved results/20261203-0109_gemma4_think-inspect.jsonl
+  arch: {"llm_s": 43.57, "wall_s": 45.16, "probe_s": 1.31, "think_tokens_mean": 655, "draft_code_tokens_mean": 365, "verdicts": {"lgtm": 1, "repaired": 1}, "base_pass": 2, "rescued": 0, "broken": 0}
+  speed: {"mean_s": 45.16, "p50_s": 45.16, "p95_s": 48.71, "ttft_ms_mean": 738.1, "ttft_ms_p50": 738.1, "decode_tok_s": 65.6, "accept": 0.755, "median_out_tokens": 1148.0, "peak_vram_mb": 8048, "peak_host_mb": 4095, "peak_host_anon_mb": 1614, "first_answer_pass": 0, "tasks": 2, "first_answer_s": 18.61, "repaired": 0, "capped": 0, "grade_extra_s": 0}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

@@ -1,0 +1,35 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+20 ready tasks (0 still todo)
+
+PASS  ts-01-consecutive-status-run-merger               7.2s 
+PASS  ts-07-core-semver-comparator                      8.5s 
+PASS  ts-12-stable-multi-key-record-sorter              8.3s 
+FAIL  ts-18-type-safe-immutable-deep-path              32.2s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(18,21): error TS2344: Type 'T[Key1]' does not satisfy the constraint 'Record<string, unknown>'. |   Type 'T[string]' is not assignable to type 'Record<string, unknown>'.
+FAIL  ts-24-compile-time-typed-url-route-matcher       11.9s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(25,27): error TS2339: Property 'orgId' does not exist on type '{ o: string; }'. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(26,28): error TS2339: Property 'repoId' does not exist on type '{ o: string; }'.
+FAIL  ts-29-deterministic-token-bucket-rate            11.0s type error: .runs/ts-29-deterministic-token-bucket-rate/solution.test.ts(6,18): error TS2554: Expected 3 arguments, but got 1.
+PASS  ts-35-array-chunking-utility-with                 5.2s 
+PASS  react-01-revealable-api-token-display            17.6s 
+PASS  react-07-sortable-metric-table                   14.2s 
+PASS  react-12-auto-dismissing-notification-stack      15.8s 
+FAIL  react-18-undoable-delete-list-with-per-item      31.4s type error: .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(85,24): error TS18047: 'timers.current' is possibly 'null'. | .runs/react-18-undoable-delete-list-with-per-item/solution.tsx(86,18): error TS18047: 'timers.current' is possibly 'null'.
+FAIL  react-24-compound-tabs-with-roving-tabindex      59.3s type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(114,20): error TS2339: Property 'children' does not exist on type 'ReactElement<TabProps, string | JSXElementConstructor<any>>'.
+PASS  react-29-paginated-table-with-cross-page         16.7s 
+PASS  react-35-step-wizard-state-hook                   5.5s 
+FAIL  node-01-recursive-file-size-summary-by           23.2s type error: .runs/node-01-recursive-file-size-summary-by/solution.ts(1,19): error TS2305: Module '"node:fs/promises"' has no exported member 'lstatSync'. | .runs/node-01-recursive-file-size-summary-by/solution.ts(78,9): error TS1107: Jump target cannot cross function boundary.
+PASS  node-07-streaming-sha-256-file-checksum           5.6s 
+PASS  node-13-fix-cross-platform-archive-path           5.8s 
+FAIL  node-18-bounded-concurrency-async-pool-with      32.1s test failed: never exceeds the concurrency limit and keeps input order; throws RangeError synchronously for invalid concurrency
+FAIL  node-24-http-idempotency-key-deduplication       41.1s type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(24,96): error TS1144: '{' or ';' expected. | .runs/node-24-http-idempotency-key-deduplication/solution.ts(26,12): error TS1005: '=>' expected.
+PASS  node-30-csv-line-parser                           5.4s 
+
+12/20 passed (60%)
+  easy       11/12
+  hard       1/8
+  typescript 4/7
+  react      5/7
+  node       3/6
+  failures: test-fail 1, type-error 7
+  avg time: 17.9s
+  saved results/20261202-2306_gemma4.jsonl
+  speed: {"mean_s": 17.88, "p50_s": 13.04, "p95_s": 41.98, "ttft_ms_mean": 722.2, "ttft_ms_p50": 692.2, "decode_tok_s": 62.7, "accept": 0.712, "median_out_tokens": 609.5, "peak_vram_mb": 7905, "peak_host_mb": 4095, "peak_host_anon_mb": 1913, "first_answer_pass": 11, "tasks": 20, "first_answer_s": 12.92, "repaired": 6, "capped": 1, "grade_extra_s": 0.18}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

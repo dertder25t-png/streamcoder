@@ -1,0 +1,38 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+20 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  ts-01-consecutive-status-run-merger              22.1s 
+PASS  ts-07-core-semver-comparator                     23.6s 
+PASS  ts-12-stable-multi-key-record-sorter             25.8s 
+FAIL  ts-18-type-safe-immutable-deep-path              74.9s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(62,16): error TS2339: Property 'user' does not exist on type 'Omit<State, keyof State>'. | .runs/ts-18-type-safe-immutable-deep-path/solution.ts(33,17): error TS2589: Type instantiation is excessively deep and possibly infinite.
+FAIL  ts-24-compile-time-typed-url-route-matcher       60.6s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(26,28): error TS2339: Property 'repoId' does not exist on type 'RouteParams<"/orgs/:orgId/repos/:repoId">'. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(13,64): error TS2304: Cannot find name 'Param'.
+PASS  ts-29-deterministic-token-bucket-rate            21.4s 
+PASS  ts-35-array-chunking-utility-with                20.4s 
+PASS  react-01-revealable-api-token-display            23.8s 
+PASS  react-07-sortable-metric-table                   28.2s 
+FAIL  react-12-auto-dismissing-notification-stack      30.6s test failed: auto-dismisses after the default duration, or the toast's own duration; uses 4000 ms when no default duration is given
+FAIL  react-18-undoable-delete-list-with-per-item      32.9s test failed: invokes the latest onCommitDelete if it changed before the timer fired
+FAIL  react-24-compound-tabs-with-roving-tabindex      91.7s type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(145,46): error TS1005: ':' expected.
+PASS  react-29-paginated-table-with-cross-page         32.5s 
+PASS  react-35-step-wizard-state-hook                  20.6s 
+PASS  node-01-recursive-file-size-summary-by           25.0s 
+PASS  node-07-streaming-sha-256-file-checksum          25.8s 
+FAIL  node-13-fix-cross-platform-archive-path          26.9s test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; throws on parent traversal segments
+FAIL  node-18-bounded-concurrency-async-pool-with      29.1s test failed: never exceeds the concurrency limit and keeps input order; throws RangeError synchronously for invalid concurrency
+FAIL  node-24-http-idempotency-key-deduplication       82.0s type error:   Type 'readonly string[]' is not assignable to type 'string | number | boolean | Buffer<ArrayBufferLike> | undefined'. |     Type 'readonly string[]' is missing the following properties from type 'Buffer<ArrayBufferLike>': subarray, write, toJSON, equals, and 77 more.
+PASS  node-30-csv-line-parser                          21.4s 
+
+12/20 passed (60%)
+  easy       10/12
+  hard       2/8
+  typescript 5/7
+  react      4/7
+  node       3/6
+  failures: test-fail 4, type-error 4
+  avg time: 36.0s
+  saved results/20261202-2358_gemma4_think.jsonl
+  arch: {"llm_s": 35.75, "wall_s": 35.97, "probe_s": 0.0, "think_tokens_mean": 1039, "draft_code_tokens_mean": 773}
+  speed: {"mean_s": 35.97, "p50_s": 26.35, "p95_s": 82.53, "ttft_ms_mean": 684.6, "ttft_ms_p50": 660.4, "decode_tok_s": 64.1, "accept": 0.724, "median_out_tokens": 1608.5, "peak_vram_mb": 8048, "peak_host_mb": 4094, "peak_host_anon_mb": 1919, "first_answer_pass": 0, "tasks": 20, "first_answer_s": 28.36, "repaired": 4, "capped": 1, "grade_extra_s": 0}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

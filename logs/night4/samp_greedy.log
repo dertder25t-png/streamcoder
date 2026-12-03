@@ -1,0 +1,23 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+5 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  ts-01-consecutive-status-run-merger              35.2s 
+FAIL  ts-24-compile-time-typed-url-route-matcher       47.1s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(25,27): error TS2339: Property 'orgId' does not exist on type '{}'. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(26,28): error TS2339: Property 'repoId' does not exist on type '{}'.
+PASS  react-07-sortable-metric-table                   20.7s 
+PASS  react-29-paginated-table-with-cross-page         25.3s 
+FAIL  node-13-fix-cross-platform-archive-path          16.5s test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; throws on parent traversal segments
+
+3/5 passed (60%)
+  easy       2/3
+  hard       1/2
+  typescript 1/2
+  react      2/2
+  node       0/1
+  failures: test-fail 1, type-error 1
+  avg time: 29.0s
+  saved results/20261202-2323_gemma4_think.jsonl
+  arch: {"llm_s": 28.71, "wall_s": 28.96, "probe_s": 0.0, "think_tokens_mean": 527, "draft_code_tokens_mean": 651}
+  speed: {"mean_s": 28.96, "p50_s": 25.33, "p95_s": 44.75, "ttft_ms_mean": 764.5, "ttft_ms_p50": 735.1, "decode_tok_s": 62.0, "accept": 0.742, "median_out_tokens": 1243, "peak_vram_mb": 8052, "peak_host_mb": 4002, "peak_host_anon_mb": 1668, "first_answer_pass": 0, "tasks": 5, "first_answer_s": 20.41, "repaired": 2, "capped": 0, "grade_extra_s": 0}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

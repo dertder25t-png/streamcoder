@@ -1,0 +1,118 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+100 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  ts-01-consecutive-status-run-merger              39.1s 
+PASS  ts-02-score-normalizer-with-safe-bounds          35.2s 
+PASS  ts-03-case-insensitive-header-lookup-map         52.4s 
+PASS  ts-04-query-string-boolean-flag-parser           47.8s 
+PASS  ts-05-strict-environment-config-reader           51.3s 
+PASS  ts-06-fix-shared-mutable-accumulator-in          42.3s 
+PASS  ts-07-core-semver-comparator                     36.8s 
+PASS  ts-08-discriminated-result-partitioner           38.5s 
+PASS  ts-09-sparse-hourly-time-series-gap-filler       43.8s 
+PASS  ts-10-csv-row-escaper-with-formula               41.3s 
+PASS  ts-11-fix-broken-type-predicate-in               33.4s 
+PASS  ts-12-stable-multi-key-record-sorter             55.8s 
+PASS  ts-13-sliding-window-mean-calculator             50.8s 
+PASS  ts-14-template-variable-interpolator             44.0s 
+PASS  ts-15-weekday-schedule-range-expander            43.9s 
+FAIL  ts-16-fix-own-property-undefined-bug-in          37.5s test failed: skips non-enumerable own properties and does not mutate the source
+PASS  ts-17-hierarchical-breadcrumb-path-builder       41.9s 
+FAIL  ts-18-type-safe-immutable-deep-path             111.4s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(19,7): error TS2536: Type 'P' cannot be used to index type 'T'. | .runs/ts-18-type-safe-immutable-deep-path/solution.ts(33,17): error TS2589: Type instantiation is excessively deep and possibly infinite.
+FAIL  ts-19-strongly-typed-event-bus-with-once        103.0s type error: .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(105,65): error TS1005: '=>' expected. | .runs/ts-19-strongly-typed-event-bus-with-once/solution.ts(106,65): error TS1005: '=>' expected.
+FAIL  ts-20-schema-driven-record-coercer-with         112.5s type error: .runs/ts-20-schema-driven-record-coercer-with/solution.test.ts(2,10): error TS2724: '"./solution"' has no exported member named 's'. Did you mean 'S'? |   Types of property 'nick' are incompatible. |     Type 'any' is not assignable to type 'never'.
+PASS  ts-21-fix-async-middleware-composition           74.0s 
+PASS  ts-22-parallel-dependency-graph-batch            47.9s 
+FAIL  ts-23-structural-object-diff-patch-engine       176.3s type error: .runs/ts-23-structural-object-diff-patch-engine/solution.ts(244,34): error TS1160: Unterminated template literal.
+FAIL  ts-24-compile-time-typed-url-route-matcher      128.4s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(22,34): error TS2589: Type instantiation is excessively deep and possibly infinite. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(39,17): error TS2304: Cannot find name 'Key'.
+PASS  ts-25-fix-stack-overflow-in-deep-freeze          52.8s 
+FAIL  ts-26-type-safe-finite-state-machine             45.0s type error: .runs/ts-26-type-safe-finite-state-machine/solution.test.ts(76,5): error TS2741: Property 'nowhere' is missing in type '{ a: { go: { target: "b"; }; }; b: { go: { target: "nowhere"; }; }; }' but required in type 'TransitionMap<"a" | "b" | "nowhere", "go">'. | .runs/ts-26-type-safe-finite-state-machi
+FAIL  ts-27-deep-patch-merger-preserving-built         90.1s type error: .runs/ts-27-deep-patch-merger-preserving-built/solution.test.ts(32,54): error TS2741: Property 'on' is missing in type '{ cert: string; }' but required in type '{ on: boolean; cert: string; }'. | .runs/ts-27-deep-patch-merger-preserving-built/solution.test.ts(46,36): error TS2739: Type '{ tags: stri
+PASS  ts-28-numeric-interval-coalescer                 58.5s 
+PASS  ts-29-deterministic-token-bucket-rate           114.3s 
+FAIL  ts-30-branded-minor-unit-money-arithmetic        69.1s type error: .runs/ts-30-branded-minor-unit-money-arithmetic/solution.test.ts(19,3): error TS2578: Unused '@ts-expect-error' directive.
+PASS  ts-31-bi-directional-tree-flattener              77.2s 
+PASS  ts-32-fix-cache-stampede-rejected-promise        56.4s 
+FAIL  ts-33-deep-partial-except-specific-keys          20.2s type error: .runs/ts-33-deep-partial-except-specific-keys/solution.test.ts(33,26): error TS2322: Type 'string' is not assignable to type 'never'. | .runs/ts-33-deep-partial-except-specific-keys/solution.test.ts(33,37): error TS2322: Type '{ tags: { x: string; }; }' is not assignable to type 'undefined'.
+PASS  ts-34-safe-json-parse-type-guard                 39.2s 
+PASS  ts-35-array-chunking-utility-with                35.1s 
+PASS  react-01-revealable-api-token-display            63.0s 
+PASS  react-02-character-limited-bio-editor-with       71.5s 
+PASS  react-03-keyboard-driven-tag-chips-input         66.3s 
+PASS  react-04-accessible-accordion-group              67.2s 
+PASS  react-05-fix-controlled-uncontrolled-desync      47.1s 
+PASS  react-06-synchronized-temperature-converter      79.5s 
+PASS  react-07-sortable-metric-table                   59.8s 
+PASS  react-08-live-password-policy-checklist          89.8s 
+PASS  react-09-fix-listener-leak-in-viewport           59.4s 
+PASS  react-10-guarded-multi-step-wizard               70.7s 
+PASS  react-11-debounced-directory-filter              56.8s 
+FAIL  react-12-auto-dismissing-notification-stack     110.8s test failed: auto-dismisses after the default duration, or the toast's own duration; uses 4000 ms when no default duration is given
+PASS  react-13-fix-index-key-state-corruption-in       64.4s 
+FAIL  react-14-indeterminate-select-all-checkbox      116.8s test failed: master is indeterminate (and unchecked) when only some are selected
+PASS  react-15-self-updating-relative-timestamp        53.0s 
+PASS  react-16-code-snippet-viewer-with-line-range     60.6s 
+PASS  react-17-fix-double-submission-in-async          44.5s 
+PASS  react-18-undoable-delete-list-with-per-item      72.6s 
+FAIL  react-19-race-condition-safe-async-typeahead     93.9s timeout
+PASS  react-20-fix-stale-closure-in-precision          65.8s 
+PASS  react-21-optimistic-feature-flag-list-with       67.7s 
+FAIL  react-22-accessible-modal-dialog-with-focus     106.6s test failed: renders an aria-modal dialog labelled by its title heading when open; moves focus into the dialog on open
+PASS  react-23-fix-context-re-render-cascade-in        92.5s 
+FAIL  react-24-compound-tabs-with-roving-tabindex     163.9s test failed: arrows move focus and selection, skip disabled, and wrap; Home and End jump to first and last enabled tabs
+FAIL  react-25-bounded-undo-redo-state-hook            63.6s type error: .runs/react-25-bounded-undo-redo-state-hook/solution.test.tsx(61,28): error TS2554: Expected 1 arguments, but got 0.
+PASS  react-26-fix-dependent-dropdown-race             68.2s 
+FAIL  react-27-cross-field-form-validator-component   119.3s test failed: invalid submit blocks onSubmit, shows linked errors and focuses the first invalid input
+PASS  react-28-fix-external-subscription-hook          53.8s 
+PASS  react-29-paginated-table-with-cross-page         79.5s 
+PASS  react-30-debounced-callback-hook                 82.5s 
+PASS  react-31-local-storage-synchronized-state        85.1s 
+PASS  react-32-click-outside-detector-hook             47.4s 
+PASS  react-33-infinite-scroll-sentinel-hook           53.0s 
+PASS  react-34-async-action-status-wrapper             42.8s 
+PASS  react-35-step-wizard-state-hook                  40.7s 
+PASS  node-01-recursive-file-size-summary-by           54.2s 
+PASS  node-02-atomic-json-file-writer                  70.2s 
+PASS  node-03-safe-path-containment-resolver           49.7s 
+PASS  node-04-dotenv-file-parser                       96.0s 
+PASS  node-05-fix-unhandled-rejections-in              40.7s 
+PASS  node-06-http-health-readiness-server             83.8s 
+PASS  node-07-streaming-sha-256-file-checksum          48.4s 
+FAIL  node-08-zero-dependency-cli-argument-parser      67.6s test failed: parses boolean flags and --no-<name> negation
+FAIL  node-09-fix-multi-byte-utf-8-corruption-in       81.4s type error: .runs/node-09-fix-multi-byte-utf-8-corruption-in/solution.ts(22,25): error TS2339: Property 'decode' does not exist on type 'StringDecoder'.
+PASS  node-10-sequential-log-filename-allocator        46.8s 
+FAIL  node-11-http-json-endpoint-with-strong-etag      62.0s test failed: returns 304 with empty body and the ETag when If-None-Match matches; matches ETags in a comma-separated list and the * wildcard
+PASS  node-12-directory-snapshot-diff-utility          58.4s 
+FAIL  node-13-fix-cross-platform-archive-path          50.7s test failed: does not treat dotted names as traversal
+FAIL  node-14-bounded-retry-helper-with                61.5s test failed: doubles the delay between failures and resolves on a later success; re-throws the last error once maxAttempts is exhausted
+PASS  node-15-single-pass-stream-line-byte-counter     66.6s 
+PASS  node-16-fix-listener-leak-in-event-based         43.1s 
+FAIL  node-17-streaming-ndjson-batcher-with-error     117.2s test failed: batches parsed values and flushes the partial batch at the end; flushes a final line that lacks a trailing newline
+FAIL  node-18-bounded-concurrency-async-pool-with      58.4s test failed: never exceeds the concurrency limit and keeps input order; throws RangeError synchronously for invalid concurrency
+PASS  node-19-fix-backpressure-flush-drop-in           89.1s 
+FAIL  node-20-graceful-http-server-shutdown            95.9s type error: .runs/node-20-graceful-http-server-shutdown/solution.test.ts(131,9): error TS2349: This expression is not callable. |   Type '{ shutdown: () => Promise<void>; }' has no call signatures.
+PASS  node-21-fix-symlink-escape-range-bug-in          56.1s 
+FAIL  node-22-sliding-window-per-client-http-rate     125.8s type error: .runs/node-22-sliding-window-per-client-http-rate/solution.ts(103,3): error TS1128: Declaration or statement expected. | .runs/node-22-sliding-window-per-client-http-rate/solution.ts(104,1): error TS1128: Declaration or statement expected.
+FAIL  node-23-fix-stream-error-cleanup-bug-in          71.0s test failed: rejects on an already-aborted signal and leaves no destination file
+FAIL  node-24-http-idempotency-key-deduplication      176.5s test failed: a throwing handler does not lock the key
+FAIL  node-25-fix-stampede-stale-mtime-bug-in          63.7s test failed: mutating a returned buffer does not corrupt later reads
+FAIL  node-26-in-process-job-queue-with-retries        99.5s type error: .runs/node-26-in-process-job-queue-with-retries/solution.test.ts(120,5): error TS2322: Type '() => void' is not assignable to type 'OnDeadLetter'. |   Type 'void' is not assignable to type 'Promise<void>'.
+PASS  node-27-safe-json-file-reader                    41.7s 
+PASS  node-28-safe-unlink-helper                       57.5s 
+PASS  node-29-stream-buffer-collector                  56.2s 
+PASS  node-30-csv-line-parser                          38.4s 
+
+70/100 passed (70%)
+  easy       52/60
+  hard       18/40
+  typescript 25/35
+  react      28/35
+  node       17/30
+  failures: missing-export 1, test-fail 15, timeout 1, type-error 13
+  avg time: 68.6s
+  saved results/20261203-0313_gemma4_think-inspect.jsonl
+  arch: {"llm_s": 66.73, "wall_s": 68.55, "probe_s": 1.46, "think_tokens_mean": 672, "draft_code_tokens_mean": 698, "verdicts": {"lgtm": 44, "repaired": 47, "rejected": 7, "unclear": 1, "type-only": 1}, "base_pass": 68, "rescued": 2, "broken": 0}
+  speed: {"mean_s": 68.55, "p50_s": 60.19, "p95_s": 119.63, "ttft_ms_mean": 794.5, "ttft_ms_p50": 721.8, "decode_tok_s": 65.6, "accept": 0.763, "median_out_tokens": 1346.5, "peak_vram_mb": 8052, "peak_host_mb": 3252, "peak_host_anon_mb": 2085, "first_answer_pass": 56, "tasks": 100, "first_answer_s": 23.47, "repaired": 30, "capped": 6, "grade_extra_s": 0}
+  logged to stats/runs.jsonl. Update the sheet: python tools/stats.py

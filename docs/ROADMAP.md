@@ -386,3 +386,36 @@ It is a second look at the same 20 tasks; one or two tasks of difference is nois
 | C: differential + synthesis | 14 | 93.1 | +4 / -1 | agree 5 (25%), synth 11, fallback 4; USE A/B never used |
 
 2-draft oracle 14/20. Probe files fixed by the retry: 3. **Gate met by the hybrid and by C; Phase 3 champion = the hybrid** (same score, 23% faster, broke nothing its own draft had).
+
+### Phase 3: full 100-task run of the hybrid (`--arch think-inspect`; stat-sheet row 2026-12-03 03:13)
+
+| | Night 3 champion | hybrid | paired flips |
+|---|---:|---:|---|
+| **all (100)** | **63** | **70** | **+11 fixed / -4 broken** |
+| TypeScript (35) | 24 | 25 | +2 / -1 |
+| React (35) | 25 | 28 | +5 / -2 |
+| Node (30) | 14 | 17 | +4 / -1 |
+| mean s/task | 14.3 | 68.6 | p50 60.2, p95 119.6 |
+| peak VRAM | 7.9 GB | 8.05 GB | `sc-gen` host RAM peak 3.25 GB (cap 4) |
+
+- Fixed: ts-29, ts-32, react-02, react-17, react-18, react-23, react-30, node-01, node-03, node-12, node-19. Broken: ts-23, react-12, react-27, node-13.
+- Remaining 30 failures: TS 8 type / 1 test / 1 missing export; React 5 test / 1 type / 1 timeout; Node 9 test / 4 type.
+- **Where the gain comes from (stages inside this run):** the thinking draft (768) + one compile retry already passes **68/100** (+9 / -4 vs champion) in 31.6 s mean
+  model time (p50 23.4, p95 67.8). The probe + inspect turns add 35.1 s mean model time, rescue 2 and break 0. Verdicts: LGTM 44 (40 of those passed),
+  repaired 47 (28 passed), rejected 7 (1), unclear 1, type-only 1. 5 broken probe files fixed by the retry.
+- **How solid it is:** exact paired sign test on 11 vs 4 flips: p = 0.12. Outside the 20 slice tasks used to pick the design: 51 -> 57 of 80 (+8 / -2).
+  On the 20 slice tasks this run scored 13, not the lab's 14: at temp 0 only 3/20 thinking drafts came out character-identical between the two runs
+  (2/20 changed pass/fail). The 14/20 gate was met inside run-to-run noise.
+- **Latency:** 68.6 s/task is 4.5x over the 15.2 s budget. Defaults are unchanged; the Night 3 setup stays the default and the hybrid is opt-in.
+
+### Phase 4: EvalPlus HumanEval+ gate: not triggered
+Needed >= 75% dev pass, or >= 60% at <= 8.0 s/task. Got 70% at 68.6 s. Not run.
+
+## Morning summary (night 4)
+- Dev set: **63% -> 70%** (TS 25/35, React 28/35, Node 17/30) at **68.6 s/task**. The 75-85% target was not reached.
+- Node lags because its tasks grade behaviour under failure (abort, atomic write, cache copies, async ordering), which compiles fine and fails at runtime.
+- Speed arms and wild-card models: none beat the champion (Phase 1 tables).
+- Moonshots on the slice: thinking alone 12/20, run-and-inspect 12/20, differential synthesis 14/20, thinking + inspect 14/20 (2-draft oracle 14/20 = 70%).
+- Not run yet, worth one labeled run each: the thinking draft on its own as a cheaper accuracy mode; thinking only when the plain draft fails `tsc`.
+- Checks at the end: `pytest` 39/39, reference 100/100, no `llama-server` left running. Final exam untouched.
+- Not promoted GGUFs still in `models/` (Mellum 2.1 Instruct 8.1 GB, Ornith 5.8 GB, DFlash 0.4 GB; 698 GB free).

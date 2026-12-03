@@ -1,0 +1,35 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+20 ready tasks (0 still todo)
+
+PASS  ts-01-consecutive-status-run-merger               5.1s 
+FAIL  ts-07-core-semver-comparator                      8.6s test failed: throws on malformed input
+PASS  ts-12-stable-multi-key-record-sorter              3.1s 
+FAIL  ts-18-type-safe-immutable-deep-path               7.0s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(87,5): error TS2578: Unused '@ts-expect-error' directive. | .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(91,5): error TS2578: Unused '@ts-expect-error' directive.
+FAIL  ts-24-compile-time-typed-url-route-matcher       20.3s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(35,34): error TS1434: Unexpected keyword or identifier. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(88,1): error TS1160: Unterminated template literal.
+PASS  ts-29-deterministic-token-bucket-rate             5.8s 
+PASS  ts-35-array-chunking-utility-with                 2.0s 
+FAIL  react-01-revealable-api-token-display             5.9s test failed: re-masks when the token prop changes
+PASS  react-07-sortable-metric-table                   10.9s 
+FAIL  react-12-auto-dismissing-notification-stack       9.6s test failed: hovering pauses the countdown and leaving resumes it
+FAIL  react-18-undoable-delete-list-with-per-item       6.9s test failed: shows Deleting... and Undo, then commits after the grace period; Undo cancels the deletion
+FAIL  react-24-compound-tabs-with-roving-tabindex      43.9s type error: .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(62,19): error TS18046: 'tab.props' is of type 'unknown'. | .runs/react-24-compound-tabs-with-roving-tabindex/solution.tsx(63,16): error TS18046: 'tab.props' is of type 'unknown'.
+PASS  react-29-paginated-table-with-cross-page         28.3s 
+PASS  react-35-step-wizard-state-hook                   3.5s 
+PASS  node-01-recursive-file-size-summary-by            8.7s 
+FAIL  node-07-streaming-sha-256-file-checksum           6.3s type error:     Type 'string | Buffer<ArrayBufferLike>' is not assignable to type 'Buffer<ArrayBufferLike>'. |       Type 'string' is not assignable to type 'Buffer<ArrayBufferLike>'.
+PASS  node-13-fix-cross-platform-archive-path           4.4s 
+FAIL  node-18-bounded-concurrency-async-pool-with       9.4s test failed: stops starting new items after a rejection; rejects with the abort reason and starts nothing new
+FAIL  node-24-http-idempotency-key-deduplication       34.8s type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(93,34): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'BufferEncoding'. |   Type 'undefined' is not assignable to type 'BufferEncoding'.
+PASS  node-30-csv-line-parser                           3.3s 
+
+10/20 passed (50%)
+  easy       8/12
+  hard       2/8
+  typescript 4/7
+  react      3/7
+  node       3/6
+  failures: test-fail 5, type-error 5
+  avg time: 11.4s
+  saved results/20261202-2315_mellum-instruct.jsonl
+  speed: {"mean_s": 11.38, "p50_s": 6.96, "p95_s": 35.27, "ttft_ms_mean": 308.0, "ttft_ms_p50": 299.4, "decode_tok_s": 72.1, "accept": null, "median_out_tokens": 479.0, "peak_vram_mb": 8049, "peak_host_mb": 2385, "peak_host_anon_mb": 689, "first_answer_pass": 9, "tasks": 20, "first_answer_s": 7.98, "repaired": 5, "capped": 0, "grade_extra_s": 0.18}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

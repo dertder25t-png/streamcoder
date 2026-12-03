@@ -1,0 +1,38 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+20 ready tasks (0 still todo)
+
+telemetry: card0 device 0x73df vram 12272 MB (RX 6700 XT); server host-RAM sampled
+
+PASS  ts-01-consecutive-status-run-merger              14.2s 
+PASS  ts-07-core-semver-comparator                     16.4s 
+PASS  ts-12-stable-multi-key-record-sorter             17.3s 
+FAIL  ts-18-type-safe-immutable-deep-path              69.0s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.ts(7,91): error TS1005: ';' expected. | .runs/ts-18-type-safe-immutable-deep-path/solution.ts(8,3): error TS1128: Declaration or statement expected.
+FAIL  ts-24-compile-time-typed-url-route-matcher       45.2s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(25,27): error TS2339: Property 'orgId' does not exist on type '{}'. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.test.ts(26,28): error TS2339: Property 'repoId' does not exist on type '{}'.
+PASS  ts-29-deterministic-token-bucket-rate            37.4s 
+PASS  ts-35-array-chunking-utility-with                12.4s 
+PASS  react-01-revealable-api-token-display            17.0s 
+PASS  react-07-sortable-metric-table                   20.1s 
+FAIL  react-12-auto-dismissing-notification-stack      26.5s test failed: auto-dismisses after the default duration, or the toast's own duration; uses 4000 ms when no default duration is given
+FAIL  react-18-undoable-delete-list-with-per-item      23.0s test failed: invokes the latest onCommitDelete if it changed before the timer fired
+FAIL  react-24-compound-tabs-with-roving-tabindex      67.6s type error:   The last overload gave the following error. |     Object literal may only specify known properties, and 'activeTab' does not exist in type 'Partial<TabProps> & Attributes'.
+PASS  react-29-paginated-table-with-cross-page         23.4s 
+PASS  react-35-step-wizard-state-hook                  14.2s 
+PASS  node-01-recursive-file-size-summary-by           18.2s 
+PASS  node-07-streaming-sha-256-file-checksum          17.9s 
+FAIL  node-13-fix-cross-platform-archive-path          16.0s test failed: converts backslashes, collapses duplicate slashes, strips ./ and / prefixes; throws on parent traversal segments
+FAIL  node-18-bounded-concurrency-async-pool-with      37.0s test failed: throws RangeError synchronously for invalid concurrency
+FAIL  node-24-http-idempotency-key-deduplication       77.8s type error: .runs/node-24-http-idempotency-key-deduplication/solution.ts(177,7): error TS2454: Variable 'resolvePending' is used before being assigned. | .runs/node-24-http-idempotency-key-deduplication/solution.ts(193,7): error TS2454: Variable 'rejectPending' is used before being assigned.
+PASS  node-30-csv-line-parser                          13.7s 
+
+12/20 passed (60%)
+  easy       10/12
+  hard       2/8
+  typescript 5/7
+  react      4/7
+  node       3/6
+  failures: test-fail 4, type-error 4
+  avg time: 29.2s
+  saved results/20261202-2345_gemma4_think.jsonl
+  arch: {"llm_s": 28.98, "wall_s": 29.21, "probe_s": 0.0, "think_tokens_mean": 527, "draft_code_tokens_mean": 863}
+  speed: {"mean_s": 29.21, "p50_s": 19.13, "p95_s": 69.45, "ttft_ms_mean": 697.3, "ttft_ms_p50": 687.2, "decode_tok_s": 64.5, "accept": 0.726, "median_out_tokens": 1079.5, "peak_vram_mb": 8048, "peak_host_mb": 4095, "peak_host_anon_mb": 1920, "first_answer_pass": 0, "tasks": 20, "first_answer_s": 22.14, "repaired": 5, "capped": 1, "grade_extra_s": 0}
+  SC_NO_STATS set: diagnostic run, no stat-sheet row

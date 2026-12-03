@@ -1,0 +1,9 @@
+guard: running inside streamcoder.slice with a 8G RAM cap
+20 ready tasks (0 still todo)
+
+PASS  ts-01-consecutive-status-run-merger              16.4s 
+PASS  ts-07-core-semver-comparator                     19.7s 
+PASS  ts-12-stable-multi-key-record-sorter             39.5s 
+FAIL  ts-18-type-safe-immutable-deep-path              44.8s type error: .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(56,50): error TS2345: Argument of type '"Paris"' is not assignable to parameter of type 'never'. | .runs/ts-18-type-safe-immutable-deep-path/solution.test.ts(60,53): error TS2345: Argument of type 'true' is not assignable to parameter of typ
+FAIL  ts-24-compile-time-typed-url-route-matcher       62.9s type error: .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(54,29): error TS1434: Unexpected keyword or identifier. | .runs/ts-24-compile-time-typed-url-route-matcher/solution.ts(105,1): error TS1160: Unterminated template literal.
+ARM ABORTED: first 5 tasks average 36.7s > 25.0s
