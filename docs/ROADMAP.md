@@ -298,3 +298,36 @@ and 31/100 tasks pay a second ~12 s repair call that rescues 10. About 18% of ou
 Run the new best: `setup/arm_server.sh gemma4-mtp` then `python -m src.eval --model gemma4 --label "..."`.
 Open items: not-bit-identical drafting; Mellum 2.1 Instruct and its MTP drafter untested; Qwen3.5-9B / Mellum / DFlash GGUFs (~15 GB) can be deleted if unwanted.
 Possible next one-change runs: ask for no comments in the user message (cuts output length); try a newer llama.cpp build (would need a re-baseline).
+
+## Night 4 (2026-12-02/03): moonshot accuracy lab on Gemma 4 12B
+Start 22:33, 7 h cap. Reference check before any harness edit: 100/100.
+
+### Phase 0: cleanup and failure audit (no GPU)
+- Deleted the Qwen3.5-9B (+ its DFlash drafter) and Mellum 2.1 Thinking GGUFs (14 GB). Their `arm_server.sh` arms are removed in Phase 1.
+- KV cache: the champion server passes no `-ctk/-ctv`, so both are the build default `f16` (tonight's arms pass `f16` explicitly).
+- Answer length (6 tasks x 3 saved server settings = 18 first answers, by characters): prose outside the code fence 0.5%, comments 18.8%, code incl. blank lines 80.7%.
+- The 63% run (37 fails): TS 11 (8 type, 2 test, 1 timeout), React 10 (5 type, 5 test), Node 16 (6 type, 10 test). 6 of the 19 type errors are raised only in the
+  hidden test's use of the API (the solution compiles alone, so the one compile retry never sees them).
+- The 63% run did not save its code, so the audit reads the code of the router A/B run (same model, playbook appended), which failed the same tasks:
+
+| task | why it fails although it was meant to work |
+|---|---|
+| node-03 path containment | invented requirement: calls `realpathSync` on the root, throws when the root does not exist |
+| node-08 CLI parser | silent logic bug: `--no-<name>` lookup misses the declared flag |
+| node-09 UTF-8 stream fix | silent logic bug: hand-rolled byte-boundary code is wrong; also wraps the stream error |
+| node-12 directory diff | silent logic bug: relative paths built from root + file name (every path wrong) |
+| node-14 retry with backoff | spec constraint dropped: abort during the backoff sleep is not raced |
+| node-17 NDJSON batcher | Node typing gap: `Transform<...>` is not generic |
+| node-18 task pool | async bug: the pool never resolves; `RangeError` is not thrown synchronously (async function) |
+| node-23 safe compress fix | spec constraint dropped: writes the destination directly, so an abort destroys an existing file |
+| node-25 file cache fix | spec constraint dropped: returns the cached buffer itself; wrong LRU accounting |
+| node-26 job queue | compile error left after the retry (this copy) |
+| ts-16 defined keys | spec constraint dropped: "own enumerable" (copies non-enumerable keys) |
+| ts-29 token bucket | API shape misread: returns a function, not an object with `tryConsume` |
+| react-19 typeahead | rules-of-hooks violation: compiles, crashes on interaction |
+| react-24 tabs | undefined identifiers (this copy; the 63% copy failed on behaviour) |
+| react-25 undo hook | stale closure: `useCallback(..., [])` keeps the initial state |
+
+**Why Node lags (14/30):** its tasks are graded on runtime behaviour under failure (streams, abort, atomic writes, concurrency), where a compile check gives no signal.
+The sample is mostly dropped failure-path requirements and plain async/path logic bugs, plus a few Node typing gaps. No ESM/CJS mismatch seen.
+About half of these would show up just by running the code; the dropped requirements need someone to compare behaviour against the spec.
