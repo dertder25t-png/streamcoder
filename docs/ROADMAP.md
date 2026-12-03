@@ -356,3 +356,33 @@ n-gram sizes 8/16 and 6/24 (1 task) did not help either (rewrite 73 / 71 tok/s, 
 
 **Phase 2 serving config: Gemma 4 12B QAT + MTP, unchanged** (context raised to 16k for the long synthesis turn; VRAM 8.0 GB).
 GGUFs fetched tonight (sha256 verified): DFlash drafter 0.44 GB, Mellum 2.1 Instruct 8.1 GB, Ornith 1.5 9B 5.8 GB.
+
+### Phase 2: moonshot lab on the same 20-task slice (Gemma 4 12B + MTP, 16k context, temp 0; diagnostics, no stat rows)
+Code: `src/moonshot.py` (`--arch think|inspect|diff|think-inspect` in `src.eval`), paired lab `tools/moonlab.py`. s/task is wall time
+(model calls + tsc + probe runs). Prompts see the task text, compiler output and what the model's own probe printed; hidden tests grade afterwards.
+- Budgets are per request (`reasoning_budget_tokens` + a closing message); thought text is never put back into the history.
+- Sampling check (budget 512, 5 tasks): temp 0 3/5, card sampling (1.0 / 0.95 / 64) 3/5 with one syntax error. Temp 0 used everywhere.
+- Probe: written from the task text only, `probe()/log()/attempt()/snap()`, no assertions; 2 s per probe, 8 s watchdog per vitest process.
+
+| first pass (lab v1) | pass/20 | s/task | notes |
+|---|---:|---:|---|
+| plain base draft (re-measured) | 11 | 15.3 | Night 3 same slice: 12 |
+| A: thinking, budget 512 | 12 | 29.2 | think 527 tok per call, all 25 calls hit the budget |
+| A: thinking, budget 1024 | 12 | 36.0 | think 1,039 tok per call, all 24 calls hit the budget |
+| thinking, budget 768 (draft 2) | 12 | 31.8 | +3 / -2 vs base |
+| B: run-and-inspect | 12 | 50.4 | +1 / -0; LGTM 7, repaired 8, rejected 4, unclear 1 |
+| C: differential + synthesis | 13 | 83.8 | +4 / -2; 2-draft oracle 14/20; drafts agree 5/20 |
+
+13/20 missed the 14/20 gate. The v1 logs showed mechanical losses: the probe file did not load on 8 draft runs (model syntax errors in the probe, or a broken module),
+a logged DOM node dumped React internals into the prompt, one repair was cut off at the token cap, and 4 repairs / syntheses were thrown away on a compile error.
+Generic fixes: one retry for a probe file that does not load; DOM nodes shown as tag + attributes + text; 3,072-token cap for rewrite turns; one compile retry for a
+rewritten module; synthesis may answer USE A / USE B. **Second pass (lab v2) re-used the v1 drafts and probe code**, so only the later turns differ.
+It is a second look at the same 20 tasks; one or two tasks of difference is noise at this size.
+
+| second pass (lab v2) | pass/20 | s/task | vs plain base | verdicts |
+|---|---:|---:|---|---|
+| B: run-and-inspect | 12 | 59.3 | +1 / -0 | LGTM 7 (35%), repaired 7, rejected 6 |
+| **hybrid: thinking draft (768) + inspect (512)** | **14** | 72.1 | +4 / -1 (vs its own draft: +2 / -0) | LGTM 9 (45%), repaired 8, rejected 3 |
+| C: differential + synthesis | 14 | 93.1 | +4 / -1 | agree 5 (25%), synth 11, fallback 4; USE A/B never used |
+
+2-draft oracle 14/20. Probe files fixed by the retry: 3. **Gate met by the hybrid and by C; Phase 3 champion = the hybrid** (same score, 23% faster, broke nothing its own draft had).
