@@ -27,19 +27,26 @@ models:
     min_max_tokens: 6144   # card says 8192; 6144 fits an 8k slot with the prompt (-np 4, -c 32768)
 
   # 2026-12-02 core shootout (setup/arm_server.sh starts each with its drafter)
-  qwen35:             # Qwen3.5-9B, non-thinking
-    url: http://127.0.0.1:8080/v1
-    name: qwen35-9b
-    template_kwargs: {enable_thinking: false}
   gemma4:             # Gemma 4 12B QAT q4_0, non-thinking
     url: http://127.0.0.1:8080/v1
     name: gemma4-12b
     template_kwargs: {enable_thinking: false}
-  mellum:             # Mellum 2.1 12B-A2.5B Thinking (thinking on = template default)
+  gemma4-think:       # Gemma 4 12B QAT with native thinking; the per-request budget is set by the caller (night 4)
     url: http://127.0.0.1:8080/v1
-    name: mellum-2.1
+    name: gemma4-12b
     template_kwargs: {enable_thinking: true}
-    min_max_tokens: 6144
+  mellum-instruct:    # Mellum 2.1 12B-A2.5B Instruct (non-thinking)
+    url: http://127.0.0.1:8080/v1
+    name: mellum-2.1-instruct
+  ornith:             # Ornith 1.5 9B (Qwen3.5-based), template default
+    url: http://127.0.0.1:8080/v1
+    name: ornith-9b
+  ornith-b512:        # same, thinking capped at 512 tokens (default thinking blew the 25 s smoke limit on 2026-12-02)
+    url: http://127.0.0.1:8080/v1
+    name: ornith-9b
+    template_kwargs: {enable_thinking: true}
+    min_max_tokens: 2624
+    extra: {reasoning_budget_tokens: 512, reasoning_budget_message: "\n\n(Thinking budget used up. I will now write the final answer.)\n"}
 
 router:
   model_path: data/router/router.joblib

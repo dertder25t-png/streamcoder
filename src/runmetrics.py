@@ -10,7 +10,8 @@ def call(out: dict, pre_ms: float = 0.0) -> dict:
     return dict(secs=out["seconds"], ttft_ms=round(pre_ms + (t.get("prompt_ms") or 0), 1), prompt_n=t.get("prompt_n"),
                 cache_n=t.get("cache_n"), out_tokens=out.get("completion_tokens"), predicted_n=t.get("predicted_n"),
                 predicted_ms=t.get("predicted_ms"), draft_n=t.get("draft_n"), draft_ok=t.get("draft_n_accepted"),
-                finish=out.get("finish_reason"), reasoning_chars=len(out.get("reasoning") or ""))
+                finish=out.get("finish_reason"), reasoning_chars=len(out.get("reasoning") or ""),
+                text=out.get("text"), reasoning=out.get("reasoning") or None)  # raw answer, for failure audits
 
 
 def task(outs: list, metas: list) -> dict:

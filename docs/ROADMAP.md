@@ -331,3 +331,28 @@ Start 22:33, 7 h cap. Reference check before any harness edit: 100/100.
 **Why Node lags (14/30):** its tasks are graded on runtime behaviour under failure (streams, abort, atomic writes, concurrency), where a compile check gives no signal.
 The sample is mostly dropped failure-path requirements and plain async/path logic bugs, plus a few Node typing gaps. No ESM/CJS mismatch seen.
 About half of these would show up just by running the code; the dropped requirements need someone to compare behaviour against the spec.
+
+### Phase 1: speed foundation and wild cards (same 20-task slice; Night 3 champion there: 12/20 at 17.3 s, 67 tok/s)
+Speed bench: 6 tasks, first answer + a retry-shaped rewrite turn (`tools/spec_bench.py --retry`), temp 0, `-np 1`, KV `f16`. Slice runs are diagnostics (no stat rows).
+
+| Gemma 4 12B serving (6-task bench) | turn 1 wall / tok/s / accept | rewrite turn wall / tok/s / accept | VRAM MB |
+|---|---|---|---:|
+| MTP (champion) | 50.7 s / 67.7 / 81% | 57.4 s / 72.5 / 95% | 7,901 |
+| 1A: MTP + ngram-map-k4v (comma stacking works) | 51.9 s / 66.3 / 77% | 56.5 s / 74.5 / 88% | 7,901 |
+| 1B: DFlash n-max 3 | 172.4 s / 18.7 / 0% | 186.1 s / 18.3 / 0% | 9,341 |
+| 1B: DFlash n-max 4 (1 task) | 53.2 s / 16.1 / 0% (MTP: 13.0 s) | 56.5 s / 15.8 / 0% | |
+| 1B: DFlash n-max 3 + ngram (1 task) | 45.1 s / 18.6 / 0% | 46.9 s / 18.8 / 1% | |
+
+n-gram sizes 8/16 and 6/24 (1 task) did not help either (rewrite 73 / 71 tok/s, turn 1 acceptance drops to 68 / 60%). The DFlash card names plain
+`google/gemma-4-12B-it` as its target (tested on llama.cpp b9831); on the QAT q4_0 target and our build nothing is accepted. Not pursued further.
+
+| 20-task slice | pass/20 | mean / p50 / p95 s | verdict |
+|---|---:|---|---|
+| Night 3: Gemma 4 + MTP | 12 | 17.3 / 11.7 / 45.2 | champion |
+| 1A: Gemma 4 + MTP + ngram | 12 | 17.9 / 13.0 / 42.0 (decode 62.7, accept 71%) | no speedup: dropped |
+| 1C: Mellum 2.1 12B-A2.5B Instruct, plain | 10 | 11.4 / 7.0 / 35.3 (72 tok/s) | not promoted (needs > 12, or 12 at half the time) |
+| 1C: Ornith 1.5 9B, default thinking | aborted | 43.9 s mean over 5; thinking used the whole 2,048-token cap, no module in 4 of 5 | not promoted |
+| 1C: Ornith 1.5 9B, thinking budget 512 | aborted (3/5) | 36.7 s mean over 5 | not promoted |
+
+**Phase 2 serving config: Gemma 4 12B QAT + MTP, unchanged** (context raised to 16k for the long synthesis turn; VRAM 8.0 GB).
+GGUFs fetched tonight (sha256 verified): DFlash drafter 0.44 GB, Mellum 2.1 Instruct 8.1 GB, Ornith 1.5 9B 5.8 GB.

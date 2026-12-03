@@ -276,6 +276,9 @@ def _git_commit():
 
 
 def _mode(a):
+    if getattr(a, "arch", None):
+        b = f" b{a.budget}" if a.arch == "think" else ""
+        return f"arch {a.arch}{b} ({a.think_sampling})"
     if a.tdd:
         k, flt = getattr(a, "tdd_k", 4), getattr(a, "tdd_filter", False)
         fast = getattr(a, "tdd_fast", False)
@@ -338,6 +341,10 @@ def main(argv=None):
                     help="domain router + warm KV brains (needs a -np 1 server with --slot-save-path)")
     ap.add_argument("--brain-warm", choices=["restore", "pin"], default="restore",
                     help="--brains: restore = -np 1 + slot save/restore (--slot-save-path); pin = one slot per domain (-np 4)")
+    ap.add_argument("--arch", choices=["think", "inspect", "diff"], help="night 4 accuracy architectures (src/moonshot.py)")
+    ap.add_argument("--budget", type=int, default=512, help="--arch think: thinking token budget")
+    ap.add_argument("--think-sampling", choices=["greedy", "card"], default="greedy",
+                    help="sampling for thinking turns: greedy = temp 0; card = temp 1.0, top_p 0.95, top_k 64, seed 1")
     ap.add_argument("--abort-slow", type=float, default=0, help="stop (no stats row) if the first 5 tasks average more than this many seconds")
     a = ap.parse_args(argv)
     a.tdd = a.tdd or a.tdd_repair
@@ -345,6 +352,8 @@ def main(argv=None):
         ap.error("--brains cannot be combined with --tdd or --stream")
     if a.tdd and a.stream:
         ap.error("--tdd and --stream cannot be combined")
+    if a.arch and (a.tdd or a.stream or a.brains):
+        ap.error("--arch cannot be combined with --tdd, --stream or --brains")
 
     all_tasks = load_tasks()
     if a.list:
@@ -363,7 +372,7 @@ def main(argv=None):
         tasks = [t for t in tasks if any(t["id"].startswith(k) for k in keys)]
     print(f"{len(tasks)} ready tasks ({sum(t['status'] != 'ready' for t in all_tasks)} still todo)\n")
 
-    if a.tdd and not a.reference:
+    if (a.tdd or a.arch) and not a.reference:
         from . import telemetry
         print(telemetry.get().describe() + "\n")
     results, warm_info = [], {}
@@ -377,6 +386,9 @@ def main(argv=None):
         elif a.tdd:
             from . import tdd
             code, info = tdd.solve(t, a)
+        elif a.arch:
+            from . import moonshot
+            code, info = moonshot.solve(t, a)
         else:
             from . import pipeline, runmetrics, telemetry
             telemetry.get()
@@ -427,12 +439,15 @@ def main(argv=None):
                     outs.append(out2)
                     metas.append(runmetrics.call(out2))
             info.update(runmetrics.task(outs, metas))
+            info["code"] = code
             if info.get("vram_mb") is None:
                 info["vram_mb"] = vram_used_mb()
         ok, err, cat = run_tests_cat(t, code)
         if a.tdd and not a.reference:
             tdd.add_miss_reason(info, ok)
-        if not a.reference and not a.tdd:  # a repaired task had compiler errors, so its first answer could not pass
+        if a.arch and not a.reference:
+            moonshot.grade_stages(t, info, ok, code)  # reporting only: the final answer is already fixed
+        if not a.reference and not a.tdd and not a.arch:  # a repaired task had compiler errors, so its first answer could not pass
             info["first_pass"] = ok and not info.get("repaired")
         results.append(dict(id=t["id"], topic=t["topic"], difficulty=t["difficulty"], passed=ok, error=err,
                             category=cat, **info))
@@ -462,7 +477,7 @@ def main(argv=None):
                   f"total wall {sum(r['seconds'] for r in results) / n:.1f}s/task incl. tsc+vitest")
         out_dir = path("results")
         out_dir.mkdir(exist_ok=True)
-        name = f"{time.strftime('%Y%m%d-%H%M')}_{a.model}{'_stream' if a.stream else ''}{'_tdd' if a.tdd else ''}.jsonl"
+        name = f"{time.strftime('%Y%m%d-%H%M')}_{a.model}{'_stream' if a.stream else ''}{'_tdd' if a.tdd else ''}{'_' + a.arch if a.arch else ''}.jsonl"
         (out_dir / name).write_text("\n".join(json.dumps(r) for r in results))
         print(f"  saved results/{name}")
         extra = None
@@ -472,6 +487,10 @@ def main(argv=None):
         else:
             from . import runmetrics
             extra = {"speed": runmetrics.summarize(results)}
+            if a.arch:
+                from . import moonshot
+                extra["arch"] = moonshot.summarize(results)
+                print("  arch: " + json.dumps(extra["arch"]))
             if a.brains:
                 extra["brains"] = dict(warm=warm_info, restore_ms_mean=round(sum(r["restore_ms"] for r in results) / n, 1),
                                        routes=dict(Counter(r["route"] for r in results)))

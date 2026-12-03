@@ -25,7 +25,7 @@ def is_thinking(model_key: str) -> bool:
     return bool(cfg()["models"][model_key].get("template_kwargs", {}).get("enable_thinking"))
 
 
-def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=None, stop=None, prefill=None, id_slot=None, lora=None) -> dict:
+def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=None, stop=None, prefill=None, id_slot=None, lora=None, extra=None) -> dict:
     """stop: optional list of stop strings. prefill: text the assistant reply starts with (sent as a trailing
     assistant message; the server continues it; our llama-server build returns the prefill as the start of the text)."""
     m = cfg()["models"][model_key]
@@ -49,6 +49,10 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
         body["id_slot"] = id_slot
     if lora:                  # per-request LoRA scales [{"id", "scale"}] (src/brains.py registry)
         body["lora"] = lora
+    if "extra" in m:          # per-model request fields from config.yaml (e.g. a fixed thinking budget)
+        body.update(m["extra"])
+    if extra:                 # per-request server fields, e.g. top_k, reasoning_budget_tokens (src/moonshot.py)
+        body.update(extra)
     log = os.environ.get("STREAMCODER_LOG_REQUESTS")
     if log:  # debug aid, off by default: one JSON line per request
         try:
@@ -79,3 +83,16 @@ def chat(model_key: str, messages: list, max_tokens=1024, temperature=0, seed=No
         "id_slot": data.get("id_slot"),
         "t0": t0, "t1": t1,
     }
+
+
+def count_tokens(model_key: str, text: str) -> int:
+    """Token count of `text` by the running server (0 for empty text or if the server cannot say)."""
+    if not text:
+        return 0
+    base = cfg()["models"][model_key]["url"].rsplit("/v1", 1)[0]
+    req = urllib.request.Request(f"{base}/tokenize", json.dumps({"content": text}).encode(), {"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return len(json.load(r)["tokens"])
+    except (OSError, ValueError, KeyError):
+        return 0
